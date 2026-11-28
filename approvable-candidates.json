@@ -3,41 +3,14 @@
     {
       "league": "FIBA World Cup 2027 European Qualifiers",
       "teams": [
-        "Latvia",
-        "Germany"
-      ],
-      "start": "2026-11-27T18:30:00+01:00",
-      "state": "VERIFIED",
-      "summary": "FIBA World Cup 2027 European Qualifiers: Latvia vs Germany",
-      "game_key": "FIBA World Cup 2027 European Qualifiers|Germany|Latvia|2026-11-27T17:30Z",
-      "url": "https://www.magenta.tv/tv/live-lettland-deutschland/03349c76",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.magenta.tv/tv/live-lettland-deutschland/03349c76"
-        }
-      ],
-      "source_reference": "https://www.basketball-bund.de/team/a-herren/",
-      "access": "Free",
-      "validated_at": "2026-11-26T18:38:38Z",
-      "validation_notes": "Phase0 evidence (recorded_at 2026-11-26T18:38:40.700462+00:00) magenta_arena render lists under 'KOSTENLOS & OHNE LOGIN' (KOSTENLOS x11, OHNE LOGIN x10): 'KID00765-TelekomBasketball4, 2027 FIBA Basketball World Cup Qualification - LIVE: Lettland - Deutschland, Morgen: 17:15 - 21:00' with per-game link /tv/live-lettland-deutschland/03349c76. DBB confirms Fri 27 Nov 2026 18:30 CET, 'ab 18.15 Uhr kostenlos bei MagentaSport und MagentaTV'."
-    },
-    {
-      "league": "FIBA World Cup 2027 European Qualifiers",
-      "teams": [
-        "Spain",
-        "Greece"
+        "Spanien",
+        "Griechenland"
       ],
       "start": "2026-11-29T18:00:00+01:00",
       "state": "VERIFIED",
-      "summary": "FIBA World Cup 2027 European Qualifiers: Spain vs Greece",
-      "game_key": "FIBA World Cup 2027 European Qualifiers|Greece|Spain|2026-11-29T17:00Z",
-      "url": "https://www.magenta.tv/tv/live-spanien-griechenland/03349c77",
+      "summary": "FIBA World Cup 2027 European Qualifiers: Spanien vs Griechenland",
+      "game_key": "FIBA World Cup 2027 European Qualifiers|Griechenland|Spanien|2026-11-29T17:00Z",
+      "url": "",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -51,20 +24,20 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-11-26T18:38:38Z",
-      "validation_notes": "Phase0 evidence (recorded_at 2026-11-26T18:38:40.700462+00:00) magenta_arena free block lists 'Spanien - Griechenland, So. 29.11.: 16:50 - 19:45' with LIVE marker in KOSTENLOS & OHNE LOGIN. calovo/FIBA schedule confirm Sun 29 Nov 2026 18:00 CET, FIBA World Cup 2027 European Qualifiers."
+      "validated_at": "2026-11-28T17:09:44Z",
+      "validation_notes": "magenta.tv/sport free block (KOSTENLOS x11, OHNE LOGIN x10); phase0-evidence recorded_at 2026-11-28T17:09:47.102464+00:00; tip 18:00 CET confirmed by FEB/calovo; already on calendar (vgt2f1jeinkm9vosl031k5rrlg)."
     },
     {
       "league": "FIBA World Cup 2027 European Qualifiers",
       "teams": [
-        "Germany",
-        "Poland"
+        "Deutschland",
+        "Polen"
       ],
       "start": "2026-11-30T19:30:00+01:00",
       "state": "VERIFIED",
-      "summary": "FIBA World Cup 2027 European Qualifiers: Germany vs Poland",
-      "game_key": "FIBA World Cup 2027 European Qualifiers|Germany|Poland|2026-11-30T18:30Z",
-      "url": "https://www.magenta.tv/tv/live-deutschland-polen/03349c78",
+      "summary": "FIBA World Cup 2027 European Qualifiers: Deutschland vs Polen",
+      "game_key": "FIBA World Cup 2027 European Qualifiers|Deutschland|Polen|2026-11-30T18:30Z",
+      "url": "",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -76,10 +49,145 @@
           "url": "https://www.magenta.tv/tv/live-deutschland-polen/03349c78"
         }
       ],
-      "source_reference": "https://www.basketball-bund.de/team/a-herren/",
+      "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-11-26T18:38:38Z",
-      "validation_notes": "Phase0 evidence (recorded_at 2026-11-26T18:38:40.700462+00:00) magenta_arena free block lists 'Deutschland - Polen, Mo. 30.11.: 18:00 - 21:00'. DBB confirms Mon 30 Nov 2026 19:30 CET, free 'bei MagentaSport und MagentaTV'."
+      "validated_at": "2026-11-28T17:09:44Z",
+      "validation_notes": "magenta.tv/sport free block; phase0-evidence recorded_at 2026-11-28T17:09:47.102464+00:00; DBB: 30.11.2026 19:30, broadcast from 19:00; already on calendar (p3m3o54mlsk6fca7lqn8htep5s)."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Emlak Konut",
+        "ZVVZ USK Praha"
+      ],
+      "start": "2026-12-02T17:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Emlak Konut vs ZVVZ USK Praha",
+      "game_key": "EuroLeague Women|Emlak Konut|ZVVZ USK Praha|2026-12-02T16:00Z",
+      "url": "",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=AGud550sf6k"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-11-28T17:09:44Z",
+      "validation_notes": "scheduled_start 2026-12-02T16:00:00+00:00 in phase0-evidence; FIBA where-to-watch: all EuroLeague Women games free on official YouTube outside geo-blocked territories; no German rights holder."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "CS Rapid Bucuresti",
+        "Valencia Basket Club"
+      ],
+      "start": "2026-12-02T18:30:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: CS Rapid Bucuresti vs Valencia Basket Club",
+      "game_key": "EuroLeague Women|CS Rapid Bucuresti|Valencia Basket Club|2026-12-02T17:30Z",
+      "url": "",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=9jgBvXUmYwQ"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-11-28T17:09:44Z",
+      "validation_notes": "scheduled_start 2026-12-02T17:30:00+00:00; free on official EuroLeague Women YouTube (FIBA where-to-watch)."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Flammes Carolo Basket",
+        "Fenerbahce Tarfin"
+      ],
+      "start": "2026-12-02T19:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Flammes Carolo Basket vs Fenerbahce Tarfin",
+      "game_key": "EuroLeague Women|Fenerbahce Tarfin|Flammes Carolo Basket|2026-12-02T18:00Z",
+      "url": "",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=agEeEFRctAU"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-11-28T17:09:44Z",
+      "validation_notes": "scheduled_start 2026-12-02T18:00:00+00:00; free on official EuroLeague Women YouTube (FIBA where-to-watch)."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Tango Bourges Basket",
+        "Lotto AZS UMCS Lublin"
+      ],
+      "start": "2026-12-02T20:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Tango Bourges Basket vs Lotto AZS UMCS Lublin",
+      "game_key": "EuroLeague Women|Lotto AZS UMCS Lublin|Tango Bourges Basket|2026-12-02T19:00Z",
+      "url": "",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=z3V-wq40n2c"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-11-28T17:09:44Z",
+      "validation_notes": "scheduled_start 2026-12-02T19:00:00+00:00; free on official EuroLeague Women YouTube (FIBA where-to-watch)."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Beretta Famila Schio",
+        "Kangoeroes Basket Mechelen"
+      ],
+      "start": "2026-12-02T20:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Beretta Famila Schio vs Kangoeroes Basket Mechelen",
+      "game_key": "EuroLeague Women|Beretta Famila Schio|Kangoeroes Basket Mechelen|2026-12-02T19:00Z",
+      "url": "",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=ZzrQdexmHyU"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-11-28T17:09:44Z",
+      "validation_notes": "scheduled_start 2026-12-02T19:00:00+00:00; free on official EuroLeague Women YouTube (FIBA where-to-watch)."
     },
     {
       "league": "EuroLeague",
@@ -91,7 +199,7 @@
       "state": "VERIFIED",
       "summary": "EuroLeague: Besiktas Istanbul vs Panathinaikos AKTOR Athen",
       "game_key": "EuroLeague|Besiktas Istanbul|Panathinaikos AKTOR Athen|2026-12-04T17:00Z",
-      "url": "https://www.magenta.tv/tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f",
+      "url": "",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -103,10 +211,37 @@
           "url": "https://www.magenta.tv/tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f"
         }
       ],
-      "source_reference": "https://www.euroleaguebasketball.net/en/euroleague/game-center/2026-27/besiktas-fuzul-istanbul-panathinaikos-aktor-athens/E2026/146",
+      "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-11-26T18:38:38Z",
-      "validation_notes": "Phase0 evidence (recorded_at 2026-11-26T18:38:40.700462+00:00) magenta_arena free block lists 'Besiktas Istanbul - Panathinaikos AKTOR Athen, Fr. 04.12.: 16:45 - 19:30'. EuroLeague calendar confirms Fri 4 Dec 2026 20:00 local (Istanbul) = 18:00 CET."
+      "validated_at": "2026-11-28T17:09:44Z",
+      "validation_notes": "magenta.tv/sport free block; phase0-evidence recorded_at 2026-11-28T17:09:47.102464+00:00; euroleaguebasketball.net game center 2026-12-04 17:00 GMT = 18:00 CET; already on calendar (obnj6u9c2etop7ep6vtoeesfg4)."
+    },
+    {
+      "league": "easyCredit BBL",
+      "teams": [
+        "Niners Chemnitz",
+        "Rostock Seawolves"
+      ],
+      "start": "2026-12-05T16:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "easyCredit BBL: Niners Chemnitz vs Rostock Seawolves",
+      "game_key": "easyCredit BBL|Niners Chemnitz|Rostock Seawolves|2026-12-05T15:00Z",
+      "url": "",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.sportschau.de/basketball/niners-chemnitz-gegen-rostock-seawolves,livestream-bbl-chemnitz-rostock-100.html"
+        }
+      ],
+      "source_reference": "https://www.sportschau.de/basketball/niners-chemnitz-gegen-rostock-seawolves,livestream-bbl-chemnitz-rostock-100.html",
+      "access": "Free",
+      "validated_at": "2026-11-28T17:09:44Z",
+      "validation_notes": "Sportschau dedicated livestream page: Livestream badge, MDR, 05.12.2026 16:00; Dyn Sport Mix free list includes 05.12 (listed 18:00, conflict noted); easycredit-bbl.de/chemnitz99.de confirm 16:00 CET."
     }
   ]
 }
