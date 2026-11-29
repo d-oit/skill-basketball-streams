@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vite-Style Hydration Probe</title>
+</head>
+<body>
+<div id="app"><p>SSR shell</p></div>
+<script>
+  import("./app.js").then((app) => app.mount(document.getElementById("app")));
+</script>
+</body>
+</html>

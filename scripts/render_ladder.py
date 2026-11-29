@@ -18,6 +18,11 @@ Three designed-in properties matter more than the individual rungs:
 3. **AGPL tooling can never be a default rung.** `assert_shippable()` is called
    on every ladder the module builds, and a test asserts the default ladder
    contains zero AGPL entries, so `nodriver` cannot be quietly promoted.
+4. **`scrim` is opt-in AND held.** It is MIT, but it performs navigation,
+   redirects and subresource requests through its own `ureq` agents with no
+   proxy hook, so per-request SSRF control is impossible until an isolated
+   egress runner exists (issue #104). `SCRIM_ENABLE=1` is a deliberate
+   acceptance of that gap, and the rung stays out of every default ladder.
 
 Rungs, cheapest-and-most-permissive first:
 
@@ -30,6 +35,7 @@ Rungs, cheapest-and-most-permissive first:
 | `patchright` | local | Apache-2.0 | yes | on |
 | `camoufox` | local | MPL-2.0 | yes | on |
 | `nodriver` | local | **AGPL-3.0** | yes | **opt-in only** |
+| `scrim` | local | MIT | yes | **opt-in, held** |
 
 `urllib` exists so the ladder is **never empty**: this repo is stdlib-only by
 intent (`requirements-dev.txt` installs pytest and nothing else), so without it
@@ -719,6 +725,225 @@ class NodriverRung(LocalRung):
             )
 
 
+# --- Scrim: experimental, opt-in, held (issue #104) --------------------------
+#
+# `strelov1/scrim` is a minimal MIT headless browser: DOM extraction and JS
+# execution, no layout, no paint, no media playback. The evaluation wants it as
+# a *diagnostic* renderer only. Two gates sit in front of it:
+#
+# 1. `opt_in = True` — `--allow-opt-in` (or an explicit `rungs=` list), like
+#    nodriver. It never appears in DEFAULT_LADDER or HOST_LADDERS.
+# 2. The hold: scrim builds its own `ureq::Agent`s and performs every
+#    navigation, redirect, prefetch and subresource request itself, with no
+#    documented proxy configuration or fail-closed request-policy hook (review
+#    in do-web-doc-resolver #718). The SSRF guard below therefore covers only
+#    the top-level URL — subresource requests cannot be validated — so the rung
+#    refuses to run until `SCRIM_ENABLE=1` accepts exactly that.
+#
+# The binary is pinned because a benchmark result is only reproducible against
+# one renderer version; a different `scrim --version` is a reported skip, not a
+# silent upgrade.
+SCRIM_PINNED_VERSION = "0.1.1"
+SCRIM_BIN_ENV = "SCRIM_BIN"
+SCRIM_ENABLE_ENV = "SCRIM_ENABLE"
+SCRIM_ALLOW_LOCAL_ENV = "SCRIM_ALLOW_LOCAL"
+MAX_SCRIM_CHARS = 2_000_000
+SCRIM_ENV_KEEP = (
+    "PATH", "HOME", "LANG", "LC_ALL", "TMPDIR",
+    "SSL_CERT_FILE", "SSL_CERT_DIR", "SYSTEMROOT", "COMSPEC",
+)
+
+
+def _scrim_binary() -> str:
+    """Resolved scrim binary path, or "" — never shell-interpolated."""
+    import os
+    import shutil
+
+    candidate = os.environ.get(SCRIM_BIN_ENV) or "scrim"
+    return shutil.which(candidate) or ""
+
+
+def _scrim_release_version(binary: str) -> str:
+    """The version `scrim --version` prints, or "" when it cannot be read."""
+    import subprocess
+
+    try:
+        proc = subprocess.run(
+            [binary, "--version"], capture_output=True, text=True, timeout=5
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return ""
+    match = re.search(r"\d+\.\d+\.\d+", proc.stdout or "")
+    return match.group(0) if match else ""
+
+
+def _scrim_env() -> dict:
+    """A least-privilege environment for the scrim process.
+
+    Only process plumbing is forwarded, so no credential, key or proxy setting
+    of the caller can leak into the renderer.
+    """
+    import os
+
+    env: dict[str, str] = {}
+    for key in SCRIM_ENV_KEEP:
+        value = os.environ.get(key)
+        if value:
+            env[key] = value
+    return env
+
+
+def ssrf_guard_reason(url: str) -> str:
+    """Why the SSRF guard refuses this URL, or "" when it passes.
+
+    http(s) only, and *every* address the host resolves to must be public —
+    loopback, private, link-local (which covers cloud metadata endpoints),
+    reserved, multicast and unspecified addresses are all refused. This guards
+    only the URL handed to the rung; scrim's own subresource requests are out
+    of its reach, which is precisely the hold above.
+    """
+    import ipaddress
+    import socket
+
+    try:
+        parsed = urllib.parse.urlparse(url)
+    except ValueError:
+        return f"unparseable URL: {url!r}"
+    if parsed.scheme not in ("http", "https"):
+        return f"scheme {parsed.scheme!r} is not http(s)"
+    host = parsed.hostname
+    if not host:
+        return "URL has no host"
+    try:
+        infos = socket.getaddrinfo(host, None)
+    except OSError as exc:
+        return f"DNS resolution failed for {host}: {exc}"
+    for info in infos:
+        address_text = info[4][0]
+        try:
+            address = ipaddress.ip_address(address_text)
+        except ValueError:
+            return f"{host} resolved to an unparseable address {address_text!r}"
+        if (
+            address.is_loopback or address.is_private or address.is_link_local
+            or address.is_reserved or address.is_multicast
+            or address.is_unspecified
+        ):
+            return f"{host} resolves to a non-public address ({address})"
+    return ""
+
+
+class ScrimRung(LocalRung):
+    """strelov1/scrim, pinned — experimental, opt-in, and held (issue #104).
+
+    One-shot `scrim fetch <url> --dump html`: the dump goes to stdout, errors
+    to stderr, exit 0/1. Scrim exposes no HTTP status in this mode and cannot
+    report redirects, so `status` stays None and `blocked` is never set — a
+    403 page arrives as ok-but-shell, which the evidence conjunction already
+    classifies as no evidence. Scrim does no media playback, so it can never
+    see a player; it is for DOM/schedule extraction, never stream proof.
+    """
+
+    name = "scrim"
+    license = LICENCE_MIT
+    requires_js = True
+    opt_in = True
+    package = ""  # a standalone binary, not a Python package
+    _version: str | None = None
+
+    def installed(self) -> bool:
+        return bool(_scrim_binary())
+
+    def _skip_reason(self) -> str:
+        import os
+
+        binary = _scrim_binary()
+        if not binary:
+            return (
+                "scrim binary not found (set SCRIM_BIN or put it on PATH); "
+                f"pinned version {SCRIM_PINNED_VERSION}"
+            )
+        if os.environ.get(SCRIM_ENABLE_ENV) != "1":
+            return (
+                "scrim is held (issue #104): it performs its own navigation and "
+                "subresource requests with no SSRF-isolated egress proven; set "
+                f"{SCRIM_ENABLE_ENV}=1 only for isolated diagnostics"
+            )
+        version = self._release_version(binary)
+        if version and version != SCRIM_PINNED_VERSION:
+            return (
+                f"scrim {version} != pinned {SCRIM_PINNED_VERSION}; move the "
+                "pin deliberately before benchmarking a new renderer"
+            )
+        return ""
+
+    def _release_version(self, binary: str) -> str:
+        if ScrimRung._version is None:
+            ScrimRung._version = _scrim_release_version(binary)
+        return ScrimRung._version
+
+    def fetch(self, url: str, *, timeout: float = DEFAULT_TIMEOUT) -> FetchResult:
+        import subprocess
+
+        skip = self._skip_reason()
+        if skip:
+            return self._skip(skip)
+        import os
+
+        guard = ssrf_guard_reason(url)
+        if guard and os.environ.get(SCRIM_ALLOW_LOCAL_ENV) != "1":
+            return self._skip(f"SSRF guard: {guard}")
+        binary = _scrim_binary()
+        command = [binary, "fetch", url, "--dump", "html"]
+        started = time.monotonic()
+        try:
+            proc = subprocess.Popen(
+                command,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                env=_scrim_env(),
+            )
+        except OSError as exc:
+            return FetchResult(
+                ok=False, rung=self.name, error=str(exc),
+                elapsed_ms=int((time.monotonic() - started) * 1000),
+            )
+        try:
+            stdout, stderr = proc.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            proc.kill()
+            proc.communicate()
+            return FetchResult(
+                ok=False, rung=self.name,
+                error=f"scrim exceeded {timeout:g}s and was killed",
+                elapsed_ms=int((time.monotonic() - started) * 1000),
+            )
+        body = stdout.decode("utf-8", "replace")
+        error = "\n".join(
+            line
+            for line in stderr.decode("utf-8", "replace").strip().splitlines()
+            if line.strip()
+        )
+        if len(body) > MAX_SCRIM_CHARS:
+            body = body[:MAX_SCRIM_CHARS]
+            error = "; ".join(
+                part for part in (
+                    error,
+                    f"output truncated at {MAX_SCRIM_CHARS} characters",
+                ) if part
+            )
+        return FetchResult(
+            ok=proc.returncode == 0 and bool(body.strip()),
+            status=None,
+            text=body or None,
+            html=body or None,
+            rung=self.name,
+            error=error,
+            elapsed_ms=int((time.monotonic() - started) * 1000),
+        )
+
+
 ALL_RUNGS: dict[str, Rung] = {
     rung.name: rung
     for rung in (
@@ -729,6 +954,7 @@ ALL_RUNGS: dict[str, Rung] = {
         PatchrightRung(),
         CamoufoxRung(),
         NodriverRung(),
+        ScrimRung(),
     )
 }
 
@@ -990,7 +1216,7 @@ def main() -> None:
     parser.add_argument(
         "--allow-opt-in",
         action="store_true",
-        help="include opt-in rungs such as the AGPL-3.0 nodriver",
+        help="include opt-in rungs such as the AGPL-3.0 nodriver and the held scrim",
     )
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
     parser.add_argument(
