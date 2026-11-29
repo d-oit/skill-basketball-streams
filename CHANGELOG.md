@@ -2,6 +2,7 @@
 
 ## [Unreleased]
 
+- Evaluate Scrim (strelov1/scrim, MIT, pinned 0.1.1) as an experimental renderer: an opt-in, held `scrim` rung in `scripts/render_ladder.py` (never in a default or host ladder; refused unless `SCRIM_ENABLE=1`; top-level SSRF guard; argv-list subprocess with least-privilege env, hard timeout and output cap), the repeatable test-matrix harness `scripts/scrim_benchmark.py` (fail-closed: no network until explicitly enabled), hand-authored loopback fixtures in `tests/fixtures/scrim/`, the measured record `docs/scrim-benchmark-results.json` and the go/no-go decision `docs/scrim-evaluation.md` — currently **no-go**, held because Scrim's own `ureq` subresource requests cannot be forced through an SSRF-aware egress proxy (issue #104).
 - Add official East Asia Super League and EuroLeague Women YouTube channels with territory-aware validation.
 - Expand DAZN free-to-view policy for 2026/27 men's Super League Basketball; require exact-event playback verification in Germany.
 - Add targeted EASL, EuroLeague Women, FIBA Europe Cup and Liga Sudamericana discovery queries and regression evals 58–60.

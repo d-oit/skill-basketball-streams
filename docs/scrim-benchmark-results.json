@@ -1,0 +1,159 @@
+{
+  "benchmark": "scrim-render-ladder",
+  "issue": 104,
+  "recorded_at": "2026-11-29T20:15:45+00:00",
+  "scrim": {
+    "binary": "/workspace/scrim-src/scrim/target/release/scrim",
+    "version": "0.1.1",
+    "pinned_version": "0.1.1",
+    "version_matches_pinned": true
+  },
+  "gates": {
+    "scrim_enable": true,
+    "allow_live": false
+  },
+  "timeout_s": 30.0,
+  "matrix_file": null,
+  "rows": [
+    {
+      "id": "magenta-tv-landing",
+      "kind": "spa-landing",
+      "url": "https://www.magenta.tv/",
+      "retrieved_at": "2026-11-29T20:15:44+00:00",
+      "renderer": "scrim",
+      "final_url": null,
+      "status": null,
+      "elapsed_ms": null,
+      "titles": [],
+      "text_chars": 0,
+      "game": null,
+      "evidence": false,
+      "state": "held",
+      "error": "live stream sources are held per issue #104; set SCRIM_BENCHMARK_ALLOW_LIVE=1 only inside an SSRF-isolated runner"
+    },
+    {
+      "id": "magenta-tv-game",
+      "kind": "spa-event",
+      "url": "https://www.magenta.tv/tv/live-basketball-euroleague-88213",
+      "retrieved_at": "2026-11-29T20:15:44+00:00",
+      "renderer": "scrim",
+      "final_url": null,
+      "status": null,
+      "elapsed_ms": null,
+      "titles": [],
+      "text_chars": 0,
+      "game": null,
+      "evidence": false,
+      "state": "held",
+      "error": "live stream sources are held per issue #104; set SCRIM_BENCHMARK_ALLOW_LIVE=1 only inside an SSRF-isolated runner"
+    },
+    {
+      "id": "youtube-channel",
+      "kind": "source-discovery",
+      "url": "https://www.youtube.com/@EuroLeague",
+      "retrieved_at": "2026-11-29T20:15:44+00:00",
+      "renderer": "scrim",
+      "final_url": null,
+      "status": null,
+      "elapsed_ms": null,
+      "titles": [],
+      "text_chars": 0,
+      "game": null,
+      "evidence": false,
+      "state": "held",
+      "error": "live stream sources are held per issue #104; set SCRIM_BENCHMARK_ALLOW_LIVE=1 only inside an SSRF-isolated runner"
+    },
+    {
+      "id": "server-rendered-live",
+      "kind": "server-rendered",
+      "url": "https://www.championsleague.basketball/",
+      "retrieved_at": "2026-11-29T20:15:44+00:00",
+      "renderer": "scrim",
+      "final_url": null,
+      "status": null,
+      "elapsed_ms": null,
+      "titles": [],
+      "text_chars": 0,
+      "game": null,
+      "evidence": false,
+      "state": "held",
+      "error": "live stream sources are held per issue #104; set SCRIM_BENCHMARK_ALLOW_LIVE=1 only inside an SSRF-isolated runner"
+    },
+    {
+      "id": "server-rendered-fixture",
+      "kind": "server-rendered",
+      "url": "http://127.0.0.1:34947/server-rendered.html",
+      "retrieved_at": "2026-11-29T20:15:44+00:00",
+      "renderer": "scrim",
+      "final_url": null,
+      "status": null,
+      "elapsed_ms": 26,
+      "titles": [
+        "ALBA Berlin vs Telekom Baskets Bonn - Live"
+      ],
+      "text_chars": 502,
+      "game": {
+        "matched": true,
+        "ambiguous": false,
+        "title": "ALBA Berlin vs Telekom Baskets Bonn - Live",
+        "reason": "named in 'ALBA Berlin vs Telekom Baskets Bonn - Live'"
+      },
+      "evidence": true,
+      "state": "evidence",
+      "error": ""
+    },
+    {
+      "id": "spa-hydration",
+      "kind": "spa-hydration",
+      "url": "http://127.0.0.1:34947/spa-hydration.html",
+      "retrieved_at": "2026-11-29T20:15:44+00:00",
+      "renderer": "scrim",
+      "final_url": null,
+      "status": null,
+      "elapsed_ms": 26,
+      "titles": [
+        "ALBA Berlin vs Telekom Baskets Bonn - Live"
+      ],
+      "text_chars": 914,
+      "game": {
+        "matched": true,
+        "ambiguous": false,
+        "title": "ALBA Berlin vs Telekom Baskets Bonn - Live",
+        "reason": "named in 'ALBA Berlin vs Telekom Baskets Bonn - Live'"
+      },
+      "evidence": true,
+      "state": "evidence",
+      "error": ""
+    },
+    {
+      "id": "vite-dynamic-import",
+      "kind": "classic-inline-dynamic-import",
+      "url": "http://127.0.0.1:34947/vite-dynamic-import.html",
+      "retrieved_at": "2026-11-29T20:15:44+00:00",
+      "renderer": "scrim",
+      "final_url": null,
+      "status": null,
+      "elapsed_ms": 22,
+      "titles": [
+        "Vite-Style Hydration Probe"
+      ],
+      "text_chars": 540,
+      "game": null,
+      "evidence": false,
+      "state": "ok-no-evidence",
+      "error": ""
+    }
+  ],
+  "summary": {
+    "held": 4,
+    "evidence": 2,
+    "ok-no-evidence": 1
+  },
+  "decision_inputs": {
+    "measured_rows": 3,
+    "evidence_rows": 2,
+    "held_rows": 4,
+    "median_elapsed_ms": 26
+  },
+  "decision": "measured"
+}
