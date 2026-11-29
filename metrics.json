@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 72,
+    "inconclusive": 73,
     "judged": 70,
     "precision": 1.0,
-    "rows": 142,
+    "rows": 143,
     "verified": 70,
     "wrong": 0
   },
@@ -169,9 +169,9 @@
     ]
   },
   "recall": {
-    "captured": 18,
+    "captured": 22,
     "eligible": 3705,
-    "missed": 3687,
+    "missed": 3683,
     "missed_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
@@ -1294,6 +1294,7 @@
       "https://www.magenta.tv/tv/live-austin-championship-tag-1-teil-1/0334b71d",
       "https://www.magenta.tv/tv/live-austin-championship-tag-2-teil-1/0334b720",
       "https://www.magenta.tv/tv/live-balkan-botevgrad-ratiopharm-ulm/0331dae3",
+      "https://www.magenta.tv/tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f",
       "https://www.magenta.tv/tv/live-besiktas-istanbul-paris-basketball/03349a2b",
       "https://www.magenta.tv/tv/live-besiktas-istanbul-real-madrid/0331db22",
       "https://www.magenta.tv/tv/live-bl-alle-spiele-alle-tore-die-vodafone-highlight-show-10-spieltag-samstag/033435ec",
@@ -2180,7 +2181,6 @@
       "https://www.youtube.com/watch?v=9dKTAJiCzR4",
       "https://www.youtube.com/watch?v=9fnM7K3oG8Q",
       "https://www.youtube.com/watch?v=9iv0J6m1ZzA",
-      "https://www.youtube.com/watch?v=9jgBvXUmYwQ",
       "https://www.youtube.com/watch?v=9jjAjwdTzP8",
       "https://www.youtube.com/watch?v=9lC1sYj8mDI",
       "https://www.youtube.com/watch?v=9mpisMXeiG4",
@@ -2201,7 +2201,6 @@
       "https://www.youtube.com/watch?v=ADOtzBf4c1I",
       "https://www.youtube.com/watch?v=ADUab-X6Iuo",
       "https://www.youtube.com/watch?v=AFqbDF0-Huo",
-      "https://www.youtube.com/watch?v=AGud550sf6k",
       "https://www.youtube.com/watch?v=AHPwyAfBiYo",
       "https://www.youtube.com/watch?v=AIDt1X4fvCA",
       "https://www.youtube.com/watch?v=AMwW9g24ecg",
@@ -2955,7 +2954,6 @@
       "https://www.youtube.com/watch?v=ZuRvHx5k1ZE",
       "https://www.youtube.com/watch?v=ZuSRsofRXn8",
       "https://www.youtube.com/watch?v=ZyW_11C70wI",
-      "https://www.youtube.com/watch?v=ZzrQdexmHyU",
       "https://www.youtube.com/watch?v=_5eDes0F87I",
       "https://www.youtube.com/watch?v=_7ypzD2Cc5A",
       "https://www.youtube.com/watch?v=_EoByjmMlvE",
@@ -3012,7 +3010,6 @@
       "https://www.youtube.com/watch?v=aU2VIgbz10k",
       "https://www.youtube.com/watch?v=aU80wL_cr7A",
       "https://www.youtube.com/watch?v=a_yzaEhr4aU",
-      "https://www.youtube.com/watch?v=agEeEFRctAU",
       "https://www.youtube.com/watch?v=agINi38L0Oc",
       "https://www.youtube.com/watch?v=ah97F8KuZuE",
       "https://www.youtube.com/watch?v=ahlLLAwninM",
@@ -3745,7 +3742,6 @@
       "https://www.youtube.com/watch?v=yxSM6X-A11Y",
       "https://www.youtube.com/watch?v=z-NIDkEVBs8",
       "https://www.youtube.com/watch?v=z0jcTXDhXjA",
-      "https://www.youtube.com/watch?v=z3V-wq40n2c",
       "https://www.youtube.com/watch?v=z5U__uofbXU",
       "https://www.youtube.com/watch?v=z7d9w_qiiV0",
       "https://www.youtube.com/watch?v=z8DRe9VTgGQ",
@@ -3861,10 +3857,10 @@
       "https://youtube.com/watch?v=yi7USox4xB8",
       "https://youtube.com/watch?v=zNU44AAcyOc"
     ],
-    "recall": 0.005,
-    "rows": 47597,
-    "unique_games": 5467,
-    "unverifiable": 3687,
+    "recall": 0.006,
+    "rows": 47604,
+    "unique_games": 5465,
+    "unverifiable": 3683,
     "unverifiable_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
@@ -4987,6 +4983,7 @@
       "https://www.magenta.tv/tv/live-austin-championship-tag-1-teil-1/0334b71d",
       "https://www.magenta.tv/tv/live-austin-championship-tag-2-teil-1/0334b720",
       "https://www.magenta.tv/tv/live-balkan-botevgrad-ratiopharm-ulm/0331dae3",
+      "https://www.magenta.tv/tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f",
       "https://www.magenta.tv/tv/live-besiktas-istanbul-paris-basketball/03349a2b",
       "https://www.magenta.tv/tv/live-besiktas-istanbul-real-madrid/0331db22",
       "https://www.magenta.tv/tv/live-bl-alle-spiele-alle-tore-die-vodafone-highlight-show-10-spieltag-samstag/033435ec",
@@ -5873,7 +5870,6 @@
       "https://www.youtube.com/watch?v=9dKTAJiCzR4",
       "https://www.youtube.com/watch?v=9fnM7K3oG8Q",
       "https://www.youtube.com/watch?v=9iv0J6m1ZzA",
-      "https://www.youtube.com/watch?v=9jgBvXUmYwQ",
       "https://www.youtube.com/watch?v=9jjAjwdTzP8",
       "https://www.youtube.com/watch?v=9lC1sYj8mDI",
       "https://www.youtube.com/watch?v=9mpisMXeiG4",
@@ -5894,7 +5890,6 @@
       "https://www.youtube.com/watch?v=ADOtzBf4c1I",
       "https://www.youtube.com/watch?v=ADUab-X6Iuo",
       "https://www.youtube.com/watch?v=AFqbDF0-Huo",
-      "https://www.youtube.com/watch?v=AGud550sf6k",
       "https://www.youtube.com/watch?v=AHPwyAfBiYo",
       "https://www.youtube.com/watch?v=AIDt1X4fvCA",
       "https://www.youtube.com/watch?v=AMwW9g24ecg",
@@ -6648,7 +6643,6 @@
       "https://www.youtube.com/watch?v=ZuRvHx5k1ZE",
       "https://www.youtube.com/watch?v=ZuSRsofRXn8",
       "https://www.youtube.com/watch?v=ZyW_11C70wI",
-      "https://www.youtube.com/watch?v=ZzrQdexmHyU",
       "https://www.youtube.com/watch?v=_5eDes0F87I",
       "https://www.youtube.com/watch?v=_7ypzD2Cc5A",
       "https://www.youtube.com/watch?v=_EoByjmMlvE",
@@ -6705,7 +6699,6 @@
       "https://www.youtube.com/watch?v=aU2VIgbz10k",
       "https://www.youtube.com/watch?v=aU80wL_cr7A",
       "https://www.youtube.com/watch?v=a_yzaEhr4aU",
-      "https://www.youtube.com/watch?v=agEeEFRctAU",
       "https://www.youtube.com/watch?v=agINi38L0Oc",
       "https://www.youtube.com/watch?v=ah97F8KuZuE",
       "https://www.youtube.com/watch?v=ahlLLAwninM",
@@ -7438,7 +7431,6 @@
       "https://www.youtube.com/watch?v=yxSM6X-A11Y",
       "https://www.youtube.com/watch?v=z-NIDkEVBs8",
       "https://www.youtube.com/watch?v=z0jcTXDhXjA",
-      "https://www.youtube.com/watch?v=z3V-wq40n2c",
       "https://www.youtube.com/watch?v=z5U__uofbXU",
       "https://www.youtube.com/watch?v=z7d9w_qiiV0",
       "https://www.youtube.com/watch?v=z8DRe9VTgGQ",
@@ -7555,47 +7547,13 @@
       "https://youtube.com/watch?v=zNU44AAcyOc"
     ]
   },
-  "run_id": "2026-11-29T17:07Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 142,
-    "candidates_rows": 47597,
+    "audit_rows": 143,
+    "candidates_rows": 47604,
     "fixtures_rows": 152
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 29,
-      "missed": 29,
-      "recall": 0.0,
-      "rows": 38,
-      "run_id": "2026-11-25T18:48Z",
-      "unique_games": 38
-    },
-    {
-      "audit": {
-        "inconclusive": 1,
-        "judged": 0,
-        "precision": null,
-        "rows": 1,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-11-25T18:55Z",
-      "unique_games": 0
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -7799,7 +7757,41 @@
       "rows": 22,
       "run_id": "2026-11-29T17:06Z",
       "unique_games": 22
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 7,
+      "run_id": "2026-11-29T17:13Z",
+      "unique_games": 7
+    },
+    {
+      "audit": {
+        "inconclusive": 1,
+        "judged": 0,
+        "precision": null,
+        "rows": 1,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-11-29T17:14Z",
+      "unique_games": 0
     }
   ],
-  "ts": "2026-11-29T17:07:21.618359+00:00"
+  "ts": "2026-11-29T17:14:01.366599+00:00"
 }
