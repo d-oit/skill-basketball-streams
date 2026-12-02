@@ -519,6 +519,10 @@ class TestCli:
             "euroleaguewomen",
         }
         assert next(row for row in channels if row["handle"] == "basketliga")["channel_id"] == "UCT3PGkIHb_jd6Nr8dmQGUMQ"
+        legabasket = next(row for row in channels if row["handle"] == "legabasket")
+        assert legabasket["seed_urls"] == [
+            "https://www.youtube.com/live/oh4HpiwOPsQ?is=qGwNcBZBTlDpU2CY"
+        ]
         for row in channels:
             assert row["rss_url"].startswith(
                 "https://www.youtube.com/feeds/videos.xml?channel_id=UC"
