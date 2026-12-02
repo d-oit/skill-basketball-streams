@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 73,
+    "inconclusive": 74,
     "judged": 71,
     "precision": 1.0,
-    "rows": 144,
+    "rows": 145,
     "verified": 71,
     "wrong": 0
   },
@@ -171,9 +171,9 @@
     ]
   },
   "recall": {
-    "captured": 22,
+    "captured": 23,
     "eligible": 3843,
-    "missed": 3821,
+    "missed": 3820,
     "missed_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
@@ -1420,7 +1420,6 @@
       "https://www.magenta.tv/tv/live-niners-chemnitz-tofas-bursa/0331dad8",
       "https://www.magenta.tv/tv/live-nordirland-deutschland/03339fa0",
       "https://www.magenta.tv/tv/live-olympiakos-piraeus-real-madrid/0331db2c",
-      "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03316f66",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/0331dada",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03349a1f",
@@ -3998,9 +3997,9 @@
       "https://youtube.com/watch?v=zNU44AAcyOc"
     ],
     "recall": 0.006,
-    "rows": 49164,
+    "rows": 49168,
     "unique_games": 5643,
-    "unverifiable": 3821,
+    "unverifiable": 3820,
     "unverifiable_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
@@ -5247,7 +5246,6 @@
       "https://www.magenta.tv/tv/live-niners-chemnitz-tofas-bursa/0331dad8",
       "https://www.magenta.tv/tv/live-nordirland-deutschland/03339fa0",
       "https://www.magenta.tv/tv/live-olympiakos-piraeus-real-madrid/0331db2c",
-      "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03316f66",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/0331dada",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03349a1f",
@@ -7825,47 +7823,13 @@
       "https://youtube.com/watch?v=zNU44AAcyOc"
     ]
   },
-  "run_id": "2026-12-02T06:04Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 144,
-    "candidates_rows": 49164,
+    "audit_rows": 145,
+    "candidates_rows": 49168,
     "fixtures_rows": 154
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 805,
-      "missed": 805,
-      "recall": 0.0,
-      "rows": 1066,
-      "run_id": "2026-11-28T17:04Z",
-      "unique_games": 1036
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 9,
-      "missed": 9,
-      "recall": 0.0,
-      "rows": 16,
-      "run_id": "2026-11-28T17:07Z",
-      "unique_games": 16
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -8069,7 +8033,41 @@
       "rows": 19,
       "run_id": "2026-12-02T06:03Z",
       "unique_games": 19
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 4,
+      "run_id": "2026-12-02T06:18Z",
+      "unique_games": 4
+    },
+    {
+      "audit": {
+        "inconclusive": 1,
+        "judged": 0,
+        "precision": null,
+        "rows": 1,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-02T06:19Z",
+      "unique_games": 0
     }
   ],
-  "ts": "2026-12-02T06:04:21.521203+00:00"
+  "ts": "2026-12-02T06:19:08.145068+00:00"
 }
