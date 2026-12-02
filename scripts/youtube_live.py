@@ -258,8 +258,13 @@ def build_channel_urls(channels: list[dict] | None) -> list[dict[str, str]]:
             raise ValueError(
                 f"channel @{handle} must carry a channel_id like UC... (22 chars)"
             )
-        rows.append(
-            {
+        seed_urls = entry.get("seed_urls") or []
+        if not isinstance(seed_urls, list):
+            raise ValueError(f"seed_urls for @{handle} must be a list")
+        for seed_url in seed_urls:
+            if not isinstance(seed_url, str) or not is_youtube_live_url(seed_url.strip()):
+                raise ValueError(f"invalid YouTube live seed URL for @{handle}: {seed_url!r}")
+        row = {
                 "handle": handle,
                 "channel_id": channel_id,
                 "rss_url": (
@@ -268,7 +273,9 @@ def build_channel_urls(channels: list[dict] | None) -> list[dict[str, str]]:
                 ),
                 "streams_url": f"https://www.youtube.com/@{handle}/streams",
             }
-        )
+        if seed_urls:
+            row["seed_urls"] = [url.strip() for url in seed_urls]
+        rows.append(row)
     return rows
 
 
