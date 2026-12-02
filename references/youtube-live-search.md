@@ -46,7 +46,16 @@ server-rendered — `webfetch` them instead:
    and usually embeds its date (`|Nov 11, 2026, 6:30 PM|`).
 
 The workflow's `youtube-live-searches.json` carries both URLs per approved
-handle under `channels` (channel IDs in `config/youtube-live-queries.json`).
+handle under `channels` (channel IDs in `config/youtube-live-queries.json`). A
+channel row may also carry `seed_urls`: explicit video URLs supplied as discovery
+hints. Fetch each seed URL and re-read its watch-page metadata on every run;
+never treat a previously live URL as current evidence. The LBA seed
+`https://www.youtube.com/live/oh4HpiwOPsQ?is=qGwNcBZBTlDpU2CY` is associated
+with the approved `@legabasket` channel. It is a candidate locator only: require
+current live/upcoming state, a future scheduled start (or live-now proof), and
+all seven validation checks before adding anything to the calendar. The
+`@legabasket` and `@basketliga` channel RSS and `/streams` surfaces must both
+be polled for live and upcoming broadcasts on every run.
 `scripts/youtube_tab.py` is the keyless stdlib implementation of the same
 discovery (tab ∪ RSS, watch-page enrichment), and Phase 0's `youtube-tab`
 rung records those IDs plus RSS titles into the candidate ledger. Titles that
