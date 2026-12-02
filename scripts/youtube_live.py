@@ -265,14 +265,14 @@ def build_channel_urls(channels: list[dict] | None) -> list[dict[str, str]]:
             if not isinstance(seed_url, str) or not is_youtube_live_url(seed_url.strip()):
                 raise ValueError(f"invalid YouTube live seed URL for @{handle}: {seed_url!r}")
         row = {
-                "handle": handle,
-                "channel_id": channel_id,
-                "rss_url": (
-                    "https://www.youtube.com/feeds/videos.xml"
-                    f"?channel_id={channel_id}"
-                ),
-                "streams_url": f"https://www.youtube.com/@{handle}/streams",
-            }
+            "handle": handle,
+            "channel_id": channel_id,
+            "rss_url": (
+                "https://www.youtube.com/feeds/videos.xml"
+                f"?channel_id={channel_id}"
+            ),
+            "streams_url": f"https://www.youtube.com/@{handle}/streams",
+        }
         if seed_urls:
             row["seed_urls"] = [url.strip() for url in seed_urls]
         rows.append(row)
