@@ -1,74 +1,17 @@
 {
   "candidates": [
     {
-      "league": "EuroLeague Women",
-      "teams": [
-        "Emlak Konut",
-        "ZVVZ USK Praha"
-      ],
-      "start": "2026-12-02T17:00:00+01:00",
-      "state": "VERIFIED",
-      "summary": "EuroLeague Women: Emlak Konut vs ZVVZ USK Praha",
-      "game_key": "EuroLeague Women|Emlak Konut|ZVVZ USK Praha|2026-12-02T16:00Z",
-      "url": "https://www.youtube.com/watch?v=AGud550sf6k",
-      "backend": "",
-      "end": "2026-12-02T19:30:00+01:00",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.youtube.com/watch?v=AGud550sf6k"
-        }
-      ],
-      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
-      "access": "Free",
-      "validated_at": "2026-12-02T06:05:28Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-02T06:05:30.866501+00:00) watch-page enrichment for https://www.youtube.com/watch?v=AGud550sf6k, title 'LIVE - Emlak Konut v ZVVZ USK Praha | EuroLeague Women 2026-27 | Regular Season', records scheduled_start 2026-12-02T16:00:00+00:00 and is_live_now false. FIBA 'Where to watch: EuroLeague Women' (fiba.basketball, checked 2026-12-02) confirms all games are live on the official EuroLeague Women YouTube channel outside geo-blocked territories and lists no German rights holder."
-    },
-    {
-      "league": "EuroLeague Women",
-      "teams": [
-        "Tango Bourges Basket",
-        "Lotto AZS UMCS Lublin"
-      ],
-      "start": "2026-12-02T20:00:00+01:00",
-      "state": "VERIFIED",
-      "summary": "EuroLeague Women: Tango Bourges Basket vs Lotto AZS UMCS Lublin",
-      "game_key": "EuroLeague Women|Lotto AZS UMCS Lublin|Tango Bourges Basket|2026-12-02T19:00Z",
-      "url": "https://www.youtube.com/watch?v=z3V-wq40n2c",
-      "backend": "",
-      "end": "2026-12-02T22:30:00+01:00",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.youtube.com/watch?v=z3V-wq40n2c"
-        }
-      ],
-      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
-      "access": "Free",
-      "validated_at": "2026-12-02T06:05:28Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-02T06:05:30.866501+00:00) watch-page enrichment for https://www.youtube.com/watch?v=z3V-wq40n2c, title 'LIVE - Tango Bourges Basket v Lotto AZS UMCS Lublin | EuroLeague Women 2026-27 | Regular Season', records scheduled_start 2026-12-02T19:00:00+00:00 and is_live_now false. FIBA 'Where to watch: EuroLeague Women' (fiba.basketball, checked 2026-12-02) confirms all games are live on the official EuroLeague Women YouTube channel outside geo-blocked territories and lists no German rights holder."
-    },
-    {
       "league": "EuroLeague",
       "teams": [
         "Besiktas Istanbul",
         "Panathinaikos AKTOR Athen"
       ],
-      "start": "2026-12-04T18:00:00+01:00",
+      "start": "2026-12-04T16:45:00+01:00",
       "state": "VERIFIED",
       "summary": "EuroLeague: Besiktas Istanbul vs Panathinaikos AKTOR Athen",
-      "game_key": "EuroLeague|Besiktas Istanbul|Panathinaikos AKTOR Athen|2026-12-04T17:00Z",
+      "game_key": "EuroLeague|Besiktas Istanbul|Panathinaikos AKTOR Athen|2026-12-04T15:45Z",
       "url": "https://www.magenta.tv/tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f",
       "backend": "",
-      "end": "2026-12-04T20:30:00+01:00",
       "evidence": {
         "live_confirmed": true,
         "free_confirmed": true
@@ -81,8 +24,62 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-02T06:05:28Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-02T06:05:30.866501+00:00) renders https://www.magenta.tv/sport with markers KOSTENLOS=11 / OHNE LOGIN=10 and lists 'KID00765-TelekomBasketball4, Euroleague - LIVE: Besiktas Istanbul - Panathinaikos AKTOR Athen, Fr. 04.12.: 16:45 - 19:30' under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT', with per-game link https://www.magenta.tv/tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f. EuroLeague fixture tips at 18:00 CET (20:00 Istanbul); the listed 16:45 start is the 75-minute pre-game build-up."
+      "validated_at": "2026-12-03T10:33:33Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-03T10:33:36.329464+00:00) renders magenta.tv/sport; the free block 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' lists 'KID00765-TelekomBasketball4, Euroleague - LIVE: Besiktas Istanbul - Panathinaikos AKTOR Athen, Morgen: 16:45 - 19:30' with per-game link /tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f; markers KOSTENLOS x11, OHNE LOGIN x10. Free access per game confirmed, EuroLeague basketball, start within window. Checks 6/7 cite the recorded render verbatim."
+    },
+    {
+      "league": "1. Regionalliga Nord",
+      "teams": [
+        "Berlin Dreams",
+        "Eisb\u00e4ren Bremerhaven 2"
+      ],
+      "start": "2026-12-05T17:45:00+01:00",
+      "state": "VERIFIED",
+      "summary": "1. Regionalliga Nord: Berlin Dreams vs Eisb\u00e4ren Bremerhaven 2",
+      "game_key": "1. Regionalliga Nord|Berlin Dreams|Eisb\u00e4ren Bremerhaven 2|2026-12-05T16:45Z",
+      "url": "https://www.youtube.com/watch?v=aexFu67IIPM",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=aexFu67IIPM"
+        }
+      ],
+      "source_reference": "https://www.youtube.com/@tampa2films",
+      "access": "Free",
+      "validated_at": "2026-12-03T10:33:33Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-03T10:33:36.329464+00:00): @tampa2films watch page title 'LIVE: Berlin Dreams vs. Eisb\u00e4ren Bremerhaven 2 | 1. Regionalliga Nord | 2026/27', scheduled_start 2026-12-05T16:45:00+00:00, is_live_now false. Tampa 2 Films is an approved free community channel; rln-basketball.de confirms 'Berlin Dreams DBV Charlottenburg' in Basketball Regionalliga Nord. Upcoming public live broadcast, free."
+    },
+    {
+      "league": "LBA Serie A",
+      "teams": [
+        "Treviso Basket",
+        "Virtus Bologna"
+      ],
+      "start": "2026-12-07T19:30:00+01:00",
+      "state": "VERIFIED",
+      "summary": "LBA Serie A: Treviso Basket vs Virtus Bologna",
+      "game_key": "LBA Serie A|Treviso Basket|Virtus Bologna|2026-12-07T18:30Z",
+      "url": "https://www.youtube.com/watch?v=yY5rnG9f3So",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=yY5rnG9f3So"
+        }
+      ],
+      "source_reference": "https://www.youtube.com/@legabasket",
+      "access": "Free",
+      "validated_at": "2026-12-03T10:33:33Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-03T10:33:36.329464+00:00): @legabasket watch page title '\ud83d\udd34 LIVE | Treviso Basket - Virtus Bologna | 10\u00aa Giornata SerieA SisalClub 26/27', scheduled_start 2026-12-07T18:30:00+00:00, is_live_now false. @legabasket is an approved channel streaming full Serie A games live free; legabasket.it confirms the LBA Serie A calendar. Future scheduled live broadcast."
     },
     {
       "league": "EuroLeague",
@@ -90,13 +87,12 @@
         "Panathinaikos AKTOR Athen",
         "Olympiakos Pir\u00e4us"
       ],
-      "start": "2026-12-11T20:15:00+01:00",
+      "start": "2026-12-11T19:00:00+01:00",
       "state": "VERIFIED",
       "summary": "EuroLeague: Panathinaikos AKTOR Athen vs Olympiakos Pir\u00e4us",
-      "game_key": "EuroLeague|Olympiakos Pir\u00e4us|Panathinaikos AKTOR Athen|2026-12-11T19:15Z",
+      "game_key": "EuroLeague|Olympiakos Pir\u00e4us|Panathinaikos AKTOR Athen|2026-12-11T18:00Z",
       "url": "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
       "backend": "",
-      "end": "2026-12-11T22:45:00+01:00",
       "evidence": {
         "live_confirmed": true,
         "free_confirmed": true
@@ -109,8 +105,8 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-02T06:05:28Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-02T06:05:30.866501+00:00) renders https://www.magenta.tv/sport with markers KOSTENLOS=11 / OHNE LOGIN=10 and lists 'KID00765-TelekomBasketball4, LIVE: Panathinaikos AKTOR Athen - Olympiakos Pir\u00e4us, Fr. 11.12.: 19:00 - 21:50' under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT', with per-game link https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23. Olympiacos BC's official schedule lists the 11/12/2026 EuroLeague fixture at 21:15 EET = 20:15 CET; the listed 19:00 start is the pre-game build-up."
+      "validated_at": "2026-12-03T10:33:33Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-03T10:33:36.329464+00:00) renders magenta.tv/sport; the free block 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' lists 'KID00765-TelekomBasketball4, LIVE: Panathinaikos AKTOR Athen - Olympiakos Pir\u00e4us, Fr. 11.12.: 19:00 - 21:50' with per-game link /tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23; markers KOSTENLOS x11, OHNE LOGIN x10. Free access per game confirmed, EuroLeague basketball, within window."
     }
   ]
 }
