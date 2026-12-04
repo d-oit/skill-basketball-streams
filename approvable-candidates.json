@@ -3,94 +3,13 @@
     {
       "league": "EuroLeague",
       "teams": [
-        "Besiktas Istanbul",
-        "Panathinaikos AKTOR Athen"
-      ],
-      "start": "2026-12-04T16:45:00+01:00",
-      "state": "VERIFIED",
-      "summary": "EuroLeague: Besiktas Istanbul vs Panathinaikos AKTOR Athen",
-      "game_key": "EuroLeague|Besiktas Istanbul|Panathinaikos AKTOR Athen|2026-12-04T15:45Z",
-      "url": "https://www.magenta.tv/tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.magenta.tv/tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f"
-        }
-      ],
-      "source_reference": "https://www.magenta.tv/sport",
-      "access": "Free",
-      "validated_at": "2026-12-03T10:33:33Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-03T10:33:36.329464+00:00) renders magenta.tv/sport; the free block 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' lists 'KID00765-TelekomBasketball4, Euroleague - LIVE: Besiktas Istanbul - Panathinaikos AKTOR Athen, Morgen: 16:45 - 19:30' with per-game link /tv/live-besiktas-istanbul-panathinaikos-aktor-athen/0337037f; markers KOSTENLOS x11, OHNE LOGIN x10. Free access per game confirmed, EuroLeague basketball, start within window. Checks 6/7 cite the recorded render verbatim."
-    },
-    {
-      "league": "1. Regionalliga Nord",
-      "teams": [
-        "Berlin Dreams",
-        "Eisb\u00e4ren Bremerhaven 2"
-      ],
-      "start": "2026-12-05T17:45:00+01:00",
-      "state": "VERIFIED",
-      "summary": "1. Regionalliga Nord: Berlin Dreams vs Eisb\u00e4ren Bremerhaven 2",
-      "game_key": "1. Regionalliga Nord|Berlin Dreams|Eisb\u00e4ren Bremerhaven 2|2026-12-05T16:45Z",
-      "url": "https://www.youtube.com/watch?v=aexFu67IIPM",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.youtube.com/watch?v=aexFu67IIPM"
-        }
-      ],
-      "source_reference": "https://www.youtube.com/@tampa2films",
-      "access": "Free",
-      "validated_at": "2026-12-03T10:33:33Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-03T10:33:36.329464+00:00): @tampa2films watch page title 'LIVE: Berlin Dreams vs. Eisb\u00e4ren Bremerhaven 2 | 1. Regionalliga Nord | 2026/27', scheduled_start 2026-12-05T16:45:00+00:00, is_live_now false. Tampa 2 Films is an approved free community channel; rln-basketball.de confirms 'Berlin Dreams DBV Charlottenburg' in Basketball Regionalliga Nord. Upcoming public live broadcast, free."
-    },
-    {
-      "league": "LBA Serie A",
-      "teams": [
-        "Treviso Basket",
-        "Virtus Bologna"
-      ],
-      "start": "2026-12-07T19:30:00+01:00",
-      "state": "VERIFIED",
-      "summary": "LBA Serie A: Treviso Basket vs Virtus Bologna",
-      "game_key": "LBA Serie A|Treviso Basket|Virtus Bologna|2026-12-07T18:30Z",
-      "url": "https://www.youtube.com/watch?v=yY5rnG9f3So",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.youtube.com/watch?v=yY5rnG9f3So"
-        }
-      ],
-      "source_reference": "https://www.youtube.com/@legabasket",
-      "access": "Free",
-      "validated_at": "2026-12-03T10:33:33Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-03T10:33:36.329464+00:00): @legabasket watch page title '\ud83d\udd34 LIVE | Treviso Basket - Virtus Bologna | 10\u00aa Giornata SerieA SisalClub 26/27', scheduled_start 2026-12-07T18:30:00+00:00, is_live_now false. @legabasket is an approved channel streaming full Serie A games live free; legabasket.it confirms the LBA Serie A calendar. Future scheduled live broadcast."
-    },
-    {
-      "league": "EuroLeague",
-      "teams": [
         "Panathinaikos AKTOR Athen",
         "Olympiakos Pir\u00e4us"
       ],
-      "start": "2026-12-11T19:00:00+01:00",
+      "start": "2026-12-11T20:15:00+01:00",
       "state": "VERIFIED",
       "summary": "EuroLeague: Panathinaikos AKTOR Athen vs Olympiakos Pir\u00e4us",
-      "game_key": "EuroLeague|Olympiakos Pir\u00e4us|Panathinaikos AKTOR Athen|2026-12-11T18:00Z",
+      "game_key": "EuroLeague|Olympiakos Pir\u00e4us|Panathinaikos AKTOR Athen|2026-12-11T19:15Z",
       "url": "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
       "backend": "",
       "evidence": {
@@ -105,8 +24,116 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-03T10:33:33Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-03T10:33:36.329464+00:00) renders magenta.tv/sport; the free block 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' lists 'KID00765-TelekomBasketball4, LIVE: Panathinaikos AKTOR Athen - Olympiakos Pir\u00e4us, Fr. 11.12.: 19:00 - 21:50' with per-game link /tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23; markers KOSTENLOS x11, OHNE LOGIN x10. Free access per game confirmed, EuroLeague basketball, within window."
+      "validated_at": "2026-12-04T17:19:33Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-04T17:19:36Z) patchright render of magenta.tv/sport lists this game under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT': 'Euroleague - LIVE: Panathinaikos AKTOR Athen - Olympiakos Pir\u00e4us, Fr. 11.12.: 19:00 - 21:50', with its per-game /tv/ link. Tip-off 20:15 CET confirmed by the official EuroLeague 2026-27 calendar (21:15 Athens / 19:15 GMT). Free markers KOSTENLOS/OHNE LOGIN; stream evidence from the same recorded render."
+    },
+    {
+      "league": "LBA Serie A",
+      "teams": [
+        "Umana Reyer Venezia",
+        "Bertram Derthona Tortona"
+      ],
+      "start": "2026-12-05T19:30:00+01:00",
+      "state": "VERIFIED",
+      "summary": "LBA Serie A: Umana Reyer Venezia vs Bertram Derthona Tortona",
+      "game_key": "LBA Serie A|Bertram Derthona Tortona|Umana Reyer Venezia|2026-12-05T18:30Z",
+      "url": "https://www.youtube.com/watch?v=ZprOzDIIQs8",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=ZprOzDIIQs8"
+        }
+      ],
+      "source_reference": "https://www.legabasket.it",
+      "access": "Free",
+      "validated_at": "2026-12-04T17:19:33Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-04T17:19:36Z) records the @legabasket watch page: 'LIVE | Umana Reyer Venezia vs Bertram Derthona Tortona | Serie A SisalClub 2026/27 | GameDay 10', scheduled_start 2026-12-05T18:30:00Z (=19:30 CET), is_live_now false. Tip-off 19:30 CET confirmed by LBA GameDay 10 programming (legabasket.it news 139704). @legabasket is an approved official channel that streams full Serie A games live free."
+    },
+    {
+      "league": "LBA Serie A",
+      "teams": [
+        "Acqua S.Bernardo Cant\u00f9",
+        "Openjobmetis Varese"
+      ],
+      "start": "2026-12-06T16:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "LBA Serie A: Acqua S.Bernardo Cant\u00f9 vs Openjobmetis Varese",
+      "game_key": "LBA Serie A|Acqua S.Bernardo Cant\u00f9|Openjobmetis Varese|2026-12-06T15:00Z",
+      "url": "https://www.youtube.com/watch?v=AjfoDYm_1TY",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=AjfoDYm_1TY"
+        }
+      ],
+      "source_reference": "https://www.legabasket.it",
+      "access": "Free",
+      "validated_at": "2026-12-04T17:19:33Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-04T17:19:36Z) records the @legabasket watch page: 'LIVE | Acqua S.Bernardo Cant\u00f9 vs Openjobmetis Varese | Serie A SisalClub 2026/27 | GameDay 10', scheduled_start 2026-12-06T15:00:00Z (=16:00 CET), is_live_now false. Tip-off 16:00 CET confirmed by LBA GameDay 10 programming (legabasket.it news 139704). @legabasket is an approved free official channel."
+    },
+    {
+      "league": "LBA Serie A",
+      "teams": [
+        "Nutribullet Treviso Basket",
+        "Virtus Costa Bologna"
+      ],
+      "start": "2026-12-07T20:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "LBA Serie A: Nutribullet Treviso Basket vs Virtus Costa Bologna",
+      "game_key": "LBA Serie A|Nutribullet Treviso Basket|Virtus Costa Bologna|2026-12-07T19:00Z",
+      "url": "https://www.youtube.com/watch?v=o3fQMvQCI1k",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=o3fQMvQCI1k"
+        }
+      ],
+      "source_reference": "https://www.legabasket.it",
+      "access": "Free",
+      "validated_at": "2026-12-04T17:19:33Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-04T17:19:36Z) records the @legabasket watch page: 'LIVE | Nutribullet Treviso Basket vs Virtus Costa Bologna | Serie A SisalClub 2026/27 | GameDay 10', scheduled_start 2026-12-07T19:00:00Z (=20:00 CET), is_live_now false. Tip-off 20:00 CET confirmed by LBA GameDay 10 programming (legabasket.it news 139704). @legabasket is an approved free official channel."
+    },
+    {
+      "league": "1. Regionalliga Nord",
+      "teams": [
+        "Berlin Dreams",
+        "Eisb\u00e4ren Bremerhaven 2"
+      ],
+      "start": "2026-12-05T18:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "1. Regionalliga Nord: Berlin Dreams vs Eisb\u00e4ren Bremerhaven 2",
+      "game_key": "1. Regionalliga Nord|Berlin Dreams|Eisb\u00e4ren Bremerhaven 2|2026-12-05T17:00Z",
+      "url": "https://www.youtube.com/watch?v=aexFu67IIPM",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=aexFu67IIPM"
+        }
+      ],
+      "source_reference": "https://www.youtube.com/@tampa2films",
+      "access": "Free",
+      "validated_at": "2026-12-04T17:19:33Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-04T17:19:36Z) records the @tampa2films watch page: 'LIVE: Berlin Dreams vs. Eisb\u00e4ren Bremerhaven 2 | 1. Regionalliga Nord | 2026/27', scheduled_start 2026-12-05T16:45:00Z, is_live_now false. Official club page berlindreams.world confirms Herren 1 hosts Eisb\u00e4ren Bremerhaven 2 in the 1. Regionalliga Nord on Sat 5 Dec 2026, tip-off 18:00 CET. @tampa2films is an approved free community channel; basketball confirmed by league and pairing."
     }
   ]
 }
