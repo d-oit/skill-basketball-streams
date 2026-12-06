@@ -1,10 +1,10 @@
 {
   "audit": {
     "inconclusive": 80,
-    "judged": 71,
+    "judged": 73,
     "precision": 1.0,
-    "rows": 151,
-    "verified": 71,
+    "rows": 153,
+    "verified": 73,
     "wrong": 0
   },
   "derived": true,
@@ -188,6 +188,7 @@
     "missed_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
+      "EuroLeague|Panathinaikos AKTOR Athen|Roter Stern Meridianbet Belgrad|2026-12-16T19:15Z",
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z",
       "http://courtside1891.com",
@@ -1652,7 +1653,6 @@
       "https://www.magenta.tv/tv/live-nordirland-deutschland/03339fa0",
       "https://www.magenta.tv/tv/live-olympiakos-piraeus-real-madrid/0331db2c",
       "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
-      "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03316f66",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/0331dada",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03349a1f",
@@ -4544,12 +4544,13 @@
       "https://zivosports.tv/leagues/basketball-champions-league-4548/live"
     ],
     "recall": 0.006,
-    "rows": 53160,
+    "rows": 53162,
     "unique_games": 6371,
     "unverifiable": 4356,
     "unverifiable_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
+      "EuroLeague|Panathinaikos AKTOR Athen|Roter Stern Meridianbet Belgrad|2026-12-16T19:15Z",
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z",
       "http://courtside1891.com",
@@ -6014,7 +6015,6 @@
       "https://www.magenta.tv/tv/live-nordirland-deutschland/03339fa0",
       "https://www.magenta.tv/tv/live-olympiakos-piraeus-real-madrid/0331db2c",
       "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
-      "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03316f66",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/0331dada",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03349a1f",
@@ -8906,47 +8906,13 @@
       "https://zivosports.tv/leagues/basketball-champions-league-4548/live"
     ]
   },
-  "run_id": "2026-12-06T17:25Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 151,
-    "candidates_rows": 53160,
+    "audit_rows": 153,
+    "candidates_rows": 53162,
     "fixtures_rows": 165
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 3,
-      "missed": 3,
-      "recall": 0.0,
-      "rows": 19,
-      "run_id": "2026-12-02T06:03Z",
-      "unique_games": 19
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 4,
-      "run_id": "2026-12-02T06:18Z",
-      "unique_games": 4
-    },
     {
       "audit": {
         "inconclusive": 1,
@@ -9150,7 +9116,41 @@
       "rows": 27,
       "run_id": "2026-12-06T17:24Z",
       "unique_games": 27
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 2,
+      "run_id": "2026-12-06T17:36Z",
+      "unique_games": 2
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 2,
+        "precision": 1.0,
+        "rows": 2,
+        "verified": 2,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-06T17:37Z",
+      "unique_games": 0
     }
   ],
-  "ts": "2026-12-06T17:25:24.814294+00:00"
+  "ts": "2026-12-06T17:37:45.160473+00:00"
 }
