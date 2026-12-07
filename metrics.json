@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 80,
+    "inconclusive": 84,
     "judged": 73,
     "precision": 1.0,
-    "rows": 153,
+    "rows": 157,
     "verified": 73,
     "wrong": 0
   },
@@ -182,13 +182,12 @@
     ]
   },
   "recall": {
-    "captured": 26,
+    "captured": 29,
     "eligible": 4497,
-    "missed": 4471,
+    "missed": 4468,
     "missed_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
-      "EuroLeague|Panathinaikos AKTOR Athen|Roter Stern Meridianbet Belgrad|2026-12-16T19:15Z",
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z",
       "http://67.225.254.37:3963/live",
@@ -1679,6 +1678,7 @@
       "https://www.magenta.tv/tv/live-nordirland-deutschland/03339fa0",
       "https://www.magenta.tv/tv/live-olympiakos-piraeus-real-madrid/0331db2c",
       "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
+      "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03316f66",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/0331dada",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03349a1f",
@@ -3502,7 +3502,6 @@
       "https://www.youtube.com/watch?v=Y_C4EzDFz0g",
       "https://www.youtube.com/watch?v=Y_Jf-Xtzzbg",
       "https://www.youtube.com/watch?v=Y_O0ZGJgVEQ",
-      "https://www.youtube.com/watch?v=YaZAY9pU8yk",
       "https://www.youtube.com/watch?v=YbsAlhfc7DY",
       "https://www.youtube.com/watch?v=YcC1T-eRoxk",
       "https://www.youtube.com/watch?v=YfPNmebw1Zc",
@@ -3683,7 +3682,6 @@
       "https://www.youtube.com/watch?v=c3NuYGiqcrY",
       "https://www.youtube.com/watch?v=c625pNGVImw",
       "https://www.youtube.com/watch?v=c7wkMW4dZSA",
-      "https://www.youtube.com/watch?v=c8XngBEm-XQ",
       "https://www.youtube.com/watch?v=cCRd6uuicb4",
       "https://www.youtube.com/watch?v=cDfSaASNOjU",
       "https://www.youtube.com/watch?v=cFFd8oBzvjI",
@@ -4386,7 +4384,6 @@
       "https://www.youtube.com/watch?v=v7gx4lORg80",
       "https://www.youtube.com/watch?v=v8yxrXtNY6w",
       "https://www.youtube.com/watch?v=vID5e64QauY",
-      "https://www.youtube.com/watch?v=vJBa_KUu4VE",
       "https://www.youtube.com/watch?v=vJmI4BsAy2M",
       "https://www.youtube.com/watch?v=vJm_eoJGLaU",
       "https://www.youtube.com/watch?v=vLNoOhaBKO8",
@@ -4659,13 +4656,12 @@
       "https://zivosports.tv/leagues/basketball-champions-league-4548/live"
     ],
     "recall": 0.006,
-    "rows": 54233,
-    "unique_games": 6511,
-    "unverifiable": 4471,
+    "rows": 54238,
+    "unique_games": 6513,
+    "unverifiable": 4468,
     "unverifiable_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
-      "EuroLeague|Panathinaikos AKTOR Athen|Roter Stern Meridianbet Belgrad|2026-12-16T19:15Z",
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z",
       "http://67.225.254.37:3963/live",
@@ -6156,6 +6152,7 @@
       "https://www.magenta.tv/tv/live-nordirland-deutschland/03339fa0",
       "https://www.magenta.tv/tv/live-olympiakos-piraeus-real-madrid/0331db2c",
       "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
+      "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03316f66",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/0331dada",
       "https://www.magenta.tv/tv/live-penny-del-konferenz/03349a1f",
@@ -7979,7 +7976,6 @@
       "https://www.youtube.com/watch?v=Y_C4EzDFz0g",
       "https://www.youtube.com/watch?v=Y_Jf-Xtzzbg",
       "https://www.youtube.com/watch?v=Y_O0ZGJgVEQ",
-      "https://www.youtube.com/watch?v=YaZAY9pU8yk",
       "https://www.youtube.com/watch?v=YbsAlhfc7DY",
       "https://www.youtube.com/watch?v=YcC1T-eRoxk",
       "https://www.youtube.com/watch?v=YfPNmebw1Zc",
@@ -8160,7 +8156,6 @@
       "https://www.youtube.com/watch?v=c3NuYGiqcrY",
       "https://www.youtube.com/watch?v=c625pNGVImw",
       "https://www.youtube.com/watch?v=c7wkMW4dZSA",
-      "https://www.youtube.com/watch?v=c8XngBEm-XQ",
       "https://www.youtube.com/watch?v=cCRd6uuicb4",
       "https://www.youtube.com/watch?v=cDfSaASNOjU",
       "https://www.youtube.com/watch?v=cFFd8oBzvjI",
@@ -8863,7 +8858,6 @@
       "https://www.youtube.com/watch?v=v7gx4lORg80",
       "https://www.youtube.com/watch?v=v8yxrXtNY6w",
       "https://www.youtube.com/watch?v=vID5e64QauY",
-      "https://www.youtube.com/watch?v=vJBa_KUu4VE",
       "https://www.youtube.com/watch?v=vJmI4BsAy2M",
       "https://www.youtube.com/watch?v=vJm_eoJGLaU",
       "https://www.youtube.com/watch?v=vLNoOhaBKO8",
@@ -9136,47 +9130,13 @@
       "https://zivosports.tv/leagues/basketball-champions-league-4548/live"
     ]
   },
-  "run_id": "2026-12-07T22:05Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 153,
-    "candidates_rows": 54233,
+    "audit_rows": 157,
+    "candidates_rows": 54238,
     "fixtures_rows": 165
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 6,
-      "missed": 6,
-      "recall": 0.0,
-      "rows": 10,
-      "run_id": "2026-12-03T10:31Z",
-      "unique_games": 9
-    },
-    {
-      "audit": {
-        "inconclusive": 2,
-        "judged": 0,
-        "precision": null,
-        "rows": 2,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 4,
-      "run_id": "2026-12-03T10:39Z",
-      "unique_games": 4
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -9380,7 +9340,41 @@
       "rows": 30,
       "run_id": "2026-12-07T22:04Z",
       "unique_games": 30
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 5,
+      "run_id": "2026-12-07T22:13Z",
+      "unique_games": 5
+    },
+    {
+      "audit": {
+        "inconclusive": 4,
+        "judged": 0,
+        "precision": null,
+        "rows": 4,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-07T22:14Z",
+      "unique_games": 0
     }
   ],
-  "ts": "2026-12-07T22:05:28.432363+00:00"
+  "ts": "2026-12-07T22:14:01.796955+00:00"
 }
