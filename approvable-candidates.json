@@ -1,96 +1,15 @@
 {
   "candidates": [
     {
-      "league": "EASL",
-      "teams": [
-        "Goyang Sono Skygunners",
-        "Alvark Tokyo"
-      ],
-      "start": "2026-12-09T10:59:00+01:00",
-      "state": "VERIFIED",
-      "summary": "EASL: Goyang Sono Skygunners vs Alvark Tokyo",
-      "game_key": "EASL|Alvark Tokyo|Goyang Sono Skygunners|2026-12-09T09:59Z",
-      "url": "https://www.youtube.com/watch?v=YaZAY9pU8yk",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.youtube.com/watch?v=YaZAY9pU8yk"
-        }
-      ],
-      "source_reference": "https://www.youtube.com/watch?v=YaZAY9pU8yk",
-      "access": "Free",
-      "validated_at": "2026-12-07T22:07:43Z",
-      "validation_notes": "phase0-evidence.json (recorded 2026-12-07T22:07:46Z): @EastAsiaSuperLeague watch page title '[LIVE] EASL 2026-27 Group A: Goyang Sono Skygunners vs Alvark Tokyo', scheduled_start 2026-12-09T09:59:00+00:00, is_live_now=false \u2014 public upcoming live broadcast. Approved Tier 6 channel; EASL free on YouTube in Germany (exclusions JP/MN/PH/HK/ID/AU/NZ). Check 6/7 via recorded watch-page evidence."
-    },
-    {
-      "league": "EASL",
-      "teams": [
-        "Ryukyu Golden Kings",
-        "Abra Weavers"
-      ],
-      "start": "2026-12-09T11:29:00+01:00",
-      "state": "VERIFIED",
-      "summary": "EASL: Ryukyu Golden Kings vs Abra Weavers",
-      "game_key": "EASL|Abra Weavers|Ryukyu Golden Kings|2026-12-09T10:29Z",
-      "url": "https://www.youtube.com/watch?v=vJBa_KUu4VE",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.youtube.com/watch?v=vJBa_KUu4VE"
-        }
-      ],
-      "source_reference": "https://www.youtube.com/watch?v=vJBa_KUu4VE",
-      "access": "Free",
-      "validated_at": "2026-12-07T22:07:43Z",
-      "validation_notes": "phase0-evidence.json (recorded 2026-12-07T22:07:46Z): @EastAsiaSuperLeague watch page title '[LIVE] EASL 2026-27 Group C: Ryukyu Golden Kings vs Abra Weavers', scheduled_start 2026-12-09T10:29:00+00:00, is_live_now=false \u2014 public upcoming live broadcast. Approved Tier 6 channel; EASL free on YouTube in Germany. Check 6/7 via recorded watch-page evidence."
-    },
-    {
-      "league": "EASL",
-      "teams": [
-        "Taipei Fubon Braves",
-        "Nagasaki Velca"
-      ],
-      "start": "2026-12-09T11:59:00+01:00",
-      "state": "VERIFIED",
-      "summary": "EASL: Taipei Fubon Braves vs Nagasaki Velca",
-      "game_key": "EASL|Nagasaki Velca|Taipei Fubon Braves|2026-12-09T10:59Z",
-      "url": "https://www.youtube.com/watch?v=c8XngBEm-XQ",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.youtube.com/watch?v=c8XngBEm-XQ"
-        }
-      ],
-      "source_reference": "https://www.youtube.com/watch?v=c8XngBEm-XQ",
-      "access": "Free",
-      "validated_at": "2026-12-07T22:07:43Z",
-      "validation_notes": "phase0-evidence.json (recorded 2026-12-07T22:07:46Z): @EastAsiaSuperLeague watch page title '[LIVE] EASL 2026-27 Group B: Taipei Fubon Braves vs Nagasaki Velca', scheduled_start 2026-12-09T10:59:00+00:00, is_live_now=false \u2014 public upcoming live broadcast. Approved Tier 6 channel; EASL free on YouTube in Germany. Check 6/7 via recorded watch-page evidence."
-    },
-    {
       "league": "EuroLeague",
       "teams": [
         "Panathinaikos AKTOR Athen",
         "Olympiakos Pir\u00e4us"
       ],
-      "start": "2026-12-11T19:00:00+01:00",
+      "start": "2026-12-11T20:15:00+01:00",
       "state": "VERIFIED",
       "summary": "EuroLeague: Panathinaikos AKTOR Athen vs Olympiakos Pir\u00e4us",
-      "game_key": "EuroLeague|Olympiakos Pir\u00e4us|Panathinaikos AKTOR Athen|2026-12-11T18:00Z",
+      "game_key": "EuroLeague|Olympiakos Pir\u00e4us|Panathinaikos AKTOR Athen|2026-12-11T19:15Z",
       "url": "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
       "backend": "",
       "evidence": {
@@ -105,8 +24,8 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-07T22:07:43Z",
-      "validation_notes": "magenta.tv/sport rendered 2026-12-07T22:07:46Z (patchright, same run); free block 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' (KOSTENLOS x9, OHNE LOGIN x9) lists this exact EuroLeague fixture Fr. 11.12. 19:00-21:50 CET; per-game /tv/ URL read from rendered DOM. Check 6/7 via recorded arena render."
+      "validated_at": "2026-12-08T20:48:06Z",
+      "validation_notes": "Same-run patchright render of magenta.tv/sport in phase0-evidence.json (magenta_arena.recorded_at 2026-12-08T20:48:09.392061+00:00; markers KOSTENLOS=9, OHNE LOGIN=9) lists verbatim: KID00765-TelekomBasketball4, Euroleague - LIVE: Panathinaikos AKTOR Athen - Olympiakos Pir\u00e4us, Fr. 11.12.: 19:00 - 21:50, with per-game link /tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23. Check1 freeAccess PASS: free block, one EuroLeague game per matchday kostenlos und ohne Login. Check2 liveContent PASS: LIVE. Check3 officialSource PASS: magenta.tv Tier 4. Check4 basketballSpecific PASS: EuroLeague, PAO vs OLY. Check5 dateTimeRange PASS: Round 16 official tip 21:15 Athens = 20:15 CET on 2026-12-11 (euroleaguebasketball.net 2026-27 calendar), within today..+10d and 14:00-23:00 CET. Check6/7 workingLink and directStreamVerification PASS via the same-run render recorded_at above (free-block markers plus this per-game stream URL)."
     },
     {
       "league": "EuroLeague",
@@ -114,10 +33,10 @@
         "Panathinaikos AKTOR Athen",
         "Roter Stern Meridianbet Belgrad"
       ],
-      "start": "2026-12-16T19:00:00+01:00",
+      "start": "2026-12-16T20:15:00+01:00",
       "state": "VERIFIED",
       "summary": "EuroLeague: Panathinaikos AKTOR Athen vs Roter Stern Meridianbet Belgrad",
-      "game_key": "EuroLeague|Panathinaikos AKTOR Athen|Roter Stern Meridianbet Belgrad|2026-12-16T18:00Z",
+      "game_key": "EuroLeague|Panathinaikos AKTOR Athen|Roter Stern Meridianbet Belgrad|2026-12-16T19:15Z",
       "url": "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e",
       "backend": "",
       "evidence": {
@@ -132,8 +51,35 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-07T22:07:43Z",
-      "validation_notes": "magenta.tv/sport rendered 2026-12-07T22:07:46Z (patchright, same run); free block 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' lists this exact EuroLeague fixture Mi. 16.12. 19:00-22:20 CET; per-game /tv/ URL read from rendered DOM. Check 6/7 via recorded arena render."
+      "validated_at": "2026-12-08T20:48:06Z",
+      "validation_notes": "Same-run patchright render of magenta.tv/sport in phase0-evidence.json (magenta_arena.recorded_at 2026-12-08T20:48:09.392061+00:00) lists verbatim: KID00765-TelekomBasketball4, Euroleague - LIVE: Panathinaikos AKTOR Athen - Roter Stern Meridianbet Belgrad, Mi. 16.12.: 19:00 - 22:20, with per-game link /tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e. Check1 freeAccess PASS: listed in the KOSTENLOS & OHNE LOGIN free block (one EuroLeague game per matchday). Check2 liveContent PASS: LIVE. Check3 officialSource PASS: magenta.tv Tier 4. Check4 basketballSpecific PASS: EuroLeague, PAO vs Crvena Zvezda. Check5 dateTimeRange PASS: Round 17 official tip 21:15 Athens = 20:15 CET on 2026-12-16 (euroleaguebasketball.net game-center and paobc.gr), within today..+10d and 14:00-23:00 CET. Check6/7 PASS via the same-run render recorded_at above."
+    },
+    {
+      "league": "EuroLeague",
+      "teams": [
+        "FC Bayern M\u00fcnchen",
+        "Panathinaikos AKTOR Athen"
+      ],
+      "start": "2026-12-18T20:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague: FC Bayern M\u00fcnchen vs Panathinaikos AKTOR Athen",
+      "game_key": "EuroLeague|FC Bayern M\u00fcnchen|Panathinaikos AKTOR Athen|2026-12-18T19:00Z",
+      "url": "https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8"
+        }
+      ],
+      "source_reference": "https://www.magenta.tv/sport",
+      "access": "Free",
+      "validated_at": "2026-12-08T20:48:06Z",
+      "validation_notes": "Same-run patchright render of magenta.tv/sport in phase0-evidence.json (magenta_arena.recorded_at 2026-12-08T20:48:09.392061+00:00) lists verbatim: KID00765-TelekomBasketball4, LIVE: FC Bayern M\u00fcnchen - Panathinaikos AKTOR Athen, Fr. 18.12.: 18:30 - 21:55, with per-game link /tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8. Check1 freeAccess PASS: listed in the KOSTENLOS & OHNE LOGIN free block (one EuroLeague game per matchday). Check2 liveContent PASS: LIVE. Check3 officialSource PASS: magenta.tv Tier 4. Check4 basketballSpecific PASS: EuroLeague, FCBB vs PAO. Check5 dateTimeRange PASS: Round 18 official tip 21:00 Athens = 20:00 CET on 2026-12-18 (euroleaguebasketball.net game-center 2026-12-18 19:00 UTC; fcbayern.com schedule 18.12. 20:00 Uhr), within today..+10d and 14:00-23:00 CET. Check6/7 PASS via the same-run render recorded_at above."
     }
   ]
 }

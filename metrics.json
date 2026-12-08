@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 84,
+    "inconclusive": 85,
     "judged": 73,
     "precision": 1.0,
-    "rows": 157,
+    "rows": 158,
     "verified": 73,
     "wrong": 0
   },
@@ -184,9 +184,9 @@
     ]
   },
   "recall": {
-    "captured": 29,
+    "captured": 30,
     "eligible": 4601,
-    "missed": 4572,
+    "missed": 4571,
     "missed_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
@@ -1627,7 +1627,6 @@
       "https://www.magenta.tv/tv/live-f1-warm-up-das-motorsport-spezial/0336bc9d",
       "https://www.magenta.tv/tv/live-f2-1-rennen-gp-katar/03364caa",
       "https://www.magenta.tv/tv/live-faerjestad-bk-froelunda-hc/0334a801",
-      "https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8",
       "https://www.magenta.tv/tv/live-fc-guetersloh-rot-weiss-oberhausen/03375181",
       "https://www.magenta.tv/tv/live-fc-guetersloh-rot-weiss-oberhausen/033751fb",
       "https://www.magenta.tv/tv/live-fc-hibernian-glasgow-rangers-scottish-premiership-17-spieltag/033469f6",
@@ -4761,10 +4760,10 @@
       "https://youtube.com/watch?v=zNU44AAcyOc",
       "https://zivosports.tv/leagues/basketball-champions-league-4548/live"
     ],
-    "recall": 0.006,
-    "rows": 55376,
+    "recall": 0.007,
+    "rows": 55379,
     "unique_games": 6649,
-    "unverifiable": 4572,
+    "unverifiable": 4571,
     "unverifiable_keys": [
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
@@ -6205,7 +6204,6 @@
       "https://www.magenta.tv/tv/live-f1-warm-up-das-motorsport-spezial/0336bc9d",
       "https://www.magenta.tv/tv/live-f2-1-rennen-gp-katar/03364caa",
       "https://www.magenta.tv/tv/live-faerjestad-bk-froelunda-hc/0334a801",
-      "https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8",
       "https://www.magenta.tv/tv/live-fc-guetersloh-rot-weiss-oberhausen/03375181",
       "https://www.magenta.tv/tv/live-fc-guetersloh-rot-weiss-oberhausen/033751fb",
       "https://www.magenta.tv/tv/live-fc-hibernian-glasgow-rangers-scottish-premiership-17-spieltag/033469f6",
@@ -9340,47 +9338,13 @@
       "https://zivosports.tv/leagues/basketball-champions-league-4548/live"
     ]
   },
-  "run_id": "2026-12-08T20:46Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 157,
-    "candidates_rows": 55376,
+    "audit_rows": 158,
+    "candidates_rows": 55379,
     "fixtures_rows": 167
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 2,
-        "judged": 0,
-        "precision": null,
-        "rows": 2,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 5,
-      "run_id": "2026-12-04T17:30Z",
-      "unique_games": 5
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 783,
-      "missed": 783,
-      "recall": 0.0,
-      "rows": 1007,
-      "run_id": "2026-12-05T17:22Z",
-      "unique_games": 978
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -9584,7 +9548,41 @@
       "rows": 34,
       "run_id": "2026-12-08T20:45Z",
       "unique_games": 34
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 3,
+      "run_id": "2026-12-08T20:56Z",
+      "unique_games": 3
+    },
+    {
+      "audit": {
+        "inconclusive": 1,
+        "judged": 0,
+        "precision": null,
+        "rows": 1,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-08T20:57Z",
+      "unique_games": 0
     }
   ],
-  "ts": "2026-12-08T20:46:43.187405+00:00"
+  "ts": "2026-12-08T20:57:22.012416+00:00"
 }
