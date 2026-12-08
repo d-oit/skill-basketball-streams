@@ -39,9 +39,6 @@ import re
 # official channels write the same name both ways and a filter that only knows
 # one spelling rejects a real broadcast.
 #
-# `bbl` is deliberately absent: it is three letters and appears inside unrelated
-# words often enough that a `\b` boundary does not make it safe on its own.
-#
 # **Residual risk, stated plainly.** This is a fixed vocabulary, so a league it
 # does not name is rejected as noise. The first draft of this list was missing
 # `regionalliga`, and the test suite caught a real Regionalliga Nord fixture
@@ -52,12 +49,24 @@ import re
 # real cost, accepted because the alternative — every off-topic live result
 # consuming a full 7-check pass — was measured, not hypothesised. Widen the list
 # when a league is found; do not narrow it.
+#
+# `bbl` is deliberately absent: it is three letters and appears inside unrelated
+# words often enough that a `\b` boundary does not make it safe on its own.
+# `dbbl` is present, because four letters is distinctive and it is the German
+# women's league's own abbreviation — without it `@dbblbasketball` failed the
+# channel test, and every DBBL candidate was dropped before the live gate could
+# judge it.
+#
+# German compounds are matched on both sides. `pokal` alone missed
+# `Pokalrunde` (the suffix) and `basketball` alone missed `dbblbasketball` (the
+# prefix) — the head-noun-only rule dropped real DBBL broadcasts, which is the
+# one failure mode this module must not have.
 BASKETBALL_RE = re.compile(
     r"(?<![a-z0-9])(?:"
-    r"basketball|basket|hoops|baskerbol|"
+    r"[a-zäöüß]*basketball|basket|hoops|baskerbol|"
     # Germany: the full pyramid, not just the top flight.
     r"bundesliga|easycredit|proa|regionalliga|oberliga|"
-    r"2\.\s*bundesliga|dnl|dni|nachwuchsliga|pokal|"
+    r"2\.\s*bundesliga|dnl|dni|nachwuchsliga|[a-zäöüß]*pokal[a-zäöüß]*|"
     # Clubs, current and recently promoted.
     r"alba|bayern|bremen|duisburg|frankfurt|gottingen|hamburg|heidenheim|"
     r"ludwigsburg|mannheim|münster|munster|oldenburg|ratiopharm|ulm|vechta|"
@@ -71,7 +80,7 @@ BASKETBALL_RE = re.compile(
     r"partizan|crvena\s*-?\s*zvezda|zalgiris|peristeri|"
     r"bahcesehir|efes|besiktas|fenerbahce|olympiakos|"
     # National federations the skill already approves.
-    r"dib|dbb|easy\s*-?\s*credit\s*-?\s*bbl"
+    r"dib|dbb|dbbl|easy\s*-?\s*credit\s*-?\s*bbl"
     r")(?![a-z0-9])",
     re.IGNORECASE,
 )

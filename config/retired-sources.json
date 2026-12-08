@@ -112,6 +112,17 @@
       "replaced_by": [
         "telekom-baskets-bonn.de"
       ]
+    },
+    {
+      "domain": "youtube.com/@bbl_basketball",
+      "retired_on": "2026-09-17",
+      "verified_on": "2026-12-08",
+      "failure": "http-404",
+      "reason": "The BBL's former YouTube handle. The channel is @basketballbundesliga ('easyCredit Basketball Bundesliga') and @bbl_basketball answers 404, so a candidate citing it points at a page that does not exist. It is recorded as a channel identity, not a host, because youtube.com itself is approved: retiring the host would retire every channel on it, and leaving the handle out of this registry meant the only record of the 404 was a note in references/approved-sources.md -- the same gap the host entries above exist to close.",
+      "evidence": "Verified 2026-09-17 by the BBL source check recorded in references/approved-sources.md and re-checked 2026-12-08 while registering the DBBL and Dyn channels. `check_retired_sources.py` matches it exactly: `youtube.com/@bbl_basketball` is refused, every other handle on the host is unaffected.",
+      "replaced_by": [
+        "youtube.com/@basketballbundesliga"
+      ]
     }
   ]
 }

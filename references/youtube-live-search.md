@@ -102,6 +102,16 @@ Each rule has an **id** in brackets — the token the runtime's graders match a
 validation result on (`checks: <id>=PASS|FAIL`). A result reported for one of
 these outcomes names the outcome by its id.
 
+0. **Match broadcast** (`gameContent`) — the title must name a game, not a
+   format. Press conferences (`Press Conference`, `Pressekonferenz`), draws
+   (`Auslosung`, `Draw ceremony`), interviews, podcasts, previews, training,
+   watch-alongs and edited packages (`Highlights`, `Spielzusammenfassung`) are
+   REJECT. Implemented in `scripts/game_content.py`; it **fails open**, so a
+   title it does not recognise passes and Check 2 still decides.
+   An approved channel is not a format guarantee: on 2026-12-06
+   `@BasketballCL` carried six live press conferences, each a real live
+   broadcast that would otherwise clear every check, and the DBBL channel
+   publishes its Pokal **draw** between games.
 1. **URL shape** — `youtube.com/@handle/live`, `youtube.com/live/<id>`, or
    `youtube.com/watch?v=<id>`. `/channel/…`, `/user/…` (except `TheDBBTV`),
    `/c/…`, `/playlist`, `/results` → REJECT.
@@ -132,6 +142,7 @@ youtube.com/@fiba           youtube.com/@basketballbundesliga
 youtube.com/@EuroLeague     youtube.com/@BasketballCL
 youtube.com/user/TheDBBTV   youtube.com/@tampa2films
 youtube.com/@ENBLeague      youtube.com/@legabasket
+youtube.com/@dbblbasketball youtube.com/@dynbasketball
 ```
 
 `@ENBLeague` streams every league game live free (schedule at
@@ -139,6 +150,12 @@ youtube.com/@ENBLeague      youtube.com/@legabasket
 scheduled ~1–3 days before tip, so re-check a quiet search rather than treating
 it as no coverage. Both verified live 2026-11-11; each stream is evidence only
 for the game it actually carries.
+
+`@dbblbasketball` and `@dynbasketball` are the free DBBL surfaces: the league's
+own post of 04.12.2026 sends every Pokal game to one or the other, and neither
+carries 1. DBBL league games (those stay paid on Dyn Sport). Their free access
+is per game and announced by the league, never inferred from the channel —
+`@dynbasketball` is otherwise a highlights feed.
 
 A live broadcast on an unlisted channel is a new-source **candidate**
 (`scripts/source_learning.py candidates`) — quarantined, shown in the daily
@@ -152,12 +169,17 @@ NBBL/JBBL and club channels can be reviewed without trusting them early.
 "EuroLeague live"                 "Basketball Champions League live"
 "FIBA Basketball live"            "NBBL Basketball live stream"
 "JBBL Basketball live stream"     "Basketball Regionalliga live Deutschland"
+"DBBL-Pokal live"                 "Damen Basketball Bundesliga live"
+"DBBL live stream"                "Toyota DBBL live"
 "<club name> live"
 "ENBL live"                   "European North Basketball League live"
 "Lega Basket Serie A live"    "Serie A basket live"
 ```
 
 The workflow's complete query set is in `config/youtube-live-queries.json`.
+The DBBL queries are not optional decoration: `@dbblbasketball` and
+`@dynbasketball` are approved, and no other query can surface them. A source
+with no query that reaches it is a source the runtime never sees.
 ProB is excluded from search and calendar eligibility because it is not free of
 charge under this calendar's access policy. Regionalliga and other unlisted
 league streams remain discovery leads and need current, event-specific
@@ -198,4 +220,13 @@ candidate: {"url": "https://www.youtube.com/@fiba/live",
             "scheduled_start": "2026-10-13T07:00:00Z"}
 now:       2026-10-13T09:00:00Z
 -> REJECT: scheduled start 2026-10-13T07:00:00+00:00 is not greater than now
+```
+
+```
+candidate: {"url": "https://www.youtube.com/@BasketballCL/live",
+            "title": "LIVE - Igokea m:tel v ALBA BERLIN - Press Conference | #BasketballCL 2026-27",
+            "live_broadcast_content": "upcoming",
+            "scheduled_start": "2026-12-08T10:00:00+01:00"}
+-> REJECT: not a match broadcast (title names 'Press Conference') — live, free,
+   on an approved channel, and still not a game
 ```

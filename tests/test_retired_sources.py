@@ -160,13 +160,49 @@ class TestTheDocMayStillExplainARetirement:
         )
         assert check(tmp_path) == 0
 
-    def test_the_domains_cell_is_column_three(self):
+    def test_every_declaring_column_is_read_except_notes(self):
+        """The tables do not share a shape, so a fixed column number cannot work.
+
+        Tier 1 writes `Source | Type | Domains | Notes`; Tier 6 writes
+        `Channel | Handle / URL | Notes`. Reading "column 3" read Notes on the
+        second shape, so a retired *channel* declared in its Handle column was
+        invisible to this gate — the exact class of defect the negative registry
+        was built to catch, one table over. Everything before the last column is
+        now scanned, and Notes stays excluded because that is where a retirement
+        is explained.
+        """
         assert _declared_domains_cell(
             "| BBL | League | `a.de`, `b.de` | notes |"
-        ) == "`a.de`, `b.de`"
-        # A two-column row has no Domains column to check.
+        ) == "BBL, League, `a.de`, `b.de`"
+        assert _declared_domains_cell(
+            "| BBL | `youtube.com/@bbl_basketball` | notes |"
+        ) == "BBL, `youtube.com/@bbl_basketball`"
+        # A two-column row has no declaring column to check.
         assert _declared_domains_cell("| just | two |") == ""
         assert _declared_domains_cell("not a table row") == ""
+
+    def test_a_retired_channel_in_a_handle_column_fails_the_gate(self, tmp_path):
+        _write_registry(tmp_path, [_entry(domain="youtube.com/@bbl_basketball")])
+        (tmp_path / "references").mkdir(parents=True, exist_ok=True)
+        (tmp_path / "references" / "approved-sources.md").write_text(
+            "| Channel | Handle / URL | Notes |\n"
+            "|---------|--------------|-------|\n"
+            "| Basketball Bundesliga | `youtube.com/@bbl_basketball` | old |\n",
+            encoding="utf-8",
+        )
+        assert check(tmp_path) == 1
+
+    def test_a_different_channel_on_the_same_host_is_untouched(self, tmp_path):
+        """A channel retirement must not widen to the host it lives on."""
+        _write_registry(tmp_path, [_entry(domain="youtube.com/@bbl_basketball")])
+        (tmp_path / "references").mkdir(parents=True, exist_ok=True)
+        (tmp_path / "references" / "approved-sources.md").write_text(
+            "| Channel | Handle / URL | Notes |\n"
+            "|---------|--------------|-------|\n"
+            "| Basketball Bundesliga | `youtube.com/@basketballbundesliga` | current |\n",
+            encoding="utf-8",
+        )
+        assert check(tmp_path) == 0
 
 
 class TestTheGateItselfCannotBeFooled:

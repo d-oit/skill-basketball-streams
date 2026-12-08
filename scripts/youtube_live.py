@@ -26,6 +26,12 @@ candidate schema below (see `references/youtube-live-search.md` for the field
 mapping) and this module decides. That keeps the gate deterministic and
 unit-testable.
 
+The gates run in this order: URL shape, approved channel, relevance (is it
+basketball at all), format (is it a game — `scripts/game_content.py`), then the
+live/ended/duration/future rules. Order matters because the first failure names
+the reason, and "a press conference is not a game" is a better reason than
+"the broadcast already ended".
+
 Candidate schema (all keys optional except `url`):
     {
       "url": "https://www.youtube.com/@fiba/live",
@@ -62,8 +68,10 @@ from pathlib import Path
 from urllib.parse import quote_plus
 
 try:  # package-relative when imported as `scripts.youtube_live`
+    from .game_content import not_a_game_reason
     from .relevance import relevance_reason
 except ImportError:  # direct execution, where the repo root is on sys.path
+    from game_content import not_a_game_reason
     from relevance import relevance_reason
 
 # YouTube's "Live" search filter (sp parameter). Decodes to a type=video +
@@ -122,6 +130,8 @@ DEFAULT_ALLOWED_HANDLES = (
     "basketliga",
     "eastasiasuperleague",
     "euroleaguewomen",
+    "dbblbasketball",
+    "dynbasketball",
 )
 
 
@@ -321,14 +331,29 @@ def classify_stream(
     #     reached the payload gates and the 7-check pipeline with nothing
     #     upstream asking whether they were basketball at all. One recorded run
     #     spent a full pass each on `Pop The Balloon` and `Acerting Art`.
-    #     Fail-open by construction (`scripts/relevance.py`), and unreachable for
-    #     an approved channel because step 0 already returned.
-    _irrelevant = relevance_reason(
-        candidate.get("title"),
-        candidate.get("channel") or candidate.get("channelTitle"),
-    )
-    if _irrelevant:
-        return DECISION_REJECT, _irrelevant
+    #     Fail-open by construction (`scripts/relevance.py`).
+    #
+    #     An approved channel is basketball by definition, so the filter stands
+    #     down for it - that is what `scripts/relevance.py` promises, and relying
+    #     on the channel *name* to contain a term instead was wrong: `@tampa2films`
+    #     does not, so a real `Women's Landesliga` broadcast from that approved
+    #     channel was refused here before any check ran.
+    if not handle_of(url):
+        _irrelevant = relevance_reason(
+            candidate.get("title"),
+            candidate.get("channel") or candidate.get("channelTitle"),
+        )
+        if _irrelevant:
+            return DECISION_REJECT, _irrelevant
+
+    # 0c. Format. Relevance asks whether this is basketball; this asks whether it
+    #     is a *game*. An approved channel is not a format guarantee: on
+    #     2026-12-06 @BasketballCL carried six live press conferences, each a
+    #     real live broadcast that clears all seven checks. The gate reads the
+    #     title only and fails open (`scripts/game_content.py`).
+    _not_a_game = not_a_game_reason(candidate.get("title"))
+    if _not_a_game:
+        return DECISION_REJECT, _not_a_game
 
     lbc = str(
         candidate.get("live_broadcast_content")

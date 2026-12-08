@@ -1,12 +1,5 @@
 # Changelog
 
-## [Unreleased]
-
-- Evaluate Scrim (strelov1/scrim, MIT, pinned 0.1.1) as an experimental renderer: an opt-in, held `scrim` rung in `scripts/render_ladder.py` (never in a default or host ladder; refused unless `SCRIM_ENABLE=1`; top-level SSRF guard; argv-list subprocess with least-privilege env, hard timeout and output cap), the repeatable test-matrix harness `scripts/scrim_benchmark.py` (fail-closed: no network until explicitly enabled), hand-authored loopback fixtures in `tests/fixtures/scrim/`, the measured record `docs/scrim-benchmark-results.json` and the go/no-go decision `docs/scrim-evaluation.md` — currently **no-go**, held because Scrim's own `ureq` subresource requests cannot be forced through an SSRF-aware egress proxy (issue #104).
-- Add official East Asia Super League and EuroLeague Women YouTube channels with territory-aware validation.
-- Expand DAZN free-to-view policy for 2026/27 men's Super League Basketball; require exact-event playback verification in Germany.
-- Add targeted EASL, EuroLeague Women, FIBA Europe Cup and Liga Sudamericana discovery queries and regression evals 58–60.
-
 All notable changes to `skill-basketball-streams` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
@@ -15,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+
+- Evaluate Scrim (strelov1/scrim, MIT, pinned 0.1.1) as an experimental renderer: an opt-in, held `scrim` rung in `scripts/render_ladder.py` (never in a default or host ladder; refused unless `SCRIM_ENABLE=1`; top-level SSRF guard; argv-list subprocess with least-privilege env, hard timeout and output cap), the repeatable test-matrix harness `scripts/scrim_benchmark.py` (fail-closed: no network until explicitly enabled), hand-authored loopback fixtures in `tests/fixtures/scrim/`, the measured record `docs/scrim-benchmark-results.json` and the go/no-go decision `docs/scrim-evaluation.md` — currently **no-go**, held because Scrim's own `ureq` subresource requests cannot be forced through an SSRF-aware egress proxy (issue #104).
+- Add official East Asia Super League and EuroLeague Women YouTube channels with territory-aware validation.
+- Expand DAZN free-to-view policy for 2026/27 men's Super League Basketball; require exact-event playback verification in Germany.
+- Add targeted EASL, EuroLeague Women, FIBA Europe Cup and Liga Sudamericana discovery queries and regression evals 58–60.
 
 - **Added the official PGE Basket Liga YouTube source (`@basketliga`).**
   The 2026/27 league guide says usually four games per round are free on
@@ -101,6 +99,81 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   into `.tmp/phase0-evidence.json`, attached to the agent prompt; the file's
   verbatim same-run evidence is the agent's Check 6/7 proof for exactly the
   URLs named there, cited with its `recorded_at`. Eval case 52.
+
+## [1.14.0] - 2026-12-08
+
+### Added
+
+- **A game-only gate for YouTube, because live and free is not the same as a
+  match.** On 2026-12-06 `@BasketballCL` published six live press conferences,
+  and a sampled one (`lU3BtJGI5EI`) is a real live broadcast with
+  `liveBroadcastDetails` and `lengthSeconds: 0` — it cleared free access,
+  liveness, the allow-list, basketball-specificity, the window, the link and the
+  player, and two teams can be read out of its title, so the planner would have
+  stored it. Nothing asked whether a game was being played: `relevance.py`
+  stands down for an approved channel by design, and a press conference on a
+  basketball channel is not off-topic, it is off-format. `scripts/game_content.py`
+  now rejects press conferences, draws, interviews, podcasts, previews,
+  training, watch-alongs and edited packages, wired into `classify_stream` after
+  relevance and before the live gates. It fails open — an unrecognised title
+  passes and Check 2 still decides — and it matches German compounds with their
+  prefixes (`Spielzusammenfassung`, `Pokalauslosung`) and their plurals.
+  Eval case 63 pins the observed payload.
+- **Toyota DBBL and Dyn Basketball are approved YouTube sources, for the Pokal
+  only.** The DBBL's post of 04.12.2026 sends all eight Pokal round-of-16 games
+  to free live YouTube: *"Alle Spiele live und kostenlos auf dem offiziellen
+  YouTube-Kanal der Toyota DBBL"*, with *"Panthers gegen Nördlingen und ALBA
+  gegen Herne laufen live und kostenlos bei @dynbasketball"*. Both channels were
+  verified against a sampled broadcast (`qRMvBvp0d_A`, 8397 s; `8TaPUYDswGE`,
+  7355 s), and the same channel publishes 2. DBBL **re-lives** and the Pokal
+  **draw**, which the two gates now reject. Eval cases 64–65 pin both outcomes.
+  The 1. DBBL league entry keeps its paid rule and gains the Pokal carve-out.
+- **Courtside 1891 is a registered source.** The DAZN row already named
+  `courtside1891.basketball` as the BCL's free-per-game route while no source
+  entry existed, so a legitimate `directLink` there failed Check 3. It is a
+  JS-rendered SPA (102 KB shell, no readable text), so Checks 6/7 need the
+  Step 2.8 ladder.
+
+### Changed
+
+- **The YouTube query set can reach the sources it approves.** Four DBBL/Pokal
+  queries were added to `config/youtube-live-queries.json`; without them the two
+  new channels were unreachable, which is a source the runtime never sees.
+- **`references/approved-sources.md` now says what `youtube_live.py` does.** It
+  called a bare `youtube.com/@handle` accepted and `/user/TheDBBTV` the only
+  allowed `/user/` URL, while the gate rejects both as *stream links*; the table
+  now separates "source" from "stream link".
+
+### Fixed
+
+- **An approved channel's real broadcasts were rejected for not being
+  basketball.** `classify_stream` ran the relevance filter on every candidate
+  and only skipped it for an approved handle by accident, because step 0 had
+  already returned; once a title reached the filter it was judged on whether the
+  *channel name* contained a basketball term. `@tampa2films` does not, so a real
+  `Women's Landesliga` broadcast from that approved channel was refused before
+  any check ran. Relevance now stands down whenever the URL carries a handle —
+  which is what `scripts/relevance.py` promises — and only title text is
+  filtered elsewhere.
+- **A retired channel can be recorded.** `check_retired_sources.py` reduced
+  every declared identity through `_host_of`, so `youtube.com/@bbl_basketball`
+  became `youtube.com` — a host that can never be retired without retiring every
+  channel on it, which left the 404 recorded only in a prose note. Retirements
+  now compare a channel identity (`host/@handle`) exactly, and the doc scan reads
+  every declaring column instead of "column 3", which on the three-column Tier 6
+  table was the Notes column and hid the handle entirely.
+- **`bump_version.py` corrupted the two files it exists to keep in sync.**
+  `Path.write_text` translated every newline to CRLF on Windows, so a version
+  bump rewrote all of `SKILL.md` and the release section landed wherever a
+  stranded `## [Unreleased]` happened to sit — here, a thousand lines down in
+  the history. The writer now preserves the file's existing line endings and
+  inserts the release immediately below the preamble. It had no tests; it has
+  them now.
+- **A stranded `## [Unreleased]` above the CHANGELOG preamble.** The four
+  bullets it held (Scrim, EASL/EuroLeague Women, DAZN, discovery queries) sat
+  ahead of "All notable changes to … will be documented in this file", so the
+  next release insertion would have split the preamble from its own document.
+  The bullets are folded into the real `[Unreleased]` section.
 
 ## [1.13.1] - 2026-10-21
 

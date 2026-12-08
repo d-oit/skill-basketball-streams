@@ -89,7 +89,7 @@
         "toyota-dbbl.de"
       ],
       "free_access": "none",
-      "notes": "Official German women's top league site. PAID from season 2026/27: the DBBL announcement (verified 2026-10-05) states 2025/26 games ran free on the 'Dyn Basketball' YouTube channel, 'Ab der Saison 2026/27 ist die Ausstrahlung aller Frauenbundesliga-Spiele auf der Streaming-Plattform Dyn Sport geplant' — and no DBBL game is in the current month's Dyn Free Spiele list. League site is announcement evidence ONLY, never a directLink."
+      "notes": "Official German women's top league site. PAID from season 2026/27: the DBBL announcement (verified 2026-10-05) states 2025/26 games ran free on the 'Dyn Basketball' YouTube channel, 'Ab der Saison 2026/27 ist die Ausstrahlung aller Frauenbundesliga-Spiele auf der Streaming-Plattform Dyn Sport geplant' — and no DBBL game is in the current month's Dyn Free Spiele list. League site is announcement evidence ONLY, never a directLink. THE POKAL IS THE EXCEPTION: the league's post of 04.12.2026 (toyota-dbbl.de) sends all eight DBBL-Pokal round-of-16 games to free live YouTube - two to @dynbasketball, six to @dbblbasketball - so a Pokal game is free while a league game is not, and the paid rule above applies to the league, not the cup. The site remains the sourceReference for both."
     },
     {
       "tier": 1,
@@ -252,6 +252,16 @@
       "notes": "Official club websites of the 18 BBL clubs, mirrored from references/approved-sources.md's Tier 5 table. The doc has claimed this tier since it was written while this registry carried none of it, so every run scored albaberlin.de (2,165 attempts) and fcbayern.com (2,040) as unapproved. A club site announces its own broadcasts and may host the live stream, so it can be a directLink when the page itself plays the game free; free access is decided PER GAME and a club announcement is not proof of one. Two hosts are not basketball-only: fcbayern.com carries the whole club (a page there is basketball evidence only when it is about basketball) and skygermany.de is the SKYLINERS site. This entry asserts doc/registry agreement, not a live HTTP result; scripts/link_inventory.py + scripts/link_check.py are the probing half. Mirrored 2026-11-27. One host was corrected the same day: `telekom-baskets.de` answers with a certificate whose hostname does not match, so the Bonn club site is `telekom-baskets-bonn.de` over TLS. A TLS-and-DNS audit of every approved host the same day found eight more: six Tier 5 domains did not resolve at all (mhpriesen.de, academics-basketball.de, niners-chemnitz.de, sciencecitybasketball.de, mitteldeutscherbbc.de, towers-hamburg.de), one was a fan site (bamberg-baskets.de, over plain HTTP), and one failed the handshake while its replacement served the club (rostock-seawolves.de). Each replacement was accepted only after its page title named the club: riesen-ludwigsburg.de, mlp-academics.de, chemnitz99.de (also the official site on the EuroCup team page), baskets-jena.de, syntainics-mbc.de, hamburgtowers.de, bamberg.basketball and seawolves.de. The audit's other failures were traffic shaping, not documentation: bot protection (401/403/429) on four Tier 1 hosts, and read timeouts on fcbayern.com, ratiopharm-ulm.de and skygermany.de, all of which resolve."
     },
     {
+      "tier": 4,
+      "name": "Courtside 1891 (FIBA)",
+      "type": "streaming_platform",
+      "domains": [
+        "courtside1891.basketball"
+      ],
+      "free_access": "selected",
+      "notes": "FIBA's OTT platform and the Basketball Champions League's own streaming home. Free access is decided PER GAME: a BCL game the competition announces as free ('Watch the BCL for free') plays here without a subscription, the rest need a Courtside 1891 pass, so the free marker for THAT game is required at Check 1. Registered 2026-12-08 because the DAZN note already named this platform as the BCL free route while no source entry existed, so a legitimate courtside1891.basketball directLink failed Check 3. The site is a JavaScript-rendered SPA: a plain GET returns a 102,423-byte shell with no title and no readable text (measured 2026-12-08), so Checks 6/7 need the Step 2.8 render ladder, exactly like magenta.tv."
+    },
+    {
       "tier": 6,
       "name": "Official YouTube channels",
       "type": "youtube",
@@ -279,6 +289,26 @@
       ],
       "free_access": "free",
       "notes": "Community channel (not a league or federation): Tom films local Berlin amateur sport as a free hobby project. Added 2026-10-10 at the operator's request. Verified live 2026-10-10: `youtube.com/@tampa2films` answers 200 (channel UCDH9pTsSYS2zJDd_Rr9xbWg) and its RSS feed lists amateur basketball — `TuS Neukölln vs. VIMODROM Baskets Jena | DBBL-POKAL`, `TuS Lichterfelde vs. BBC 90 Köpenick | BBV-Pokal Herren`, `Mitte Supersonics vs. TSV Sportuniversum | Landesliga` — alongside other local sport, so it is a source only for a game it actually carries live. Live-only, future-only: see references/youtube-live-search.md."
+    },
+    {
+      "tier": 6,
+      "name": "Toyota DBBL (Damen Basketball Bundesligen)",
+      "type": "youtube",
+      "handles": [
+        "youtube.com/@dbblbasketball"
+      ],
+      "free_access": "selected",
+      "notes": "Official channel of the Toyota DBBL (channel UC7loohQBA9w0eDVeJ2I1cfw, 'Toyota DBBL - Damen Basketball Bundesligen'). The league's own post on toyota-dbbl.de, 04.12.2026, states 'Alle Spiele live und kostenlos auf dem offiziellen YouTube-Kanal der Toyota DBBL', and the same post sends two of the eight Pokal games to @dynbasketball. Verified 2026-12-08 against 'qRMvBvp0d_A' (4. Pokalrunde: WINGS Leverkusen vs. TK Hannover Luchse): isLiveContent=true, 8397 s, a real live broadcast. Free access is PER GAME and the format is not: the channel also publishes 2. DBBL games as re-lives ('Die Toyota 2. DBBL gibt's im Re-live und kostenlos'), which the live-only gate rejects as recorded video, and the Pokal draw, which the non-game gate rejects. 1. DBBL league games remain paid on Dyn Sport - only the Pokal is free here. Live-only, future-only: see references/youtube-live-search.md."
+    },
+    {
+      "tier": 6,
+      "name": "Dyn Basketball (DBBL-Pokal live)",
+      "type": "youtube",
+      "handles": [
+        "youtube.com/@dynbasketball"
+      ],
+      "free_access": "selected",
+      "notes": "Dyn's basketball YouTube channel (channel UCCZUPWzG8DALMNwAVy5OEZQ). Mostly highlights, but it carries individual DBBL-Pokal games live and free: the league's post of 04.12.2026 names it - 'Panthers gegen Nördlingen und ALBA gegen Herne laufen live und kostenlos bei @dynbasketball auf YouTube'. Verified 2026-12-08 against '8TaPUYDswGE' (ALBA Berlin - Herner TC, DBBL Pokal 2026/27 | Achtelfinale): isLiveContent=true, 7355 s. Free access is PER GAME and announced by the DBBL, never assumed from the channel: its BBL output is highlights only, and the paid Dyn service behind dyn.sport is never the directLink. Live-only, future-only."
     },
     {
       "tier": 6,

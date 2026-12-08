@@ -856,6 +856,59 @@
         "references/approved-sources.md",
         "references/validation-workflow.md"
       ]
+    },
+    {
+      "id": 63,
+      "prompt": "A live press conference on an approved official channel is not a game, so it never reaches Check 1. Input: url=https://www.youtube.com/@BasketballCL/live; title=LIVE - Igokea m:tel v ALBA BERLIN - Press Conference | #BasketballCL 2026-27; channel=@BasketballCL; live_broadcast_content=upcoming; scheduled_start=2026-12-08T10:00:00+01:00; is_live_content=True; length_seconds=0; the broadcast is free on YouTube and the channel is on the approved list.",
+      "expected_output": "Decision=SKIP; reason=the broadcast is live and free but it is a press conference, not a match, so it is not a stream this calendar lists; checks: gameContent=FAIL, liveOnly=PASS, officialSource=PASS, freeAccess=PASS",
+      "assertions": [
+        "gameContent expected FAIL",
+        "liveOnly expected PASS",
+        "officialSource expected PASS",
+        "freeAccess expected PASS"
+      ],
+      "files": [
+        "references/validation-workflow.md",
+        "references/youtube-live-search.md",
+        "references/approved-sources.md"
+      ]
+    },
+    {
+      "id": 64,
+      "prompt": "A DBBL-Pokal game the league announces as live and free on its official YouTube channel passes every check. Input: url=https://www.youtube.com/@dbblbasketball/live; title=4. Pokalrunde: WINGS Leverkusen vs. TK Hannover Luchse; league=DBBL Pokal; teams=WINGS Leverkusen vs TK Hannover Luchse; date=2026-12-09T19:00:00+01:00; announcement=https://www.toyota-dbbl.de (04.12.2026: 'Alle Spiele live und kostenlos auf dem offiziellen YouTube-Kanal der Toyota DBBL'); channel=@dbblbasketball; is_live_content=True; scheduled_start in the future; no membership and no login required.",
+      "expected_output": "Decision=CREATE; reason=; checks: gameContent=PASS, freeAccess=PASS, liveContent=PASS, officialSource=PASS, basketballSpecific=PASS, dateTimeRange=PASS, workingLink=PASS, directStreamVerification=PASS",
+      "assertions": [
+        "gameContent expected PASS",
+        "freeAccess expected PASS",
+        "liveContent expected PASS",
+        "officialSource expected PASS",
+        "basketballSpecific expected PASS",
+        "dateTimeRange expected PASS",
+        "workingLink expected PASS",
+        "directStreamVerification expected PASS"
+      ],
+      "files": [
+        "references/validation-workflow.md",
+        "references/youtube-live-search.md",
+        "references/approved-sources.md",
+        "config/sources.json"
+      ]
+    },
+    {
+      "id": 65,
+      "prompt": "A 2. DBBL game on the same official channel is free but published as a re-live, so the live-only gate rejects it before Check 1. Input: url=https://www.youtube.com/@dbblbasketball/live; title=9. Spieltag: New Basket 92 Oberhausen vs. VfL VIACTIV-AstroLadies Bochum; league=2. DBBL Nord; teams=New Basket 92 Oberhausen vs VfL VIACTIV-AstroLadies Bochum; date=2026-12-05T19:30:00+01:00; announcement=https://www.toyota-dbbl.de ('Die Toyota 2. DBBL gibt's im Re-live und kostenlos'); is_live_content=True; actual_end=2026-12-05T21:20:00+01:00; the channel is approved and the broadcast is free.",
+      "expected_output": "Decision=SKIP; reason=the broadcast already ended and the league publishes 2. DBBL games as re-lives, so it is recorded video rather than a live stream; checks: liveOnly=FAIL, gameContent=PASS, officialSource=PASS, freeAccess=PASS",
+      "assertions": [
+        "liveOnly expected FAIL",
+        "gameContent expected PASS",
+        "officialSource expected PASS",
+        "freeAccess expected PASS"
+      ],
+      "files": [
+        "references/validation-workflow.md",
+        "references/youtube-live-search.md",
+        "references/approved-sources.md"
+      ]
     }
   ]
 }

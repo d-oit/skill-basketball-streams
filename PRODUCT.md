@@ -29,7 +29,7 @@ The supporting files are part of the same artifact, not extras:
 - `references/` — the domain knowledge the contract points at (the 7-check
   pipeline, the magenta.tv fetch ladder, the YouTube live-only gate, the
   calendar event schema, the approved-source list, the self-learning loop).
-- `evals/evals.json` — 62 eval cases the contract must satisfy; the count is
+- `evals/evals.json` — 65 eval cases the contract must satisfy; the count is
   checked against the file itself by the `product-contract` sensor, so adding a
   case without updating this line fails the gate.
 - `config/` — the approved/disallowed source registry, the calendar
@@ -107,7 +107,7 @@ retired sensor may still be explained.
 | `runtime-eval` | `evals/evals.json` grades structurally, and every assertion needle resolves inside its case |
 | `pytest` | the offline, deterministic test suite — the product graders' largest half |
 | `live-gate` | the YouTube live-only/future-only gate, against a pinned `--now` |
-| `retired-sources` | no retired domain is declared as a source again; the corrected BBL feed host stays allowed |
+| `retired-sources` | no retired domain or channel identity is declared as a source again; the corrected BBL feed host stays allowed |
 | `link-gate` | `link_check.py` classifies stored links without network access |
 | `link-inventory` | a candidate's link survives the planner and the description writer and is read back out |
 | `version-sync` | `SKILL.md` and `CHANGELOG.md` carry the same version |

@@ -1,7 +1,7 @@
 {
   "$comment": "Measured on the date below by `python3 scripts/host_audit.py record`, one row per host `config/sources.json` approves. `dns: []` means the name does not exist; `status: null` means the host exists but answered no request (blocked, timed out or failed the handshake), which is traffic shaping or site configuration, not evidence about a broadcast. `python3 scripts/host_audit.py check` is the offline gate: it fails when an approved host is unrecorded or recorded dead. Do not hand-edit a row to silence it.",
   "version": "1.0.0",
-  "measured_on": "2026-11-27",
+  "measured_on": "2026-12-08",
   "probe": "TLS + DNS, bare then www, browser User-Agent; see scripts/host_audit.py",
   "hosts": {
     "2basketballbundesliga.de": {
@@ -90,7 +90,7 @@
       "tls_ok": false,
       "status": null,
       "final": null,
-      "error": "URLError: <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1000)>"
+      "error": "URLError: <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1032)>"
     },
     "basketball-bund.de": {
       "dns": [
@@ -159,7 +159,7 @@
       "tls_ok": false,
       "status": null,
       "final": null,
-      "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1000)>"
+      "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>"
     },
     "championsleague.basketball": {
       "dns": [
@@ -179,20 +179,29 @@
       "final": "https://www.chemnitz99.de/",
       "title": "Offizielle Webseite &#x1F3C0; NINERS Chemnitz in der easycredit Basketball Bundesliga"
     },
+    "courtside1891.basketball": {
+      "dns": [
+        "4.180.173.196"
+      ],
+      "tls_ok": true,
+      "status": 200,
+      "final": "https://www.dazn.com/en-US/competition/Competition:bwowjwcssos25g6yp5i7hgl6t",
+      "title": ""
+    },
     "dazn.com": {
       "dns": [
         "18.172.112.112",
         "18.172.112.113",
         "18.172.112.49",
         "18.172.112.79",
-        "2600:9000:2761:4200:5:6660:98c0:93a1",
-        "2600:9000:2761:6600:5:6660:98c0:93a1",
-        "2600:9000:2761:7000:5:6660:98c0:93a1",
-        "2600:9000:2761:8400:5:6660:98c0:93a1",
-        "2600:9000:2761:ac00:5:6660:98c0:93a1",
-        "2600:9000:2761:cc00:5:6660:98c0:93a1",
-        "2600:9000:2761:d200:5:6660:98c0:93a1",
-        "2600:9000:2761:e000:5:6660:98c0:93a1"
+        "2600:9000:2761:1800:5:6660:98c0:93a1",
+        "2600:9000:2761:5e00:5:6660:98c0:93a1",
+        "2600:9000:2761:600:5:6660:98c0:93a1",
+        "2600:9000:2761:8200:5:6660:98c0:93a1",
+        "2600:9000:2761:9000:5:6660:98c0:93a1",
+        "2600:9000:2761:a200:5:6660:98c0:93a1",
+        "2600:9000:2761:c400:5:6660:98c0:93a1",
+        "2600:9000:2761:e400:5:6660:98c0:93a1"
       ],
       "tls_ok": true,
       "status": 200,
@@ -201,14 +210,14 @@
     },
     "dyn.sport": {
       "dns": [
+        "2600:9000:275b:1400:1:dcc3:5bc0:93a1",
         "2600:9000:275b:1600:1:dcc3:5bc0:93a1",
         "2600:9000:275b:1e00:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:6800:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:7400:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:9e00:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:c000:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:de00:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:fe00:1:dcc3:5bc0:93a1",
+        "2600:9000:275b:4800:1:dcc3:5bc0:93a1",
+        "2600:9000:275b:8400:1:dcc3:5bc0:93a1",
+        "2600:9000:275b:9400:1:dcc3:5bc0:93a1",
+        "2600:9000:275b:e600:1:dcc3:5bc0:93a1",
+        "2600:9000:275b:ea00:1:dcc3:5bc0:93a1",
         "3.160.150.10",
         "3.160.150.102",
         "3.160.150.119",
@@ -251,10 +260,12 @@
     },
     "euroleaguebasketball.net": {
       "dns": [
-        "104.21.88.170",
-        "172.67.151.110",
-        "2606:4700:3031::ac43:976e",
-        "2606:4700:3034::6815:58aa"
+        "104.26.10.35",
+        "104.26.11.35",
+        "172.67.74.111",
+        "2606:4700:20::681a:a23",
+        "2606:4700:20::681a:b23",
+        "2606:4700:20::ac43:4a6f"
       ],
       "tls_ok": true,
       "status": 429,
@@ -272,8 +283,8 @@
     },
     "facebook.com": {
       "dns": [
-        "157.240.0.35",
-        "2a03:2880:f37a:1:face:b00c:0:25de"
+        "2a03:2880:f333:1:face:b00c:0:25de",
+        "57.144.34.1"
       ],
       "tls_ok": true,
       "status": 400,
@@ -283,8 +294,11 @@
     "fcbayern.com": {
       "dns": [
         "23.67.133.188",
-        "2a02:26f0:480:1282::1770",
-        "2a02:26f0:480:129a::1770"
+        "2a02:26f0:1700:1a2::1770",
+        "2a02:26f0:1700:1a4::1770",
+        "2a02:26f0:1700:1a6::1770",
+        "2a02:26f0:1700:1ac::1770",
+        "2a02:26f0:1700:1ad::1770"
       ],
       "tls_ok": false,
       "status": null,
@@ -348,8 +362,8 @@
     },
     "lnb.fr": {
       "dns": [
-        "13.37.209.149",
-        "51.45.53.253"
+        "15.224.129.50",
+        "15.236.229.160"
       ],
       "tls_ok": true,
       "status": 200,
@@ -591,14 +605,14 @@
     },
     "youtube.com": {
       "dns": [
-        "142.251.110.136",
-        "142.251.110.190",
-        "142.251.110.91",
-        "142.251.110.93",
-        "2a00:1450:4001:c1f::5b",
-        "2a00:1450:4001:c1f::5d",
-        "2a00:1450:4001:c1f::88",
-        "2a00:1450:4001:c1f::be"
+        "142.251.14.136",
+        "142.251.14.190",
+        "142.251.14.91",
+        "142.251.14.93",
+        "2a00:1450:4001:c15::5b",
+        "2a00:1450:4001:c15::5d",
+        "2a00:1450:4001:c15::88",
+        "2a00:1450:4001:c15::be"
       ],
       "tls_ok": true,
       "status": 200,
