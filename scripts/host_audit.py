@@ -248,7 +248,15 @@ def record(root: Path) -> int:
         "hosts": hosts,
     }
     path = root / SNAPSHOT_RELATIVE_PATH
-    path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    # Preserve the snapshot's existing line endings. `Path.write_text` translates
+    # every "\n" to the platform newline, so on Windows one `record` rewrote all
+    # 1,288 lines of a committed LF file as CRLF — a whole-file diff hiding the
+    # one row that was actually added. Same rule as `bump_version.py`.
+    raw = path.read_bytes() if path.is_file() else b""
+    newline = "\r\n" if b"\r\n" in raw else "\n"
+    text = (json.dumps(payload, ensure_ascii=False, indent=2) + "\n").replace("\n", newline)
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        handle.write(text)
     dead = [host for host, row in hosts.items() if not row["dns"]]
     print(
         f"OK: host_audit: recorded {len(hosts)} host(s) to {SNAPSHOT_RELATIVE_PATH} "

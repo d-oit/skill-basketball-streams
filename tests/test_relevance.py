@@ -126,6 +126,27 @@ class TestRecognisesRealStreams:
     def test_channel_alone_is_enough(self):
         assert looks_like_basketball("Game 12", "ALBA BERLIN") is True
 
+    @pytest.mark.parametrize(
+        "title,channel",
+        [
+            # The DBBL titles this vocabulary used to drop. `pokal` alone missed
+            # `Pokalrunde` and `basketball` alone missed `@dbblbasketball`, so a
+            # real cup game was refused before the live gate ever saw it.
+            ("4. Pokalrunde: WINGS Leverkusen vs. TK Hannover Luchse", "@dbblbasketball"),
+            ("Auslosung DBBL Pokal Viertelfinale", "@dbblbasketball"),
+            ("9. Spieltag: BBC Osnabrück vs. BC Marburg", "@dbblbasketball"),
+            ("ALBA Berlin - Herner TC (DBBL Pokal 2026/27 | Achtelfinale)", "@dynbasketball"),
+            ("Pokalspiel: Tigers vs Baskets", ""),
+            ("Damenbasketball Bundesliga live", ""),
+        ],
+    )
+    def test_german_compounds_are_not_dropped(self, title, channel):
+        assert looks_like_basketball(title, channel) is True
+
+    def test_the_compound_rule_did_not_widen_to_bbl(self):
+        # `dbbl` is distinctive; the three-letter `bbl` is still absent.
+        assert looks_like_basketball("BbL night", "") is False
+
     def test_case_and_punctuation_insensitive(self):
         assert looks_like_basketball("euroleague", "") is True
         assert looks_like_basketball("EURO-LEAGUE", "") is True
@@ -183,15 +204,37 @@ class TestWiringIntoClassifyStream:
     def test_an_approved_channel_is_never_second_guessed(self):
         """The override that makes the filter safe to ship.
 
-        The BBL channel is basketball by definition; if it ever streams a press
-        conference titled "Medienkonferenz", the filter must stand down. This is
-        why the check sits *after* the allow-list gate, which returns first.
+        An approved channel is basketball by definition, so relevance stands
+        down for it. That is what `scripts/relevance.py` promises, and the
+        wiring now delivers it structurally: relevance is skipped whenever the
+        URL carries a handle, because step 0 has already refused every handle
+        that is not approved. Format is a separate question, judged by
+        `scripts/game_content.py` for every candidate.
         """
         decision, reason = classify_stream(
             self._candidate(
                 url="https://www.youtube.com/@basketballbundesliga/live",
-                title="Medienkonferenz vor dem Spiel",
+                title="ALBA Berlin vs Bayern Muenchen",
                 channel="easyCredit Basketball Bundesliga",
+            )
+        )
+        assert REASON_IRRELEVANT not in reason
+        assert decision in {"LIVE", "SCHEDULED"}
+
+    def test_an_approved_channel_whose_name_is_not_a_basketball_term(self):
+        """The case that exposed the old wiring.
+
+        `@tampa2films` is an approved community channel and its name contains no
+        basketball term, so the filter used to reject its real broadcasts —
+        "SSV Intercor 1 vs. Mitte SuperSonics 1 | Women's Landesliga" was refused
+        before the live gate could judge it. Approved is the fact that matters,
+        not the spelling of the handle.
+        """
+        decision, reason = classify_stream(
+            self._candidate(
+                url="https://www.youtube.com/@tampa2films/live",
+                title="SSV Intercor 1 vs. Mitte SuperSonics 1 | Women's Landesliga",
+                channel="@tampa2films",
             )
         )
         assert REASON_IRRELEVANT not in reason

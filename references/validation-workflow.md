@@ -60,6 +60,13 @@ broadcast on `@basketliga` separately under Checks 2, 3, 6 and 7.
 - YouTube `liveBroadcastContent` is `none`, `actualEndTime` is set, or the item
   has a fixed `duration_seconds` while not live now → VOD, not a live stream
   (see `references/youtube-live-search.md`)
+- YouTube title names a format that is never a match — press conference
+  (`Press Conference`, `Pressekonferenz`), draw (`Auslosung`), interview,
+  podcast, preview, training, watch-along or an edited package
+  (`Highlights`, `Spielzusammenfassung`). The live gate rejects these before
+  Check 1 (`gameContent` in `references/youtube-live-search.md`,
+  `scripts/game_content.py`), because being live, free and on an approved
+  channel does not make a broadcast a game.
 
 ## Check 3: Official Source (check id: `officialSource`)
 

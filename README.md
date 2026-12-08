@@ -99,11 +99,12 @@ live-stream-runtime-spec.md           Spec: daily runtime, evals, self-improveme
   ├── corpus-refresh.yml              Weekly: re-record the evidence corpus; ONE issue per verdict flip, never per byte change
   └── codeql.yml                      CodeQL analysis
 evals/
-  └── evals.json                      62 standard-schema eval cases (driving the rubric)
+  └── evals.json                      65 standard-schema eval cases (driving the rubric)
 scripts/
   ├── validate.py                     Self-contained validator (stdlib only): four checks plus smoke-test regression guard.
   ├── runtime_eval.py                 Runtime skill-evaluator: structural + canned-stub passes, plus --transcripts for real captured runs.
-  ├── youtube_live.py                 Live-only, future-only YouTube gate (classify_stream / filter_candidates).
+  ├── youtube_live.py                 Live-only, future-only, game-only YouTube gate (classify_stream / filter_candidates).
+  ├── game_content.py                 Fail-open "is this a match?" pre-filter: press conferences, draws, previews, re-lives.
   ├── link_check.py                   Link revalidation: OK / BROKEN / BLOCKED / ERROR / UNREACHABLE / INVALID.
   ├── link_inventory.py               The links.json producer link_check.py --input never had: stored event links + every approved domain.
   ├── stream_links.py                 The event description's link block, writer and reader in one place (directLink / sourceReference).
@@ -140,6 +141,7 @@ tests/
   ├── test_validate.py                ~22 subprocess tests for scripts/validate.py.
   ├── test_runtime_eval.py            ~12 subprocess tests for scripts/runtime_eval.py.
   ├── test_youtube_live.py            Live-only/future-only gate: units + CLI contract.
+  ├── test_game_content.py            Game-only gate: every non-match format rejected, real games untouched, fail-open.
   ├── test_link_check.py              Link classification (BROKEN vs BLOCKED vs ERROR) + CLI contract.
   ├── test_link_inventory.py          The producer: registry coverage, the candidate-to-inventory round trip, CLI contract.
   ├── test_stream_links.py            The link vocabulary: normalisation, rendering, parsing (including the bare-bullet colon trap).
@@ -187,12 +189,13 @@ references/
 ## Key Features
 
 - 7 mandatory validation checks; **any failure → REJECT, no calendar event.**
-- Strict YouTube handling: only `@handle/live`, `/live/<id>`, live/upcoming `watch?v=<id>`, `@handle`, and `user/TheDBBTV` accepted; `/channel/`, `/playlist`, `/results`, `/shorts` always rejected.
+- Strict YouTube handling: `@handle/live`, `/live/<id>` and live/upcoming `watch?v=<id>` are the only accepted **stream** links; a bare `@handle` and `user/TheDBBTV` are accepted as *sources* but rejected as stream links, and `/channel/`, `/playlist`, `/results`, `/shorts` are always rejected.
 - **YouTube live-only + future-only gate** (`scripts/youtube_live.py`): a candidate must be a real live broadcast whose `scheduled_start` is greater than now, or live at this moment with no `actualEndTime`. VODs, fixed-duration uploads, replayed and ended broadcasts are rejected before Check 1.
+- **Game-only gate** (`scripts/game_content.py`): live, free and on an approved channel is not the same as a match. Press conferences, draws, interviews, previews, training sessions and watch-alongs are rejected before Check 1 — `@BasketballCL` alone published six live press conferences in one day, each of which cleared all seven checks. It fails open, so an unrecognised title passes and Check 2 still decides.
 - **Fetch ladder for dynamic/blocked pages** (`references/magenta-tv.md`): `magenta.tv` is a JS-rendered SPA whose shell returns 200 with no readable body, so Checks 6/7 require a browser-rendering backend (Firecrawl / TinyFish Fetch / Exa / Tavily / headless browser). 401/403/429/451 classify as *blocked*, never *broken*.
 - **BCL per-game free rule**: `championsleague.basketball` free access is decided per game via the site plus `@BasketballCL` and the BCL Facebook page — silence is not consent.
 - **Social media is validation evidence, never a source link.**
-- **Link revalidation + self-learning** (`scripts/link_inventory.py`, `scripts/link_check.py`, `scripts/source_learning.py`): append-only run log, per-source hit rates, quarantined new-source discovery, and link quarantine (never event deletion) on failure. The inventory builds the `links.json` that revalidation reads — from the stored event descriptions **and** `config/sources.json`, so all 23 approved domains are covered and not just the 4 the page corpus reaches. It makes no network request; only `link_check.py` probes, and deliberately gates nothing.
+- **Link revalidation + self-learning** (`scripts/link_inventory.py`, `scripts/link_check.py`, `scripts/source_learning.py`): append-only run log, per-source hit rates, quarantined new-source discovery, and link quarantine (never event deletion) on failure. The inventory builds the `links.json` that revalidation reads — from the stored event descriptions **and** `config/sources.json`, so the registry is covered and not just the handful of hosts the page corpus reaches. It makes no network request; only `link_check.py` probes, and deliberately gates nothing.
 - Free backend map, including $0 LLM options (OpenCode Zen free model IDs) and MCP wiring → `references/search-backends.md`.
 - **Runtime guardrails in code, not prose**: `scripts/render_ladder.py` treats `blocked` as distinct from a real error (403 climbs the ladder instead of discarding a game), and `assert_shippable()` makes it impossible for an AGPL rung to become a default when this repo is MIT.
 - **Recall is measured, not assumed**: `scripts/candidates.py` keeps a ledger of every candidate any backend surfaced, because without a denominator there is no way to tell whether a change made the pipeline better or merely quieter.
@@ -208,7 +211,7 @@ references/
 - Mandatory source reference URL and ISO validation timestamp on every event.
 - Duplicate detection via `GOOGLECALENDAR_EVENTS_LIST` over the whole window (±30 min, team pair, compatible league), then a payload comparison: an event that already holds exactly what the run would send is `unchanged` and no request is sent at all.
 - Mandatory `## Rationalizations` / `## Red Flags` sections to defend against agent drift.
-- Schema-conformant `evals/evals.json` (62 standard-shape cases passable by any external evaluator).
+- Schema-conformant `evals/evals.json` (65 standard-shape cases passable by any external evaluator).
 
 ## Approved Sources (top-level categories)
 
@@ -270,7 +273,7 @@ Run before each release; every item is checkable without external tooling.
 - [ ] Frontmatter contains `name`, `description`, `category`, and `version`
 - [ ] `description` line is ≤ 1024 chars
 - [ ] Includes `## Rationalizations` and `## Red Flags` sections
-- [ ] Contains at least 3 realistic eval cases in `evals/evals.json` (currently 62)
+- [ ] Contains at least 3 realistic eval cases in `evals/evals.json` (currently 65)
 - [ ] JSON-shape validation passes (`id:int`, `prompt`, `expected_output`, `assertions[]`)
 - [ ] Every assertion needle `"<name>=PASS|FAIL"` appears in its case's `expected_output`
 - [ ] All backtick-wrapped `.md` paths in `SKILL.md` and `README.md` resolve to real files

@@ -207,6 +207,21 @@ def read_skill_version(root: Path) -> tuple[str, list[str]]:
     return version_str, frontmatter_lines, version_line_idx
 
 
+def _write_preserving_newlines(path: Path, text: str) -> None:
+    """Write `text` with the file's existing line endings.
+
+    `Path.write_text` translates every `\\n` to the platform newline, so on
+    Windows a one-line version bump rewrote all 258 lines of `SKILL.md` as CRLF
+    — a whole-file diff hiding a one-token change. The repository's own
+    `approve_source.py` already preserves CRLF for the same reason; this is the
+    same rule applied to the two files this tool edits.
+    """
+    raw = path.read_bytes() if path.is_file() else b""
+    newline = "\r\n" if b"\r\n" in raw else "\n"
+    with path.open("w", encoding="utf-8", newline="") as handle:
+        handle.write(text.replace("\r\n", "\n").replace("\n", newline))
+
+
 def update_skill_version(root: Path, new_version: str, frontmatter_lines: list[str], version_line_idx: int) -> None:
     """Update the version in SKILL.md frontmatter.
     
@@ -227,12 +242,22 @@ def update_skill_version(root: Path, new_version: str, frontmatter_lines: list[s
     if actual_idx < len(lines):
         lines[actual_idx] = f'version: "{new_version}"'
     
-    skill_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
+    _write_preserving_newlines(skill_file, "\n".join(lines) + "\n")
 
 def update_changelog(root: Path, old_version: str, new_version: str) -> None:
-    """Append a new CHANGELOG.md entry for the version bump.
-    
+    """Insert a new release section as the first one in CHANGELOG.md.
+
+    Keep a Changelog orders releases newest-first, and the version-sync check
+    reads the *newest dated heading*, so a section appended anywhere still
+    passes the gate while making the file unreadable. The old code replaced the
+    first `## [Unreleased]` wherever it sat — and in this repository that was a
+    stranded section a thousand lines down, so releases landed in the middle of
+    the history and the file grew a second, unordered timeline.
+
+    The new section therefore goes immediately below the intro. A live
+    `[Unreleased]` at that position becomes the release, with an empty one kept
+    above it; a stray `[Unreleased]` further down is left where it is.
+
     Args:
         root: Path to the project root directory.
         old_version: Previous version string.
@@ -240,28 +265,33 @@ def update_changelog(root: Path, old_version: str, new_version: str) -> None:
     """
     changelog_file = root / "CHANGELOG.md"
     today = date.today().isoformat()
-    
+
     if changelog_file.is_file():
         content = changelog_file.read_text(encoding="utf-8")
     else:
         content = "# Changelog\n\nAll notable changes to `skill-basketball-streams` will be documented in this file.\n\nThe format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),\nand this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).\n\n"
-    
-    # Find the [Unreleased] section or create one
-    unreleased_pattern = r'## \[Unreleased\]'
-    if re.search(unreleased_pattern, content):
-        # Replace [Unreleased] with dated section
-        new_section = f"## [{new_version}] - {today}\n\n### Added\n\n- Placeholder for new features\n\n### Changed\n\n- Placeholder for changes\n\n### Fixed\n\n- Placeholder for fixes\n\n\n## [Unreleased]\n"
-        content = re.sub(unreleased_pattern, new_section, content, count=1)
+
+    section = (
+        f"## [{new_version}] - {today}\n\n"
+        "### Added\n\n- Placeholder for new features\n\n"
+        "### Changed\n\n- Placeholder for changes\n\n"
+        "### Fixed\n\n- Placeholder for fixes\n"
+    )
+
+    first_section = re.search(r"^## \[", content, re.MULTILINE)
+    if first_section is None:
+        content = content.rstrip() + "\n\n" + section + "\n"
     else:
-        # Add new section at the top (after the intro)
-        intro_end = content.find("\n\n## [")
-        if intro_end == -1:
-            # No existing sections, add after the intro
-            content = content.rstrip() + f"\n\n## [{new_version}] - {today}\n\n### Added\n\n- Placeholder for new features\n\n### Changed\n\n- Placeholder for changes\n\n### Fixed\n\n- Placeholder for fixes\n\n\n"
+        head = content[: first_section.start()]
+        rest = content[first_section.start() :]
+        if rest.startswith("## [Unreleased]"):
+            remainder = rest[len("## [Unreleased]") :].lstrip("\n")
+            rest = "## [Unreleased]\n\n" + section + "\n" + remainder
         else:
-            content = content[:intro_end] + f"\n## [{new_version}] - {today}\n\n### Added\n\n- Placeholder for new features\n\n### Changed\n\n- Placeholder for changes\n\n### Fixed\n\n- Placeholder for fixes\n\n\n" + content[intro_end:]
-    
-    changelog_file.write_text(content, encoding="utf-8")
+            rest = section + "\n" + rest
+        content = head + rest
+
+    _write_preserving_newlines(changelog_file, content)
 
 
 def main() -> None:

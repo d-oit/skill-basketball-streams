@@ -65,6 +65,30 @@ def _host_of(value: str) -> str:
     return text[4:] if text.startswith("www.") else text
 
 
+def _identity_of(value: str) -> str:
+    """A comparable identity: the bare host, or `host/@handle` for a channel.
+
+    A channel cannot be retired through `_host_of`: that function splits at the
+    first `/`, so `youtube.com/@bbl_basketball` collapses to `youtube.com`, and
+    retiring `youtube.com` would retire every YouTube source at once. The
+    identity therefore keeps an `@handle` path segment, and a channel entry
+    matches only that channel.
+    """
+    text = value.split("://", 1)[-1].strip().lower()
+    text = text.split("?", 1)[0].split("#", 1)[0].rstrip("/")
+    parts = [part for part in text.split("/") if part]
+    if not parts:
+        return ""
+    host = parts[0]
+    if ":" in host:
+        host = host.rsplit(":", 1)[0]
+    if host.startswith("www."):
+        host = host[4:]
+    if len(parts) > 1 and parts[1].startswith("@"):
+        return f"{host}/{parts[1]}"
+    return host
+
+
 def load_retired(root: Path) -> list[dict]:
     """The negative registry, or a clear error about why it is unusable.
 
@@ -99,8 +123,7 @@ def load_retired(root: Path) -> list[dict]:
             raise ValueError(f"retired domain {domain!r} has no 'retired_on' date")
         # A retirement that names a replacement must not name a dead one.
         for replacement in entry.get("replaced_by") or []:
-            host = _host_of(str(replacement))
-            if any(_matches(other, host) for other in domains):
+            if any(_matches(other, str(replacement)) for other in domains):
                 raise ValueError(
                     f"retired domain {domain!r} lists {replacement!r} as its "
                     f"replacement, but that host is itself retired"
@@ -126,14 +149,22 @@ def _matches(entry: dict, candidate: str) -> bool:
     that genuinely means "this whole domain is gone" says
     `"takes_subdomains": true` and gets the stricter rule.
     """
-    domain = _host_of(entry["domain"])
+    domain = _identity_of(entry["domain"])
     # Normalised here rather than trusted from the caller: a caller that forgets
     # turns a retirement into a no-op, and it does so silently, which is the
     # failure mode this gate exists to detect.
-    candidate = _host_of(candidate)
+    candidate = _identity_of(candidate)
     if candidate == domain:
         return True
-    return bool(entry.get("takes_subdomains")) and candidate.endswith("." + domain)
+    if "@" in domain:
+        # A channel retirement is exact. Widening it to the host would retire
+        # every other channel on youtube.com.
+        return False
+    host = _host_of(entry["domain"])
+    candidate_host = _host_of(candidate)
+    if candidate_host == host:
+        return True
+    return bool(entry.get("takes_subdomains")) and candidate_host.endswith("." + host)
 
 
 def _scan_registry(root: Path, retired: list[dict]) -> list[str]:
@@ -151,9 +182,8 @@ def _scan_registry(root: Path, retired: list[dict]) -> list[str]:
             elif isinstance(value, list):
                 values.extend(str(item) for item in value)
         for value in values:
-            host = _host_of(value)
             for item in retired:
-                if _matches(item, host):
+                if _matches(item, value):
                     offences.append(
                         f"config/sources.json: {name!r} declares {value!r}, which "
                         f"is retired ({item['domain']}: {item['reason'][:60]}…)"
@@ -166,9 +196,9 @@ def _scan_fixture_sources(root: Path, retired: list[dict]) -> list[str]:
 
     offences: list[str] = []
     for name, config in DEFAULT_SOURCES.items():
-        host = _host_of(str(config.get("url") or ""))
+        url = str(config.get("url") or "")
         for item in retired:
-            if _matches(item, host):
+            if _matches(item, url):
                 offences.append(
                     f"scripts/fixtures.py: DEFAULT_SOURCES[{name!r}] fetches "
                     f"{config.get('url')!r}, which is retired "
@@ -178,17 +208,22 @@ def _scan_fixture_sources(root: Path, retired: list[dict]) -> list[str]:
 
 
 def _declared_domains_cell(row: str) -> str:
-    """The Domains column of one markdown table row.
+    """Every declaring column of one markdown table row, except the last.
 
-    Column 3, so the Notes column — where a retirement is *explained* — is not
-    read. A prose mention is evidence; a column entry is a declaration.
+    The Notes column is always last, and it is where a retirement is
+    *explained*; a prose mention is evidence, a column entry is a declaration.
+    Everything before it is scanned, because the tables do not share a shape:
+    Tier 1 writes `Source | Type | Domains | Notes` and Tier 6 writes
+    `Channel | Handle / URL | Notes`, so a fixed "column 3" rule reads Notes on
+    one table and the handle on the other. A row with fewer than three cells has
+    no declaring column at all.
     """
     if not row.lstrip().startswith("|"):
         return ""
     cells = [cell.strip() for cell in row.strip().strip("|").split("|")]
     if len(cells) < 3:
         return ""
-    return cells[2]
+    return ", ".join(cells[:-1])
 
 
 def _scan_approved_doc(root: Path, retired: list[dict]) -> list[str]:
@@ -203,11 +238,10 @@ def _scan_approved_doc(root: Path, retired: list[dict]) -> list[str]:
         if not cell:
             continue
         for token in re.findall(r"`([^`]+)`", cell):
-            host = _host_of(token)
-            if not host or not _HOSTLIKE.match(host):
+            if not _HOSTLIKE.match(token):
                 continue
             for item in retired:
-                if _matches(item, host):
+                if _matches(item, token):
                     offences.append(
                         f"references/approved-sources.md:{number}: the Domains "
                         f"column lists {token!r}, which is retired "
@@ -240,8 +274,8 @@ def check(root: Path) -> int:
         )
         return 1
     print(
-        f"OK: check_retired_sources: {len(retired)} retired domain(s) absent from "
-        f"the registry, DEFAULT_SOURCES and the approved-sources Domains column"
+        f"OK: check_retired_sources: {len(retired)} retired identity(ies) absent "
+        f"from the registry, DEFAULT_SOURCES and the approved-sources tables"
     )
     return 0
 
