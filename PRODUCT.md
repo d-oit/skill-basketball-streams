@@ -119,7 +119,7 @@ retired sensor may still be explained.
 | `event-ledger` | the audit's inputs are written by a producer, not assumed |
 | `eval-synthesis` | a synthesised case fails before the fix and its needles resolve |
 | `tier-resolution` | the tier report resolves the `tier: 0` the runtime writes from `config/sources.json`, fires a promotion and a demotion on production-shaped rows, and refuses to reorder an unapproved domain or a `www.` alias |
-| `metrics` | the metric contract is checked against fixture inputs, offline |
+| `metrics` | the metric contract is checked against fixture inputs, offline — including that `fixture_recall` is measured over **free** fixtures only, that an `unknown` fixture lands in neither the numerator nor the denominator, and that no free fixture reads `n/a` rather than `0.0` |
 | `workflow-refs` | every repo path a workflow names exists |
 | `page-corpus` | the stream-evidence gate is judged against recorded real pages |
 | `feed-corpus` | the recorded iCalendar bytes are unchanged **and** still readable |

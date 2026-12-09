@@ -11,6 +11,7 @@ import pytest
 from scripts.candidates import (
     append_rows,
     distinct_fixtures,
+    fixture_line,
     fixture_recall,
     game_buckets,
     normalise_row,
@@ -191,6 +192,10 @@ def _fixture(game_key="BBL|A|B|2026-09-16T19:00Z", **overrides):
         "start": "2026-09-16T19:00:00+02:00",
         "game_key": game_key,
         "source": "bbl",
+        # Defaults to `free` so the pre-existing ratio tests keep measuring the
+        # ratio they were written for; the eligibility behaviour has its own
+        # class (`TestTheEligibleDenominator`).
+        "free_access": "free",
     }
     fixture.update(overrides)
     return fixture
@@ -280,6 +285,127 @@ class TestFixtureRecall:
         assert report["dropped"] == 1    # the empty game_key
         assert report["duplicates"] == 1 # the repeated G1
         assert report["fixture_recall"] == 0.5
+
+class TestTheEligibleDenominator:
+    """`fixture_recall` is measured over free fixtures only.
+
+    The defect this class exists to prevent, measured 2026-12-09: `0.006`
+    (29/4497) over every fixture, in a repo whose two fixture leagues both
+    stream *selected* games only. Most of that denominator could never have a
+    stream, so the number said "the pipeline is blind" when what it actually
+    measured was "the pipeline was asked to find free streams for games that do
+    not have one".
+    """
+
+    def test_a_paid_fixture_is_not_a_miss(self):
+        report = fixture_recall(
+            [_row(game_key="G1")],
+            [
+                _fixture(game_key="G1", free_access="free"),
+                _fixture(game_key="G2", free_access="paid"),
+            ],
+        )
+        # The paid game is still counted as a fixture nobody surfaced...
+        assert report["fixtures"] == 2
+        assert report["unseen"] == 1
+        # ...but it is not in the denominator, and it is not a recall failure.
+        assert report["eligible"] == 1
+        assert report["paid"] == 1
+        assert report["fixture_recall"] == 1.0
+
+    def test_an_unknown_fixture_is_neither_missed_nor_excluded(self):
+        # The middle case, and the one that would otherwise be silently
+        # miscounted in either direction.
+        report = fixture_recall(
+            [],
+            [
+                _fixture(game_key="G1", free_access="free"),
+                _fixture(game_key="G2", free_access="unknown"),
+            ],
+        )
+        assert report["eligible"] == 1
+        assert report["paid"] == 0
+        assert report["unknown_access"] == 1
+        assert report["fixture_recall"] == 0.0  # the free one was not surfaced
+        # `unseen` still counts every fixture: a paid game nobody surfaced is
+        # not a recall failure, but it is not a success either.
+        assert report["unseen"] == 2
+
+    def test_no_free_fixture_gives_null_not_zero(self):
+        # The state this repo is actually in. `0.0` would claim we measured a
+        # total failure; the truth is that nothing in the list states access.
+        report = fixture_recall(
+            [_row(game_key="G1")],
+            [_fixture(game_key="G1", free_access="unknown")],
+        )
+        assert report["eligible"] == 0
+        assert report["fixture_recall"] is None
+        assert report["surfaced"] == 1
+
+    def test_a_fixture_without_the_field_is_unknown_not_free(self):
+        # A fixtures file written before this field existed must not have its
+        # games quietly promoted into the denominator.
+        bare = {"game_key": "G1", "league": "BBL", "source": "bbl"}
+        report = fixture_recall([_row(game_key="G1")], [bare])
+        assert report["unknown_access"] == 1
+        assert report["eligible"] == 0
+        assert report["fixture_recall"] is None
+
+    @pytest.mark.parametrize("value", ["FREE", "", None, "yes", 1, True])
+    def test_an_unrecognised_value_is_unknown(self, value):
+        # A typo must not become an eligibility claim in either direction.
+        report = fixture_recall([], [_fixture(game_key="G1", free_access=value)])
+        assert report["eligible"] == 0
+        assert report["paid"] == 0
+        assert report["unknown_access"] == 1
+
+    def test_the_vocabulary_matches_the_parser(self):
+        # `candidates` mirrors these three strings instead of importing them
+        # (the import would be a cycle). This is what keeps the mirror honest.
+        from scripts import candidates, fixtures
+
+        assert candidates.FREE_ACCESS_VALUES == fixtures.FREE_ACCESS_VALUES
+
+    def test_duplicates_still_do_not_inflate_a_free_denominator(self):
+        once = fixture_recall([], [_fixture(game_key="G1", free_access="free")])
+        thrice = fixture_recall(
+            [],
+            [_fixture(game_key="G1", free_access="free")] * 3,
+        )
+        assert thrice["eligible"] == once["eligible"] == 1
+
+
+class TestTheFixtureSummaryLine:
+    """The one line a human reads has to say why a ratio is missing."""
+
+    def test_an_eligible_denominator_names_what_it_covers(self):
+        report = fixture_recall(
+            [_row(game_key="G1")],
+            [
+                _fixture(game_key="G1", free_access="free"),
+                _fixture(game_key="G2", free_access="free"),
+                _fixture(game_key="G3", free_access="unknown"),
+            ],
+        )
+        line = fixture_line(report)
+        assert "fixture_recall=0.5" in line
+        assert "(1/2 free fixtures" in line
+        assert "1 with unknown access excluded" in line
+
+    def test_no_access_data_says_so_instead_of_printing_n_a(self):
+        report = fixture_recall([], [_fixture(game_key="G1", free_access="unknown")])
+        line = fixture_line(report)
+        assert "fixture_recall=n/a" in line
+        assert "no fixture states free access" in line
+        # Never the bare `n/a`, which reads as a broken metric.
+        assert line.strip().endswith("unknown)")
+
+    def test_all_paid_is_a_different_sentence_from_all_unknown(self):
+        report = fixture_recall([], [_fixture(game_key="G1", free_access="paid")])
+        line = fixture_line(report)
+        assert "1 known-paid fixture(s) excluded" in line
+        assert "no fixture states free access" not in line
+
 
     def test_distinct_fixtures_keeps_first_occurrence_in_order(self):
         fixtures = [

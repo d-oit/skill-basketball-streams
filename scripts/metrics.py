@@ -274,10 +274,19 @@ def render(snapshot: dict) -> str:
     ]
     if fixture is None:
         parts.append("fixture_recall=n/a (no fixtures persisted)")
+    elif not fixture["eligible"]:
+        # Named separately from the `None` case above: "no fixtures persisted"
+        # and "fixtures persisted but none of them states free access" are
+        # different states of the world, and collapsing them would hide the
+        # second — which is where this repo actually is (see `fixture_recall`).
+        parts.append(
+            f"fixture_recall=n/a (no fixture states free access; "
+            f"{fixture['fixtures']} fixture(s), {fixture['paid']} known-paid)"
+        )
     else:
         parts.append(
             f"fixture_recall={pct(fixture['fixture_recall'])} "
-            f"({fixture['surfaced']}/{fixture['fixtures']})"
+            f"({fixture['surfaced_free']}/{fixture['eligible']} free)"
         )
     parts.append(
         f"precision={pct(audit['precision'])} "

@@ -117,7 +117,13 @@ def test_snapshot_fixture_recall_over_surfaced_games() -> None:
     assert fixture["fixtures"] == 3
     assert fixture["surfaced"] == 2
     assert fixture["unseen"] == 1
-    assert fixture["fixture_recall"] == round(2 / 3, 3)
+    # The denominator is the free fixtures only. `league_fixtures.jsonl` is a
+    # captured list from before access was recorded, so every row in it is
+    # `unknown` — which is exactly the state this repo is in — and the ratio is
+    # `None` rather than a number over fixtures nobody claimed were watchable.
+    assert fixture["eligible"] == 0
+    assert fixture["unknown_access"] == 3
+    assert fixture["fixture_recall"] is None
 
 
 def test_snapshot_carries_the_recall_denominator() -> None:
@@ -373,7 +379,9 @@ def test_cli_writes_metrics_json(tmp_path: Path) -> None:
     )
     assert proc.returncode == 0, proc.stderr
     written = json.loads((tmp_path / "metrics.json").read_text(encoding="utf-8"))
-    assert written["fixture_recall"]["fixture_recall"] == round(2 / 3, 3)
+    assert written["fixture_recall"]["fixtures"] == 3
+    assert written["fixture_recall"]["surfaced"] == 2
+    assert written["fixture_recall"]["fixture_recall"] is None
 
 
 def test_cli_missing_inputs_still_succeed(tmp_path: Path) -> None:

@@ -582,7 +582,7 @@ separate on purpose:
 | Metric | Question it answers | Reads |
 |---|---|---|
 | `recall` | Of the games a backend saw, how many did we capture? | `candidates.jsonl` |
-| `fixture_recall` | Of the games that actually happened, how many did any backend even *see*? | `fixtures.jsonl` + `candidates.jsonl` |
+| `fixture_recall` | Of the **free** games that actually happened, how many did any backend even *see*? | `fixtures.jsonl` + `candidates.jsonl` |
 | `precision` | Of the events the audit could judge, how many were right? | `audit.jsonl` |
 
 Two semantics are load-bearing. A missing input reports **`None`, never `0.0`**
@@ -590,6 +590,49 @@ Two semantics are load-bearing. A missing input reports **`None`, never `0.0`**
 claim from "we have no data". And `INCONCLUSIVE` is **excluded from the precision
 denominator**: an audit that reached no verdict is silence, and counting silence
 as correctness is how a precision number starts flattering the thing it measures.
+
+### `fixture_recall` counts free games, and says `n/a` when it cannot
+
+The denominator is fixtures with `free_access: "free"`, not every fixture. A
+league that streams *selected* games only — BBL and BCL are both declared
+`free_access: "selected"` — publishes a schedule full of games that are behind a
+broadcaster, and no stream can exist for one. Counting those as missed says the
+pipeline failed at something it was never asked to do, and at scale: measured
+2026-12-09, 84 of BCL's 167 in-window fixtures were season placeholders and the
+league's paid games are most of the rest, so `0.006` (29/4497) was mostly a
+denominator made of unplayable targets.
+
+Three buckets, and none of them can absorb another:
+
+| `free_access` | Counted in the denominator? | Counted as a miss? |
+|---|---|---|
+| `free` | yes | yes, when unseen |
+| `paid` | no | no |
+| `unknown` | no | no |
+
+`unknown` is a **value, not a failure** — it means the fixture source does not
+state access. Folding it into `paid` would silently shrink the denominator until
+the metric flattered itself; folding it into `free` would rebuild the bug. When
+no fixture states access the ratio is `None` and the summary says why:
+
+```
+fixture_recall=n/a (no fixture states free access; 167 fixture(s), 0 known-paid)
+```
+
+**That is where this repo is today, and it is deliberate.** Neither fixture
+source carries an access marker — measured 2026-12-09: the BBL iCalendar feed's
+entire property set is identity plus an always-empty `DESCRIPTION`, and the BCL
+payload's 42-field game object has nothing about broadcast. BCL *does* publish
+access, on `en/where-to-watch`, but by **country**, not by game (17 rights-holder
+rows; a `?country=de` request returns the identical list), and this repo's
+calendar is one timezone. So every fixture is `unknown`, the eligible
+denominator is unknown as a whole, and the number is worse-looking and true.
+Inventing a split would be the same defect as counting an `INCONCLUSIVE` audit
+verdict as correct, and shipping it twice is not worth the nicer number.
+
+`unseen` stays measured over **every** fixture. A paid game nobody surfaced is
+not a recall failure, but it is not a success either, and hiding it would make
+the games the pipeline never touched invisible.
 
 ### The trend
 

@@ -25,8 +25,12 @@ import pytest
 
 from scripts.fixtures import (
     DEFAULT_SOURCES,
+    FREE_ACCESS_BY_SOURCE,
+    FREE_ACCESS_UNKNOWN,
+    FREE_ACCESS_VALUES,
     dedupe,
     event_to_fixture,
+    free_access_of,
     extract_embedded_games,
     extract_json_ld,
     game_to_fixture,
@@ -492,6 +496,73 @@ class TestEmbeddedPayload:
         fixture = game_to_fixture(game, league=BCL["league"], source="bcl")
         assert fixture is not None
         assert sorted(fixture["teams"]) == ["Sabah BC", "VILN"]
+
+
+class TestFreeAccess:
+    """Every fixture states whether the game was watchable free.
+
+    This is a *measurement* field, and the honest value today is `unknown` for
+    every source — see `FREE_ACCESS_BY_SOURCE` in `scripts/fixtures.py` for the
+    two measured feeds and why neither carries a marker. These tests pin two
+    things: the field is always present, and the absence of a marker never
+    becomes a guess.
+    """
+
+    def test_every_rung_records_the_field(self):
+        # The field is written by four separate constructors (JSON-LD,
+        # microdata via JSON-LD, the embedded payload, and iCalendar). A rung
+        # that forgot it would produce a fixture that `fixture_recall` reads as
+        # `unknown` — silently, which is the failure mode to catch here.
+        node = {
+            "@type": "SportsEvent",
+            "startDate": "2026-09-16T19:00:00Z",
+            "competitor": [{"name": "A"}, {"name": "B"}],
+        }
+        assert event_to_fixture(node, league="BBL", source="bbl")["free_access"] == (
+            FREE_ACCESS_UNKNOWN
+        )
+        game = {
+            "gameId": 1,
+            "teamA": {"shortName": "A"},
+            "teamB": {"shortName": "B"},
+            "gameDateTimeUTC": "2026-10-06T16:30:00",
+            "hasTimeGameDateTime": True,
+        }
+        assert game_to_fixture(game, league="BCL", source="bcl")["free_access"] == (
+            FREE_ACCESS_UNKNOWN
+        )
+
+    def test_the_recorded_bcl_page_yields_fixtures_that_state_access(self):
+        parsed = parse_page(
+            BCL_PAGE.read_text(encoding="utf-8"),
+            league="Basketball Champions League",
+            source="bcl",
+        )
+        assert parsed, "the recorded payload should still parse"
+        for fixture in parsed:
+            assert fixture["free_access"] in FREE_ACCESS_VALUES
+
+    def test_the_recorded_bbl_feed_yields_fixtures_that_state_access(self):
+        from scripts.fixtures import parse_ics
+
+        text = (FIXTURES / "feeds" / "bbl_all_games.ics").read_bytes().decode("utf-8")
+        parsed = parse_ics(text, league="BBL", source="bbl")
+        assert parsed, "the recorded feed should still parse"
+        for fixture in parsed:
+            assert fixture["free_access"] in FREE_ACCESS_VALUES
+
+    @pytest.mark.parametrize("source", sorted(DEFAULT_SOURCES))
+    def test_no_source_claims_access_it_cannot_measure(self, source):
+        # The guard against the tempting shortcut: declaring a source `free`
+        # because its games *might* be would put every game back in the
+        # denominator and rebuild the defect this field exists to fix.
+        assert FREE_ACCESS_BY_SOURCE[source] == "none"
+        assert free_access_of(source=source) == FREE_ACCESS_UNKNOWN
+
+    def test_an_undeclared_source_is_unknown_rather_than_free(self):
+        # A source added to `DEFAULT_SOURCES` without an access declaration must
+        # not inherit eligibility from the default.
+        assert free_access_of(source="a-source-added-later") == FREE_ACCESS_UNKNOWN
 
 
 class TestWindow:
