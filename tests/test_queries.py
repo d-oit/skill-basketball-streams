@@ -124,3 +124,87 @@ class TestQueriesCli:
         )
         assert result.returncode == 2
         assert "--ledger" in result.stderr
+
+
+class TestQueryIdentity:
+    """The fixture a query was built from is data, not an implementation detail.
+
+    Without this, a search hit is a bare URL and no fixture-derived result can
+    ever be joined back to the game it was asking about. Measured 2026-12-09:
+    zero of 38,264 live-signal rows carried a `game_key`, and all 168 keyed rows
+    came from the agent — so 84 BCL fixtures looked unseen despite 496 hits.
+    """
+
+    def test_each_derived_query_carries_its_fixture(self):
+        from queries import expand_queries_tagged
+
+        queries, context = expand_queries_tagged(
+            [], [_fixture(["ALBA Berlin", "Bayern"], key="K1")]
+        )
+        assert len(context) == 2
+        for query in queries:
+            assert context[query]["game_key"] == "K1"
+            assert context[query]["teams"] == ["ALBA Berlin", "Bayern"]
+
+    def test_base_queries_carry_no_identity(self):
+        from queries import expand_queries_tagged
+
+        queries, context = expand_queries_tagged(
+            ["generic stream"], [_fixture(["A", "B"], key="K1")]
+        )
+        assert "generic stream" not in context
+        assert len(context) == 2
+
+    def test_two_fixtures_claiming_one_query_claim_nothing(self):
+        # Same teams, different dates: the query text cannot distinguish them,
+        # so attributing a hit to either would be a coin flip dressed as data.
+        # This is the same rule `game_buckets` uses for an ambiguous URL.
+        from queries import expand_queries_tagged
+
+        queries, context = expand_queries_tagged(
+            [],
+            [
+                _fixture(["A", "B"], key="K1"),
+                _fixture(["A", "B"], "BBL", key="K2"),
+            ],
+        )
+        assert len(queries) == 2
+        assert context == {}
+
+    def test_a_base_collision_does_not_lose_the_identity(self):
+        # The base spelling wins in the query list (existing contract), but the
+        # query still names that fixture's teams, so it still names the game.
+        from queries import expand_queries_tagged
+
+        queries, context = expand_queries_tagged(
+            ["A B basketball LIVESTREAM kostenlos"],
+            [_fixture(["A", "B"], key="K1")],
+        )
+        assert len(queries) == 2  # base spelling + the league spelling
+        assert context[queries[0]]["game_key"] == "K1"
+
+    def test_a_fixture_without_a_key_produces_no_identity(self):
+        from queries import expand_queries_tagged
+
+        queries, context = expand_queries_tagged(
+            [], [{"league": "BBL", "teams": ["A", "B"]}]
+        )
+        assert len(queries) == 2
+        assert context == {}
+
+    def test_the_cli_publishes_the_identity_map(self, tmp_path):
+        fixtures = tmp_path / "fixtures.jsonl"
+        fixtures.write_text(
+            json.dumps(_fixture(["A", "B"], key="K1")) + "\n", encoding="utf-8"
+        )
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "queries.py"),
+             "--fixtures", str(fixtures), "--json"],
+            capture_output=True, text=True, cwd=str(ROOT),
+        )
+        assert result.returncode == 0, result.stderr
+        payload = json.loads(result.stdout)
+        assert payload["queries"]
+        assert all(
+            item["game_key"] == "K1" for item in payload["query_context"].values()
+        )

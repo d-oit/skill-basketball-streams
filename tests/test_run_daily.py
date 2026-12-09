@@ -1293,3 +1293,88 @@ class TestFixtureFlags:
         )
         assert result.returncode in (0, 1), result.stderr
         assert "fixture-derived" in result.stderr
+
+
+class TestPhaseZeroGameIdentity:
+    """A search hit names a game only when its query and the hit both do.
+
+    The query supplies the fixture; the hit must name one of its teams. Without
+    the second half, fixture-derived queries return league landing pages and
+    season-draw articles that get tagged as observations of a specific game —
+    measured 2026-12-09 for `zivosports.tv/leagues/basketball-champions-league`
+    and a BCL draw article from a Joventut/Herzliya query.
+    """
+
+    CONTEXT = {
+        "BMA365 Bamberg Baskets Peristeri Betsson live stream": {
+            "game_key": "BCL|BMA365 Bamberg Baskets|Peristeri Betsson|2026-10-06T16:30Z",
+            "teams": ["BMA365 Bamberg Baskets", "Peristeri Betsson"],
+        }
+    }
+
+    def _rows(self, query, items):
+        backend = FakeBackend("fake", items)
+        return collect_candidates(
+            [query],
+            backends=[backend],
+            limit=20,
+            run_id=RUN_ID,
+            ts=TS,
+            query_context=self.CONTEXT,
+        )[0]
+
+    def test_a_hit_naming_a_team_gets_the_fixture_key(self):
+        rows = self._rows(
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream",
+            [{"url": "https://sporteurope.tv/bamberg-baskets-live", "title": "Live"}],
+        )
+        assert rows[0]["game_key"] == self.CONTEXT[
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream"
+        ]["game_key"]
+        assert rows[0]["disposition"] == "unverifiable"
+
+    def test_a_league_landing_page_stays_unattributed(self):
+        rows = self._rows(
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream",
+            [{"url": "https://www.zivosports.tv/leagues/basketball-champions-league-4548"}],
+        )
+        assert rows[0]["game_key"] == ""
+
+    def test_a_news_article_stays_unattributed(self):
+        rows = self._rows(
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream",
+            [{"url": "https://www.championsleague.basketball/en/news/season-11-draw"}],
+        )
+        assert rows[0]["game_key"] == ""
+
+    def test_a_base_query_never_borrows_an_identity(self):
+        rows = self._rows(
+            "Basketball Champions League live free stream",
+            [{"url": "https://www.magentasport.de/basketball/bamberg"}],
+        )
+        # Even a URL that happens to name a team: no fixture query, no key.
+        assert rows[0]["game_key"] == ""
+
+    def test_general_club_words_prove_nothing(self):
+        rows = self._rows(
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream",
+            [{"url": "https://example.com/basketball-club-live"}],
+        )
+        assert rows[0]["game_key"] == ""
+
+    def test_the_hit_can_be_live_and_still_not_be_a_game(self):
+        # `live_signal` and `game_key` are independent: a live-looking landing
+        # page is an observation, but not an observation of a named game.
+        rows = self._rows(
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream",
+            [{"url": "https://www.magentasport.de/live/basketball"}],
+        )
+        assert rows[0]["game_key"] == ""
+
+    def test_attribution_is_off_by_default(self):
+        backend = FakeBackend("fake", [{"url": "https://sporteurope.tv/bamberg"}])
+        rows = collect_candidates(
+            ["BMA365 Bamberg Baskets Peristeri Betsson live stream"],
+            backends=[backend], limit=20, run_id=RUN_ID, ts=TS,
+        )[0]
+        assert rows[0]["game_key"] == ""

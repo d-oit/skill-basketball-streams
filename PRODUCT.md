@@ -113,13 +113,13 @@ retired sensor may still be explained.
 | `version-sync` | `SKILL.md` and `CHANGELOG.md` carry the same version |
 | `upsert-plan` | the dedupe planner creates/skips the expected rows and touches no calendar |
 | `upsert-verdicts` | a `WRONG` audit verdict is not promoted back to `VERIFIED` |
-| `candidates-recall` | the recall denominator is non-zero on the pinned ledger |
-| `recall-seam` | a run's outcome row is written in the real shape, so recall is computable from production data |
+| `candidates-recall` | the recall denominator is non-zero on the pinned ledger, and is a count of **named games** — a live-looking URL without a fixture-derived `game_key` is reported as `unattributed_urls`, never counted as a game |
+| `recall-seam` | a run's outcome row is written in the real shape, so recall is computable from production data, and a fixture-derived query carries the fixture's identity onto its Phase 0 hits only when the hit names one of that fixture's teams |
 | `audit-verdict` | the post-hoc audit returns `WRONG`/`VERIFIED`/`INCONCLUSIVE` from evidence, and sweeps events that have **finished** — a game is only judgeable after it ends, so the sweep is fed the branch history inside a bounded re-audit window rather than today's not-yet-played events |
 | `event-ledger` | the audit's inputs are written by a producer, not assumed |
 | `eval-synthesis` | a synthesised case fails before the fix and its needles resolve |
 | `tier-resolution` | the tier report resolves the `tier: 0` the runtime writes from `config/sources.json`, fires a promotion and a demotion on production-shaped rows, and refuses to reorder an unapproved domain or a `www.` alias |
-| `metrics` | the metric contract is checked against fixture inputs, offline — including that `fixture_recall` is measured over **free** fixtures only, that an `unknown` fixture lands in neither the numerator nor the denominator, and that no free fixture reads `n/a` rather than `0.0` |
+| `metrics` | the metric contract is checked against fixture inputs, offline — including that `fixture_recall` is measured over **free** fixtures only, that an `unknown` fixture lands in neither the numerator nor the denominator, and that no free fixture reads `n/a` rather than `0.0`; and that games named only by their capture outcome are flagged `capture_biased` instead of reading as an improvement |
 | `workflow-refs` | every repo path a workflow names exists |
 | `page-corpus` | the stream-evidence gate is judged against recorded real pages |
 | `feed-corpus` | the recorded iCalendar bytes are unchanged **and** still readable |

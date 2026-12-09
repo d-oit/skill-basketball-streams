@@ -272,6 +272,21 @@ def render(snapshot: dict) -> str:
         f"run={snapshot['run_id'] or 'unknown'}",
         f"recall={pct(recall['recall'])} ({recall['captured']}/{recall['eligible']})",
     ]
+    if recall["unattributed_urls"]:
+        # Named so the gap is visible: a URL-only observation is real, but it
+        # is not a game and must never be silently folded into the denominator.
+        parts.append(
+            f"url_only={recall['unattributed_urls']} (not games, excluded)"
+        )
+    if recall["outcome_only_named"]:
+        # The historical ledger predates query-derived identity, so capture is
+        # the only thing that named its games. A number over that sample is
+        # biased toward the games we captured; say so rather than letting it
+        # read as an improvement.
+        parts.append(
+            f"capture_biased={recall['outcome_only_named']} "
+            "(games named only by their outcome)"
+        )
     if fixture is None:
         parts.append("fixture_recall=n/a (no fixtures persisted)")
     elif not fixture["eligible"]:

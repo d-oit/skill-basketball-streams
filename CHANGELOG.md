@@ -93,6 +93,46 @@
   verbatim same-run evidence is the agent's Check 6/7 proof for exactly the
   URLs named there, cited with its `recorded_at`. Eval case 52.
 
+## [1.14.3] - 2026-12-09
+
+### Fixed
+
+- **`recall` was measured over live-looking URLs, not games.** The published
+  number `0.007` (30/4601) counted 4601 distinct URLs as games — 2479 YouTube
+  watch pages, 141 site roots, and broadcaster landing pages hit 242 and 230
+  times. Measured 2026-12-09, **zero** of 38,264 `live_signal=True` rows carried
+  a `game_key`; all 168 keyed rows came from the agent, which deliberately
+  asserts no live signal. `recall_metrics` now excludes URL-only buckets and
+  reports them as `unattributed_urls`.
+
+### Added
+
+- **Fixture identity now travels with the query.** `expand_queries_tagged()`
+  returns each derived query's fixture `game_key` and teams alongside the query
+  text; `expand_queries()` keeps its plain-string contract. A query claimed by
+  two fixtures (same teams, different dates) carries **no** identity — like the
+  existing rule for a URL that names two games, attributing it to either would
+  be a coin flip dressed as data. The CLI publishes the map as `query_context`.
+- **Phase 0 rows can name a game.** A hit from a fixture-derived query gets that
+  fixture's key only when its URL or title names one of the fixture's teams.
+  Measured 2026-12-09, a game-specific BCL query returned both a league landing
+  page and a season-draw article; without the team check those would be tagged
+  as observations of that game. Base-query and canary hits stay URL-only.
+- **`capture_biased` warning.** Games named only by a capture outcome are
+  counted separately: capture is what named them, so a ratio over that sample
+  is flattering by construction. Replaying the historical ledger gives
+  `recall=0.882 (30/34)` with `capture_biased=34` — an artifact, not an
+  improvement, and now labelled as one.
+
+### Changed
+
+- `metrics.py` prints `url_only=N (not games, excluded)` and
+  `capture_biased=N (games named only by their outcome)` when either applies.
+- The earlier "BCL routing bug" diagnosis was **wrong** and is corrected in
+  `docs/runtime.md`: BCL's 496 rows / 52 URLs (not 730) were not mis-routed — no
+  search backend anywhere emits `game_key`. The agent simply never proposes BCL
+  games. Query-derived identity fixes the cause rather than the symptom.
+
 ## [1.14.2] - 2026-12-09
 
 ### Fixed
