@@ -140,10 +140,10 @@ class TestTheBoardMatchesTheCommittedExport:
         """The defect the fixture carries: one row's status moves, the export
         does not. Shown at the parser level so the assertion names the row."""
         board = (DEFECTS / "bad_tasks.md").read_text(encoding="utf-8")
-        assert _task_rows(board)[1][1] == "done"
+        assert _task_rows(board)[1][1] == "pending"
         assert json.loads(TASKS_JSON.read_text(encoding="utf-8"))["tasks"][0][
             "status"
-        ] == "pending"
+        ] == "done"
 
 
 # --------------------------------------------------------------------------
@@ -156,7 +156,7 @@ BAD_CASES = [
         "bad_tasks.md",
         "tasks.md",
         None,
-        "tasks.md: task 1 status 'done' does not match plans/tasks.json 'pending'",
+        "tasks.md: task 1 status 'pending' does not match plans/tasks.json 'done'",
         id="stale-board",
     ),
     pytest.param(

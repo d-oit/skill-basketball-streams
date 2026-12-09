@@ -7,7 +7,7 @@
       "title": "Phase 5 fixture parsing",
       "method": null,
       "subtask_index": 0,
-      "status": "pending",
+      "status": "done",
       "precondition": null,
       "created_at": 1789402377,
       "updated_at": 1789402377
@@ -18,7 +18,7 @@
       "title": "Add an iCalendar (RFC 5545) parser so fixture ground truth can come from a feed instead of a page",
       "method": null,
       "subtask_index": 0,
-      "status": "pending",
+      "status": "done",
       "precondition": "parse_ics emits the same fixture/game_key shape as parse_page, so a feed row joins the ledger; a VEVENT with no usable DTSTART or no team pair is dropped, never guessed",
       "created_at": 1790793252,
       "updated_at": 1790793252
@@ -58,9 +58,9 @@
     }
   ],
   "summary": {
-    "pending": 2,
+    "pending": 0,
     "in_progress": 0,
-    "done": 1,
+    "done": 3,
     "failed": 2
   }
 }
