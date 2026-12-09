@@ -36,6 +36,15 @@ Design rules, all of them about not inventing data:
    `tests/fixtures/README.md` for the input/output rule.
 6. **Nothing here touches the network in tests.** `--input` parses a saved page,
    which is the only path CI exercises.
+7. **A fixture says whether the game was watchable for free, and `unknown` is a
+   real answer.** The fixture list is the recall denominator, and for a league
+   whose free games are *selected* (both BBL and BCL are, per
+   `config/sources.json`) most of that denominator is legitimately ineligible —
+   no stream can exist for a paid game, so counting one as missed says the
+   system failed at something it was never asked to do. So every fixture carries
+   `free_access`, and it is derived from a **measured** marker, never from a
+   guess: see `free_access_of` for the two that exist today and why the rest are
+   `unknown` rather than a default.
 
 Usage:
     python3 scripts/fixtures.py --input page.html --source bbl --json
@@ -137,6 +146,65 @@ EVENT_TYPES = {"sportsevent", "event"}
 FLIGHT_CALL = "self.__next_f.push("
 GAMES_ARRAY = re.compile(r'"games"\s*:\s*\[')
 
+# ── Per-fixture free access ─────────────────────────────────────────────────
+# Whether a *particular game* could be watched free, as a closed three-value
+# vocabulary. `unknown` is a value, not a failure: it says the fixture source
+# does not state it, which is a different claim from "it costs money".
+FREE_ACCESS_FREE = "free"
+FREE_ACCESS_PAID = "paid"
+FREE_ACCESS_UNKNOWN = "unknown"
+FREE_ACCESS_VALUES = (FREE_ACCESS_FREE, FREE_ACCESS_PAID, FREE_ACCESS_UNKNOWN)
+
+# What a source can say about access, declared per source for the same reason
+# `kind` is: a declaration cannot be confused by the content of a response.
+#
+# `none` is the honest default and it is *not* pessimism — it means "this feed
+# carries no access field at all", which is the measured state of both sources.
+# Measured 2026-12-09:
+#
+# * **BBL iCalendar** (`api.basketball-bundesliga.de/calendar/ical/all-games`,
+#   325 VEVENTs, 91,277 bytes). The feed's entire property set is
+#   `UID SEQUENCE DTSTAMP DTSTART DTEND SUMMARY LOCATION DESCRIPTION` plus six
+#   calendar-level properties, and every one of the 325 `DESCRIPTION` lines is
+#   empty. There is no free/paid marker to read, and the `SUMMARY` prefix
+#   distinguishes the *competition* (league vs cup), not the price.
+# * **BCL embedded payload** (`championsleague.basketball/en/games`, 136 games,
+#   632 KB page). A game object has 42 fields, and none of them is about
+#   broadcast or access — the full key set is game/venue/team/round/competition
+#   identity and live state. The only access-adjacent strings anywhere in the
+#   page are the nav entry `Where to Watch` and a CMS `access_mode: "public"`
+#   belonging to a news item.
+#
+# So both are `none` today, every fixture is `unknown`, and the eligible
+# denominator is `unknown` as a whole. That is a worse-looking number than the
+# old one and a true one; inventing a split would be the same class of defect as
+# counting silence as a correct audit verdict.
+#
+# The BCL site *does* publish access — on `en/where-to-watch`, which lists
+# rights holders by country (measured 2026-12-09: 17 country rows, and a
+# `?country=de` request returns the identical list, so the page is not
+# per-visitor). That is access by **market**, not by game, and this repo's
+# calendar is one timezone — a per-country split would be a different product.
+# It is recorded here as the finding, not consumed.
+FREE_ACCESS_BY_SOURCE: dict[str, str] = {
+    "bbl": "none",
+    "euroleague": "none",
+    "bcl": "none",
+}
+
+
+def free_access_of(*, source: str) -> str:
+    """This source's access verdict for one fixture.
+
+    Takes a `source` and nothing else because nothing else exists to read: see
+    `FREE_ACCESS_BY_SOURCE`. The signature is the point — when a source starts
+    stating access, the marker becomes a parameter here and every caller already
+    passes what it needs.
+    """
+    if FREE_ACCESS_BY_SOURCE.get(source, "none") == "none":
+        return FREE_ACCESS_UNKNOWN
+    return FREE_ACCESS_UNKNOWN
+
 
 def parse_dt(value: object) -> datetime | None:
     """Parse an ISO-8601 instant, tolerating a trailing Z. None if unusable."""
@@ -227,6 +295,7 @@ def event_to_fixture(
         "game_key": build_game_key(league, teams, start.isoformat()),
         "source": source,
         "source_url": source_url or str(node.get("url") or ""),
+        "free_access": free_access_of(source=source),
     }
 
 
@@ -416,6 +485,7 @@ def game_to_fixture(
         "game_key": build_game_key(league, teams, start.isoformat()),
         "source": source,
         "source_url": source_url,
+        "free_access": free_access_of(source=source),
     }
 
 
@@ -722,6 +792,7 @@ def _event_to_fixture(
         "game_key": build_game_key(league, teams, start.isoformat()),
         "source": source,
         "source_url": source_url,
+        "free_access": free_access_of(source=source),
     }
 
 

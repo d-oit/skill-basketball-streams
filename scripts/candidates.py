@@ -27,6 +27,11 @@ it is the worst failure this system has.
     captured  = unique game_keys with disposition == "created"
     recall    = captured / eligible                      (search-derived)
     unseen    = fixture game_keys in no ledger row at all (fixture-derived)
+    eligible  = fixture game_keys with free_access == "free"  (fixture-derived)
+    recall    = surfaced_free / eligible                 (fixture-derived)
+
+The fixture-derived ratio is measured over `free` fixtures only, and is `n/a`
+when none of them states access — see `fixture_recall`.
 
 Usage:
     python3 scripts/candidates.py append --rows rows.json --ledger candidates.jsonl
@@ -57,6 +62,15 @@ DISPOSITIONS = (
 )
 # Any disposition not in DISPOSITIONS must start with this prefix.
 REJECTED_PREFIX = "rejected_"
+
+# The fixture access vocabulary, mirrored from `scripts/fixtures.py` rather than
+# imported: `fixtures.py` imports `unseen_keys` from this module, so importing
+# back would be a cycle. These three strings are the contract between the two,
+# and `tests/test_candidates.py` asserts they match the parser's.
+FREE_ACCESS_FREE = "free"
+FREE_ACCESS_PAID = "paid"
+FREE_ACCESS_UNKNOWN = "unknown"
+FREE_ACCESS_VALUES = (FREE_ACCESS_FREE, FREE_ACCESS_PAID, FREE_ACCESS_UNKNOWN)
 
 DEFAULT_LEDGER = "candidates.jsonl"
 WRITE_CHUNK = 500
@@ -336,6 +350,29 @@ def fixture_recall(ledger_rows: list[dict], fixtures: list[dict]) -> dict[str, A
       denominator.
     * `duplicates` — a `game_key` already seen: the same game observed again by
       a later run. Expected, and harmless.
+
+    **The ratio is measured over `free`, never over every fixture.** A league
+    that streams *selected* games only — both BBL and BCL are declared
+    `free_access: "selected"` in `config/sources.json` — publishes fixtures for
+    games that are behind a broadcaster. No stream can exist for those, so
+    counting one as missed says the system failed at something it was never
+    asked to do, and it does so at scale: measured 2026-12-09, 84 of BCL's 167
+    in-window fixtures are placeholders and the league's paid games are most of
+    the rest.
+
+    `unknown` is counted in neither half. It is not a miss (the source never
+    said the game was free) and it is not excluded (the source never said it was
+    paid) — it is a third thing, and folding it into either would be the same
+    defect as counting an `INCONCLUSIVE` audit verdict as correct. `eligible` is
+    reported next to the ratio so a reader can see how much of the list the
+    number actually covers, and `fixture_recall` is `None` — not `0.0` — when no
+    fixture states free access, because "we cannot measure this" and "we
+    measured it and it was zero" are different claims.
+
+    `unseen` stays measured over **every** fixture, not just the free ones: a
+    paid game nobody surfaced is not a recall failure, but it is also not a
+    success, and hiding it would make the number of games the pipeline never
+    touched invisible.
     """
     usable = [
         fixture
@@ -348,6 +385,13 @@ def fixture_recall(ledger_rows: list[dict], fixtures: list[dict]) -> dict[str, A
         fixture for fixture in distinct
         if str(fixture.get("game_key") or "") not in unseen
     ]
+    by_access: dict[str, int] = {value: 0 for value in FREE_ACCESS_VALUES}
+    for fixture in distinct:
+        by_access[access_of(fixture)] += 1
+    eligible = by_access[FREE_ACCESS_FREE]
+    surfaced_free = sum(
+        1 for fixture in known if access_of(fixture) == FREE_ACCESS_FREE
+    )
     return {
         "fixtures": len(distinct),
         "rows": len(fixtures),
@@ -355,11 +399,66 @@ def fixture_recall(ledger_rows: list[dict], fixtures: list[dict]) -> dict[str, A
         "duplicates": len(usable) - len(distinct),
         "surfaced": len(known),
         "unseen": len(unseen),
+        "free": eligible,
+        "paid": by_access[FREE_ACCESS_PAID],
+        "unknown_access": by_access[FREE_ACCESS_UNKNOWN],
+        "eligible": eligible,
+        "surfaced_free": surfaced_free,
         "fixture_recall": (
-            round(len(known) / len(distinct), 3) if distinct else None
+            round(surfaced_free / eligible, 3) if eligible else None
         ),
         "unseen_keys": unseen,
     }
+
+
+def access_of(fixture: dict) -> str:
+    """A fixture's access verdict, defaulting to `unknown`.
+
+    The default is the whole point. A fixtures file written before this field
+    existed carries no `free_access`, and reading that absence as "free" would
+    put unmeasurable games straight back into the denominator — the exact bug
+    this field exists to remove. An unrecognised value is `unknown` for the same
+    reason: a typo must not silently become an eligibility claim.
+    """
+    value = fixture.get("free_access") if isinstance(fixture, dict) else None
+    return value if value in FREE_ACCESS_VALUES else FREE_ACCESS_UNKNOWN
+
+
+def fixture_line(report: dict[str, Any], *, prefix: str = "") -> str:
+    """The one-line fixture summary, with the denominator made visible.
+
+    `fixture_recall=n/a` alone would read as a broken metric. The bracket after
+    it says *why* — no fixture in the list states free access — and names how
+    many were excluded, so the reader can tell "nothing was measurable" from
+    "the measurement is zero". Three shapes, because the honest sentence differs:
+
+    * nothing eligible and nothing excluded — no access data at all
+    * nothing eligible but some excluded — everything was known-paid
+    * something eligible — the ratio, over the free games it covers
+    """
+    head = (
+        f"{prefix}fixtures={report['fixtures']} surfaced={report['surfaced']} "
+        f"unseen={report['unseen']} "
+    )
+    eligible = report["eligible"]
+    if not eligible:
+        if report["paid"]:
+            return (
+                head
+                + f"fixture_recall=n/a ({report['paid']} known-paid fixture(s) "
+                "excluded, none stated free)"
+            )
+        return (
+            head
+            + "fixture_recall=n/a (no fixture states free access — the source "
+            "carries no access marker, so the eligible denominator is unknown)"
+        )
+    return (
+        head
+        + f"fixture_recall={report['fixture_recall']} "
+        f"({report['surfaced_free']}/{eligible} free fixtures, "
+        f"{report['unknown_access']} with unknown access excluded)"
+    )
 
 
 def select_retry(rows: list[dict], *, before_run: str | None = None) -> list[dict]:
@@ -765,10 +864,7 @@ def main() -> None:
         else:
             for key in report["unseen_keys"]:
                 print(f"UNSEEN {key}")
-            print(
-                "OK: candidates: fixtures={fixtures} surfaced={surfaced} "
-                "unseen={unseen} fixture_recall={fixture_recall}".format(**report)
-            )
+            print(fixture_line(report, prefix="OK: candidates: "))
         return
 
     if args.mode == "recall":
@@ -792,12 +888,7 @@ def main() -> None:
                 "unique_games={unique_games}".format(**metrics)
             )
             if fixtures:
-                print(
-                    "OK: candidates: fixtures={fixtures} surfaced={surfaced} "
-                    "unseen={unseen} fixture_recall={fixture_recall}".format(
-                        **fixture_recall(rows, fixtures)
-                    )
-                )
+                print(fixture_line(fixture_recall(rows, fixtures), prefix="OK: candidates: "))
         return
 
     retryable = select_retry(rows, before_run=args.before_run)

@@ -224,6 +224,11 @@ class TestParseFeed:
         for row in rows:
             assert set(row) == {
                 "league", "teams", "start", "game_key", "source", "source_url",
+                # Added when fixtures started stating access: the two rungs must
+                # agree on this field too, or a league measured through one rung
+                # and joined through the other would have half its games read as
+                # `unknown` eligibility.
+                "free_access",
             }
             assert row["league"] == "BBL"
             assert len(row["teams"]) == 2

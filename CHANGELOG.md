@@ -1,10 +1,3 @@
-# Changelog
-
-All notable changes to `skill-basketball-streams` will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
 ## [Unreleased]
 
 ### Added
@@ -99,6 +92,53 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   into `.tmp/phase0-evidence.json`, attached to the agent prompt; the file's
   verbatim same-run evidence is the agent's Check 6/7 proof for exactly the
   URLs named there, cited with its `recorded_at`. Eval case 52.
+
+## [1.14.2] - 2026-12-09
+
+### Fixed
+
+- **`fixture_recall` was measured over fixtures that could never have a stream.**
+  Both fixture leagues stream *selected* games only (`free_access: "selected"`
+  in `config/sources.json`), so a schedule full of paid and placeholder games
+  was being counted as ground truth and every one of them as a miss. The
+  headline number was `0.006` (29/4497), which reads as "the pipeline is blind"
+  when what it actually measured was "the pipeline was asked to find free
+  streams for games that do not have one" — 84 of BCL's 167 in-window fixtures
+  are season placeholders, and most of the rest are behind a broadcaster. The
+  ratio is now measured over fixtures with `free_access: "free"` only.
+
+### Added
+
+- **Every fixture now carries `free_access`** (`free` / `paid` / `unknown`),
+  written by all four parser rungs (`scripts/fixtures.py`). It is derived from a
+  *measured* marker and never from a guess, and the declaration is per source
+  (`FREE_ACCESS_BY_SOURCE`) for the same reason `kind` is: a declaration cannot
+  be confused by the content of a response. Measured 2026-12-09, **neither
+  source has one** — the BBL iCalendar feed's entire property set is identity
+  plus an always-empty `DESCRIPTION`, and the BCL payload's 42-field game object
+  says nothing about broadcast — so both are declared `none` and every fixture
+  is `unknown`.
+- `unknown` is a **value, not a failure**: it is counted in neither the
+  numerator nor the denominator, and folding it into either side would be the
+  same defect as counting an `INCONCLUSIVE` audit verdict as correct. A fixtures
+  file written before this field existed, and any unrecognised value, read as
+  `unknown` rather than `free`.
+- `fixture_recall` reports `free`, `paid`, `unknown_access`, `eligible` and
+  `surfaced_free` alongside the ratio, so a reader can see how much of the list
+  the number covers. `unseen` still counts **every** fixture: a paid game nobody
+  surfaced is not a recall failure, but it is not a success either.
+
+### Changed
+
+- **The fixture summary says why a ratio is missing instead of printing a bare
+  `n/a`.** With no free fixture the line reads
+  `fixture_recall=n/a (no fixture states free access; 167 fixture(s), 0
+  known-paid)` — the state this repo is in today, and a worse-looking and true
+  number. `metrics.py` distinguishes it from the "no fixtures persisted" case.
+- BCL does publish access — on `en/where-to-watch`, 17 rights-holder rows — but
+  by **country**, not by game (a `?country=de` request returns the identical
+  list), and this repo's calendar is one timezone. Recorded as the finding, not
+  consumed.
 
 ## [1.14.1] - 2026-12-09
 
