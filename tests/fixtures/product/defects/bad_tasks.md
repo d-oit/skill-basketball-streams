@@ -9,5 +9,5 @@ Totals: pending=1 in_progress=0 done=1 failed=0
 
 | id | title | status |
 | --- | --- | --- |
-| 1 | Phase 5 fixture parsing | done |
+| 1 | Phase 5 fixture parsing | pending |
 | 2 | Add an iCalendar (RFC 5545) parser so fixture ground truth can come from a feed instead of a page | done |
