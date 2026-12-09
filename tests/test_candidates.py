@@ -135,6 +135,25 @@ class TestRecallMetrics:
         metrics = recall_metrics([])
         assert metrics["eligible"] == 0 and metrics["recall"] is None
 
+    def test_a_capture_named_game_is_flagged_as_biased(self):
+        # The historical ledger's games were named only by the agent that
+        # captured them. Recall over that sample is flattering by construction,
+        # so it must say so rather than report 0.882 as an improvement.
+        rows = [
+            _row(url="https://pluto.tv/x", game_key=""),
+            _row(url="https://pluto.tv/x", game_key="G", disposition="created"),
+        ]
+        metrics = recall_metrics(rows)
+        assert metrics["recall"] == 1.0
+        assert metrics["observation_named"] == 0
+        assert metrics["outcome_only_named"] == 1
+
+    def test_an_observation_named_game_is_not_biased(self):
+        rows = [_row(game_key="G", disposition="unverifiable")]
+        metrics = recall_metrics(rows)
+        assert metrics["observation_named"] == 1
+        assert metrics["outcome_only_named"] == 0
+
 
 class TestSelectRetry:
     def test_retries_unverifiable_uncaptured_games_only(self):
@@ -589,20 +608,37 @@ class TestGameBuckets:
         assert metrics["recall"] == 1.0
 
     def test_the_denominator_does_not_move_when_an_outcome_is_recorded(self):
-        before = recall_metrics([_row(url="https://pluto.tv/x", game_key="")])
+        # The normal case: the Phase 0 row already names the game (its query
+        # came from a fixture), so recording the outcome adds no denominator.
+        before = recall_metrics([_row(url="https://pluto.tv/x")])
         after = recall_metrics(
             [
-                _row(url="https://pluto.tv/x", game_key=""),
+                _row(url="https://pluto.tv/x"),
                 _row(
                     url="https://pluto.tv/x",
-                    game_key="BBL|A|B|t",
                     disposition="created",
                 ),
             ]
         )
-        assert after["eligible"] == before["eligible"]
+        assert after["eligible"] == before["eligible"] == 1
         assert after["unique_games"] == before["unique_games"]
         assert after["captured"] == before["captured"] + 1
+
+    def test_a_url_only_row_becomes_eligible_only_when_a_game_is_named(self):
+        # Base queries carry no fixture identity, so their hits are real
+        # observations but not games. The agent naming one is what promotes it
+        # into the denominator — not the recording itself inflating anything.
+        row = _row(url="https://pluto.tv/x", game_key="")
+        before = recall_metrics([row])
+        assert before["eligible"] == 0
+        assert before["unattributed_urls"] == 1
+        assert before["recall"] is None
+        after = recall_metrics(
+            [row, _row(url="https://pluto.tv/x", game_key="G", disposition="created")]
+        )
+        assert after["eligible"] == 1
+        assert after["unattributed_urls"] == 0
+        assert after["recall"] == 1.0
 
     def test_one_url_backing_two_games_does_not_merge_them(self):
         """The Dyn free-games case, and the reason a URL is only a hint.

@@ -23,10 +23,16 @@ for a later run.
 cannot produce: a game that *no* backend surfaced is invisible to the ledger, and
 it is the worst failure this system has.
 
-    eligible  = unique game_keys with live_signal == true
+    eligible  = unique game_keys with live_signal == true  (search-derived)
     captured  = unique game_keys with disposition == "created"
     recall    = captured / eligible                      (search-derived)
     unseen    = fixture game_keys in no ledger row at all (fixture-derived)
+
+A Phase 0 row only gets a `game_key` when its query was built from a named
+fixture and the hit names one of that fixture's teams. A base query's hits stay
+URL-only: a live-looking URL is an observation, but it is not an observation of
+a *game*, and counting it as one made recall 0.007 (30/4601) over 2479 YouTube
+watch URLs and broadcaster landing pages.
     eligible  = fixture game_keys with free_access == "free"  (fixture-derived)
     recall    = surfaced_free / eligible                 (fixture-derived)
 
@@ -42,8 +48,12 @@ Usage:
     python3 scripts/candidates.py retry  --ledger candidates.jsonl
 
 Exit codes:
-    0  PASS — rows appended, or metrics computed over at least one eligible game
-    1  FAIL — no ledger, no eligible games, no fixtures, or nothing to retry
+    0  PASS — rows appended, metrics computed over at least one eligible game,
+            or `recall=n/a` because the ledger has observations but no named
+            games (a URL is not a game, and that is a measurement gap, not a
+            failure)
+    1  FAIL — no ledger, no live observations at all, no fixtures, or nothing
+            to retry
     2  USAGE — bad arguments or unreadable input
 """
 from __future__ import annotations
@@ -227,6 +237,16 @@ def game_buckets(rows: list[dict]) -> dict[str, dict]:
             {
                 "game_key": "",
                 "url": "",
+                # Whether any row actually named a game. A bucket with no
+                # `game_key` falls back to its URL as a bucket name further
+                # down, and that fallback must never be mistaken for a game:
+                # `recall` is measured over named games, not over URLs.
+                "named_game": False,
+                # Did an *observation* name the game, or only a capture outcome?
+                # Capture names games too, so a sample in which every game was
+                # named that way is biased toward the ones we captured — the
+                # same trap as counting INCONCLUSIVE audit rows as correct.
+                "named_by_observation": False,
                 "live_signal": False,
                 "created": False,
                 "dispositions": set(),
@@ -235,6 +255,13 @@ def game_buckets(rows: list[dict]) -> dict[str, dict]:
         )
         key = str(row.get("game_key") or "")
         row_url = str(row.get("url") or "")
+        if key:
+            bucket["named_game"] = True
+            # Phase 0 writes disposition `unverifiable` for every row; outcome
+            # rows write `created`/`skipped_duplicate`. Only the former names a
+            # game independently of whether we managed to capture it.
+            if str(row.get("disposition") or "") == "unverifiable":
+                bucket["named_by_observation"] = True
         if key and not bucket["game_key"]:
             bucket["game_key"] = key
         if row_url and not bucket["url"]:
@@ -262,7 +289,9 @@ def recall_metrics(rows: list[dict]) -> dict[str, Any]:
 
     `eligible` is the denominator, `captured` the numerator. Rows without a
     `live_signal` are never eligible: a candidate that was not a live broadcast
-    is not a miss.
+    is not a miss. Rows without a `game_key` are never eligible either: a URL is
+    not a game, however live-looking it is. They are counted in
+    `unattributed_urls` so a reader can see what was set aside.
 
     Bucketing is by *game*, unioning rows that name the same game through
     different identities (see `_identities`) — so a Phase 1/2 outcome row joins
@@ -271,7 +300,15 @@ def recall_metrics(rows: list[dict]) -> dict[str, Any]:
     """
     by_key = game_buckets(rows)
 
-    eligible = [b for b in by_key.values() if b["live_signal"]]
+    # A URL is not a game. Measured 2026-12-09, the old denominator was 4601
+    # distinct live-looking URLs — 2479 YouTube watch pages and broadcaster
+    # landing pages hit hundreds of times each — against 30 captured games.
+    # Only Phase 0 rows whose query named a fixture (see `attributed_game_key`)
+    # carry a `game_key`; base-query rows remain URL-only and are reported
+    # separately rather than quietly becoming games.
+    named = [b for b in by_key.values() if b["named_game"]]
+    unattributed = [b for b in by_key.values() if not b["named_game"]]
+    eligible = [b for b in named if b["live_signal"]]
     captured = [b for b in eligible if b["created"]]
     unverifiable = [
         b for b in eligible if "unverifiable" in b["dispositions"] and not b["created"]
@@ -280,6 +317,12 @@ def recall_metrics(rows: list[dict]) -> dict[str, Any]:
     return {
         "rows": len(rows),
         "unique_games": len(by_key),
+        "named_games": len(named),
+        "unattributed_urls": len(unattributed),
+        "observation_named": sum(1 for b in eligible if b["named_by_observation"]),
+        "outcome_only_named": sum(
+            1 for b in eligible if not b["named_by_observation"]
+        ),
         "eligible": len(eligible),
         "captured": len(captured),
         "missed": len(missed),
@@ -875,6 +918,19 @@ def main() -> None:
                 metrics["fixture_recall"] = fixture_recall(rows, fixtures)
             print(json.dumps(metrics, indent=2))
         if metrics["eligible"] == 0:
+            if metrics["unattributed_urls"]:
+                # The recorded historical ledgers predate query-derived
+                # identity: they have observations but no named games. That is
+                # `n/a`, not a failure — the same rule as `None` over `0.0`.
+                # Redding it would imply the metric ran and found nothing.
+                if not args.json:
+                    print(
+                        f"OK: candidates: recall=n/a — no named games in "
+                        f"{ledger} ({metrics['rows']} rows, "
+                        f"{metrics['unattributed_urls']} URL-only observation(s) "
+                        "excluded; a URL is not a game)"
+                    )
+                return
             print(
                 f"FAIL: candidates: no eligible games in {ledger} "
                 f"({metrics['rows']} rows) — recall denominator is empty",

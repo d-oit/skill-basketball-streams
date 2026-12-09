@@ -50,24 +50,44 @@ def _patterns(teams: list[str], league: str) -> list[str]:
     return queries
 
 
-def expand_queries(
+def expand_queries_tagged(
     base: list[str],
     fixtures: list[dict],
     *,
     per_game: int = DEFAULT_PER_GAME,
     cap: int = DEFAULT_CAP,
-) -> list[str]:
+) -> tuple[list[str], dict[str, dict]]:
     """Base queries first, then per-fixture queries, deduped and capped.
+
+    Returns ``(queries, context_by_query)``, each context holding the fixture's
+    ``game_key`` and ``teams``. The second value is the identity
+    this module already had but was throwing away: each derived query is built
+    from a named fixture, so a hit for that query is an observation of that
+    *game*, not just of a URL. Without it, Phase 0 could never join a search
+    result to the fixture it was asking about, and `fixture_recall` could only
+    see the games the agent happened to propose — which, measured 2026-12-09,
+    was zero BCL games out of 84 fixtures despite 496 BCL search hits.
 
     The cap counts fixture-derived queries only: the base list is the
     operator's explicit intent and is never truncated.
+
+    **Ambiguity is never guessed.** Two fixtures can generate the same query
+    text (same teams, different dates, or a capped window repeating a pairing).
+    A query claimed by more than one game is dropped from the mapping entirely:
+    attributing its hits to either game would be a coin flip dressed as data.
+    This is the same rule `game_buckets` applies to a URL that names two games.
     """
-    seen = set()
+    seen: set[str] = set()
+    claims: dict[str, set[str]] = {}
+    teams_by_key: dict[str, list[str]] = {}
     out: list[str] = []
     for query in base:
         cleaned = " ".join(str(query).split())
         key = cleaned.casefold()
-        if not cleaned or key in seen:
+        if not cleaned:
+            continue
+        claims.setdefault(key, set())
+        if key in seen:
             continue
         seen.add(key)
         out.append(cleaned)
@@ -82,18 +102,50 @@ def expand_queries(
             continue
         if not all(isinstance(t, str) and t.strip() for t in teams):
             continue
+        game_key = str(fixture.get("game_key") or "").strip()
+        if game_key:
+            teams_by_key[game_key] = [str(t).strip() for t in teams]
         for query in _patterns(teams, str(fixture.get("league") or ""))[
             : max(0, per_game)
         ]:
             if added >= max(0, cap):
                 break
             key = query.casefold()
+            if game_key:
+                claims.setdefault(key, set()).add(game_key)
             if key in seen:
                 continue
             seen.add(key)
             out.append(query)
             added += 1
-    return out
+    # Casefolded query -> game_key, only where exactly one fixture claimed it.
+    # Given back keyed by the *emitted* text so callers can look up a row's
+    # `query` field without normalising it themselves.
+    emitted = {query.casefold(): query for query in out}
+    mapping = {
+        emitted[key]: {
+            "game_key": next(iter(keys)),
+            "teams": teams_by_key.get(next(iter(keys)), []),
+        }
+        for key, keys in claims.items()
+        if key in emitted and len(keys) == 1
+    }
+    return out, mapping
+
+
+def expand_queries(
+    base: list[str],
+    fixtures: list[dict],
+    *,
+    per_game: int = DEFAULT_PER_GAME,
+    cap: int = DEFAULT_CAP,
+) -> list[str]:
+    """The query list only — the callers that do not need game identity.
+
+    Kept as the plain-string API so `queries.py` CLI output and existing
+    callers stay unchanged; `expand_queries_tagged` is the one Phase 0 uses.
+    """
+    return expand_queries_tagged(base, fixtures, per_game=per_game, cap=cap)[0]
 
 
 def suggest_for_unseen(
@@ -240,7 +292,7 @@ def main() -> None:
         except OSError as exc:
             print(f"FAIL: queries: {args.base}: {exc}", file=sys.stderr)
             sys.exit(2)
-    queries = expand_queries(
+    queries, query_context = expand_queries_tagged(
         base, fixtures, per_game=args.per_game, cap=args.cap
     )
     if args.out:
@@ -248,7 +300,16 @@ def main() -> None:
             "\n".join(queries) + "\n", encoding="utf-8"
         )
     elif args.json:
-        print(json.dumps({"queries": queries}, ensure_ascii=False, indent=1))
+        # The identity map is payload, not decoration: it is what lets a Phase 0
+        # row name the game its query was asking about. Kept alongside `queries`
+        # so the old `--json` consumer keeps working unchanged.
+        print(
+            json.dumps(
+                {"queries": queries, "query_context": query_context},
+                ensure_ascii=False,
+                indent=1,
+            )
+        )
     else:
         print("\n".join(queries))
     base_keys = {" ".join(str(q).split()).casefold() for q in base}

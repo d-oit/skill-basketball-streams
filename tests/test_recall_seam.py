@@ -104,16 +104,24 @@ class TestTheRoundTrip:
         assert after["captured"] == 2
         assert after["recall"] > 0
 
-    def test_the_denominator_does_not_move(self, tmp_path):
-        """The whole point.
+    def test_the_denominator_grows_only_by_games_that_became_nameable(self, tmp_path):
+        """The whole point, restated for a denominator of *games*.
 
-        Phase 0 recorded these games by URL; the outcome names them by
-        `game_key`. A naive append opens a second bucket per game, so BOTH
-        numbers rise and recall stays near zero while looking like progress.
+        This recorded ledger predates query-derived identity: Phase 0 named
+        these games by URL only. An outcome names them by `game_key`, which
+        promotes them into the denominator — but the URL union must keep one
+        bucket per game, or the promotion would double-count. The promotion is
+        flagged `capture_biased` because capture is what supplied the name.
+
+        For a current ledger (Phase 0 already named the game), the denominator
+        does **not** move when an outcome is recorded — that invariant is
+        pinned in `test_candidates.py`.
         """
         before, after = _recall(LEDGER), _recall(self._recorded(tmp_path))
-        assert after["eligible"] == before["eligible"]
+        assert before["eligible"] == 0
         assert after["unique_games"] == before["unique_games"]
+        assert after["eligible"] == 3
+        assert after["outcome_only_named"] == after["eligible"]
 
     def test_a_game_with_no_created_row_anywhere_stays_a_miss(self, tmp_path):
         """The `skip` game is on the calendar, but this ledger has no `created`

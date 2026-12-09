@@ -55,7 +55,7 @@ try:  # direct CLI execution: `python3 scripts/run_daily.py`
     from youtube_tab import (  # noqa: E402
         discover_handles_from_urls as _discover_youtube_expanded,
     )
-    from queries import expand_queries as _expand_queries  # noqa: E402
+    from queries import expand_queries_tagged as _expand_queries  # noqa: E402
 except ImportError:  # imported as a package module, e.g. scripts.run_daily
     from scripts.candidates import (  # type: ignore[no-redef]
         DEFAULT_LEDGER,
@@ -71,7 +71,7 @@ except ImportError:  # imported as a package module, e.g. scripts.run_daily
         discover_handles_from_urls as _discover_youtube_expanded,
     )
     from scripts.queries import (  # type: ignore[no-redef]
-        expand_queries as _expand_queries,
+        expand_queries_tagged as _expand_queries,
     )
 
 DEFAULT_QUERIES = (
@@ -975,6 +975,55 @@ def looks_live(url: str, title: str = "") -> bool:
     return any(hint in lowered_title for hint in LIVE_TEXT_HINTS)
 
 
+# Words that appear in nearly every club name and therefore prove nothing
+# about which game a result is about.
+_GENERIC_TEAM_TOKENS = frozenset(
+    {"basket", "basketball", "club", "team", "baskets", "bc", "sc", "fc"}
+)
+
+
+def names_a_team(url: str, title: str, teams: list[str]) -> bool:
+    """Whether a search hit names a team from the fixture behind its query.
+
+    A fixture-derived query can return a league landing page or a news article
+    (measured 2026-12-09: `zivosports.tv/leagues/basketball-champions-league-4548`
+    and a season-draw article both came back for a game-specific BCL query).
+    Tagging those as an observation of that game would rebuild the very defect
+    this identity exists to remove — a URL standing in for a game it is not.
+
+    One team is enough: the query itself named both, and at most one fixture
+    claimed it (see `expand_queries_tagged`), so the query is what identifies
+    the game. This check only establishes that the *result* is about a team in
+    it rather than about the competition in general.
+    """
+    haystack = f"{url or ''} {title or ''}".casefold()
+    for team in teams or []:
+        for token in re.findall(r"[a-z0-9]{4,}", str(team).casefold()):
+            if token not in _GENERIC_TEAM_TOKENS and token in haystack:
+                return True
+    return False
+
+
+def attributed_game_key(
+    query: str, url: str, title: str, context: dict[str, dict]
+) -> str:
+    """The game a Phase-0 hit observed, or `''` when it cannot be attributed.
+
+    Base queries carry no fixture context, so their hits stay URL-only rows.
+    That is deliberate: a generic query names no game, and inventing one from
+    a live-looking URL is exactly what made `recall` unmeasurable.
+    """
+    ctx = context.get(query) or context.get(" ".join(str(query).split()).casefold())
+    if not ctx:
+        return ""
+    key = str(ctx.get("game_key") or "")
+    if not key:
+        return ""
+    if not names_a_team(url, title, ctx.get("teams") or []):
+        return ""
+    return key
+
+
 def host_of(url: str) -> str:
     try:
         host = urllib.parse.urlparse(url).netloc.lower()
@@ -995,6 +1044,7 @@ def collect_candidates(
     limit: int,
     run_id: str,
     ts: str,
+    query_context: dict[str, dict] | None = None,
 ) -> tuple[list[dict], list[str], list[str]]:
     """Run the ladder over every query.
 
@@ -1003,6 +1053,12 @@ def collect_candidates(
     **attempted**, not a source of candidates, and reporting it as one would make
     "5 candidates from [exa-mcp, tinyfish]" indistinguishable from the case
     where exa contributed all five.
+
+    `query_context` is the fixture identity carried by `expand_queries_tagged`.
+    A hit from a fixture-derived query that names one of that fixture's teams
+    gets the fixture's `game_key`; everything else stays a URL-only row. This
+    is the only way a search result can name a *game*, and it is why the recall
+    denominator can stop being a count of URLs.
     """
     rows: list[dict] = []
     contributed: list[str] = []
@@ -1032,6 +1088,7 @@ def collect_candidates(
                 if key in seen:
                     continue
                 seen.add(key)
+                title = str(item.get("title") or "")
                 rows.append(
                     normalise_row(
                         {
@@ -1039,7 +1096,10 @@ def collect_candidates(
                             "url": url,
                             "backend": backend.name,
                             "query": query,
-                            "live_signal": looks_live(url, item.get("title", "")),
+                            "live_signal": looks_live(url, title),
+                            "game_key": attributed_game_key(
+                                query, url, title, query_context or {}
+                            ),
                             # Phase 0 validates nothing: everything is unverifiable.
                             "disposition": "unverifiable",
                             "first_seen_run": run_id,
@@ -1197,6 +1257,9 @@ def main() -> None:
     if not queries:
         print("FAIL: run_daily: no queries to run", file=sys.stderr)
         sys.exit(2)
+    # Only fixture-derived queries name a game. Base queries stay URL-only
+    # rows rather than borrowing an identity they never claimed.
+    query_context: dict[str, dict] = {}
     if args.fixtures:
         try:
             fixture_rows: list[dict] = []
@@ -1218,12 +1281,13 @@ def main() -> None:
             print(f"FAIL: run_daily: {args.fixtures}: {exc}", file=sys.stderr)
             sys.exit(2)
         before = len(queries)
-        queries = _expand_queries(
+        queries, query_context = _expand_queries(
             queries, fixture_rows, cap=max(0, args.fixture_cap)
         )
         print(
             f"OK: run_daily: merged {len(queries) - before} fixture-derived "
-            f"queries from {len(fixture_rows)} fixture(s)",
+            f"queries from {len(fixture_rows)} fixture(s) "
+            f"({len(query_context)} carry a game identity)",
             file=sys.stderr,
         )
     unique = unique_queries(queries)
@@ -1253,7 +1317,12 @@ def main() -> None:
         sys.exit(1)
 
     rows, contributed, attempted = collect_candidates(
-        queries, backends=backends, limit=args.limit, run_id=run_id, ts=ts
+        queries,
+        backends=backends,
+        limit=args.limit,
+        run_id=run_id,
+        ts=ts,
+        query_context=query_context,
     )
     # Issue #98 canary: capped prior-run experiment queries run AFTER the
     # baseline/fixture pass with the same backend order. A canary row only
@@ -1280,7 +1349,13 @@ def main() -> None:
             by_query = {_normalize_query(str(r.get("query") or "")).casefold(): r for r in canary}
             canary_queries = [str(r.get("query") or "") for r in canary if str(r.get("query") or "").strip()]
             canary_rows, canary_contrib, _ = collect_candidates(
-                canary_queries, backends=backends, limit=args.limit, run_id=run_id, ts=ts
+                canary_queries,
+                backends=backends,
+                limit=args.limit,
+                run_id=run_id,
+                ts=ts,
+                # A canary query came from an experiment, not a fixture: no
+                # game identity, even if its wording resembles one.
             )
             for row in canary_rows:
                 meta = by_query.get(_normalize_query(row.get("query") or "").casefold())

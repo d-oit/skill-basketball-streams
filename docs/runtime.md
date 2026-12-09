@@ -591,6 +591,35 @@ claim from "we have no data". And `INCONCLUSIVE` is **excluded from the precisio
 denominator**: an audit that reached no verdict is silence, and counting silence
 as correctness is how a precision number starts flattering the thing it measures.
 
+### `recall` counts named games, not live-looking URLs
+
+A Phase 0 row only gets a `game_key` when **both** halves name it: the query was
+built from a fixture (`queries.py`'s `expand_queries_tagged` carries the
+fixture's `game_key` and teams), **and** the returned URL or title names one of
+those teams. That second half matters — measured 2026-12-09, a game-specific
+BCL query for Joventut/Herzliya returned both a league landing page
+(`zivosports.tv/leagues/basketball-champions-league-4548`) and a season-draw
+news article. Tagging those as observations of that game would rebuild the very
+defect this identity exists to remove.
+
+Base queries carry no fixture and get no key, even when the URL happens to name
+a team. `looks_live()` is a cheap URL/title heuristic ("NOT a substitute for the
+7 checks") and must not be promoted into a game identity.
+
+Before this, **no search row anywhere carried a `game_key`**: 0 of 38,264 live
+rows had one, and all 168 keyed rows came from the agent. `recall` therefore
+measured 4601 distinct URLs against 30 captures — 2479 of them YouTube watch
+pages, and the most-repeated being broadcaster landing pages hit 242 and 230
+times. A URL is an observation, but it is not a game.
+
+`recall_metrics` now excludes URL-only buckets, reports them as
+`unattributed_urls`, and additionally separates games named by an **observation**
+from games named only by their **capture outcome**. The latter is biased toward
+the games we captured (capture is what named them), and the historical ledger is
+entirely that shape: replaying it yields `recall=0.882 (30/34)` with
+`capture_biased=34`. **That number is an artifact, not an improvement** — a
+forward run with fixture-derived queries is what makes the metric honest.
+
 ### `fixture_recall` counts free games, and says `n/a` when it cannot
 
 The denominator is fixtures with `free_access: "free"`, not every fixture. A
