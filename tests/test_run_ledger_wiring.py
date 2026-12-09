@@ -288,3 +288,75 @@ class TestNothingWasToleratedIntoASilentNoOp:
         # The summary is the read-only view: it must not be the one recording.
         assert "--markdown" in summary
         assert "--markdown" not in writer
+
+
+class TestTheAuditSweepsHistoryNotJustToday:
+    """A game is judgeable only after it ends — and by then it has left the
+    runtime's forward-only calendar window.
+
+    Measured on the live telemetry branch: 157 audit rows, 84 `INCONCLUSIVE`, and
+    every single one of those 84 reads `broadcast has not finished yet`. 43
+    distinct events were never judged at all. The precision those rows feed was
+    `1.000` — computed over the 73 that happened to be late. The audit was
+    grading only the part of the corpus that arrived early enough to be visible.
+
+    Three pieces of wiring make the sweep see history, and any one of them
+    silently reverting restores the old number:
+    """
+
+    def test_the_run_ledger_is_copied_before_the_download_overwrites_it(self):
+        """The download writes into `.tmp/telemetry`, which *is* the branch
+        worktree — so it replaces `events.jsonl`, the branch's whole history,
+        with today's rows. Without the copy the branch ledger is gone."""
+        job = _jobs()["audit"]
+        copy = _named(job, "Keep this run's events beside the branch ledger")
+        assert "cp .tmp/telemetry/events.jsonl .tmp/telemetry/run-events.jsonl" in copy
+
+    def test_the_copy_happens_after_the_download(self):
+        job = _jobs()["audit"]
+        steps = _steps(job)
+        download = next(
+            i for i, s in enumerate(steps) if "download-artifact" in s
+        )
+        copy = next(
+            i for i, s in enumerate(steps) if "run-events.jsonl" in s and "cp " in s
+        )
+        assert copy > download, (
+            "copying before the download would copy the branch ledger and lose "
+            "this run's rows instead"
+        )
+
+    def test_the_audit_is_fed_both_ledgers(self):
+        step = _without_comments(
+            _named(_jobs()["audit"], "Audit finished events and sweep promotions")
+        )
+        assert step.count("--events") == 2, step
+        assert ".tmp/telemetry/events.jsonl" in step
+        assert "run-events.jsonl" in step
+
+    def test_the_reaudit_window_is_set(self):
+        """Without a window the sweep is either empty (0) or unbounded."""
+        step = _without_comments(
+            _named(_jobs()["audit"], "Audit finished events and sweep promotions")
+        )
+        assert "--reaudit-days" in step
+        assert "REAUDIT_DAYS" in step
+
+    def test_the_audit_runs_when_only_the_branch_has_events(self):
+        """A failed runtime produces no artifact — and that is the day an
+        unjudged false positive is most likely to be sitting on the branch."""
+        step = _without_comments(_named(_jobs()["audit"], "Check for audit inputs"))
+        assert "run-events.jsonl" in step
+        assert "||" in step, "either ledger must be enough, not both"
+        # Still requires evidence: without it every verdict is INCONCLUSIVE.
+        assert "evidence.json" in step
+
+    def test_the_two_knobs_cannot_drift(self):
+        """`audit_events --reaudit-days` and `event_ledger
+        --evidence-retention-days` must agree, or the sweep keeps asking about
+        events whose evidence was already retired."""
+        audit = _without_comments(
+            _named(_jobs()["audit"], "Audit finished events and sweep promotions")
+        )
+        assert 'REAUDIT_DAYS: \'3\'' in _jobs()["audit"]
+        assert '"$REAUDIT_DAYS"' in audit

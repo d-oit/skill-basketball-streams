@@ -361,6 +361,34 @@ denominator — five times. `evidence.json` is derived, so an event this run
 touched has its entry *replaced* rather than merged: a union would let
 yesterday's `live_confirmed: true` outlive today's observation.
 
+### The sweep reads history, because a game is only judgeable after it ends
+
+The runtime lists the calendar from **today forward** (`calendar_io.py list
+--days 10` starts at midnight). So the day a game is played is the last day it
+appears in a run's own ledger — and the first day the audit could judge it. A
+sweep fed only today's events therefore sees nothing but events that have not
+finished, and every verdict is `INCONCLUSIVE — broadcast has not finished yet`.
+
+That is not a hypothesis. On the live telemetry branch, of 157 audit rows **84
+were `INCONCLUSIVE` and every one of them carried that exact reason**; 43
+distinct events were never judged at all. The precision those rows feed read
+`1.000` over the 73 that happened to be late — a number computed only over the
+part of the corpus that arrived early enough to be visible, and therefore a
+number that can only ever look good.
+
+So the audit job is fed **two ledgers**: the branch's `events.jsonl` (history)
+and `run-events.jsonl` (what this run just wrote, copied aside before the
+artifact download overwrites the branch file). `--events` is repeatable and the
+sweep dedupes by `event_id`, so an event in both is judged once.
+
+History has to be bounded, so one knob is read twice: `REAUDIT_DAYS` (3) is both
+`audit_events --reaudit-days` and `event_ledger --evidence-retention-days`.
+Past that horizon an event leaves the sweep *and* its evidence entry is retired,
+because an event whose evidence was pruned reads `INCONCLUSIVE — no evidence
+recorded` forever. Retiring both together is what keeps `evidence.json` — which
+is rewritten, not appended, every run — the same size as the window instead of
+growing without limit.
+
 ### The verdicts come back to the planner
 
 §17's hard requirement is that a `WRONG` event is **never shown as `VERIFIED`**.

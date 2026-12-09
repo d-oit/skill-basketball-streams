@@ -63,7 +63,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -258,11 +258,96 @@ def read_evidence(dest: Path) -> dict:
     return payload if isinstance(payload, dict) else {}
 
 
+def _read_events(path: Path) -> list[dict]:
+    """The ledger's rows, or `[]`. Missing is normal on a first run."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError:
+        return []
+    rows: list[dict] = []
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(row, dict):
+            rows.append(row)
+    return rows
+
+
 def merge_evidence(stored: dict, fresh: dict) -> dict:
     """Replace each touched event's entry; keep every other event's."""
     merged = dict(stored)
     merged.update(fresh)
     return {key: merged[key] for key in sorted(merged)}
+
+
+def prune_evidence(
+    merged: dict,
+    events: list[dict],
+    *,
+    days: int,
+    now: datetime | None = None,
+) -> tuple[dict, int]:
+    """Drop entries the audit can no longer reach. Returns (kept, dropped).
+
+    The branch copy of `evidence.json` is *derived* — `event_ledger` rewrites it
+    every run from the branch copy plus this run's findings — so it grows by one
+    entry per event ever written and never shrinks. That was harmless while the
+    audit only ever looked at today's events; with a re-audit window it becomes
+    the thing that decides how far back the window can reach, because an event
+    whose evidence was pruned is `INCONCLUSIVE` forever ("no evidence recorded").
+
+    Pruning by the same window the audit uses is therefore not housekeeping, it
+    is the other half of the fix: keep exactly the entries that some future sweep
+    could still judge, drop the rest. `days <= 0` keeps everything, matching
+    `audit_events.within_reaudit_window`'s off switch.
+
+    An event with no parseable `end` is kept for the same reason the audit keeps
+    it: nothing can prove it is stale.
+    """
+    if days <= 0:
+        return dict(merged), 0
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    horizon = moment - timedelta(days=days)
+
+    ends: dict[str, datetime] = {}
+    for event in events:
+        if not isinstance(event, dict):
+            continue
+        event_id = str(event.get("event_id") or event.get("id") or "")
+        if not event_id:
+            continue
+        end = _parse_iso(event.get("end") or event.get("endTime"))
+        if end is not None:
+            ends[event_id] = end
+
+    kept: dict = {}
+    dropped = 0
+    for event_id, entry in merged.items():
+        end = ends.get(event_id)
+        if end is not None and end < horizon:
+            dropped += 1
+            continue
+        kept[event_id] = entry
+    return kept, dropped
+
+
+def _parse_iso(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    raw = value.strip()
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
 
 
 def write_evidence(dest: Path, merged: dict) -> Path:
@@ -324,6 +409,16 @@ def main() -> None:
                         help="telemetry directory for events.jsonl / evidence.json")
     parser.add_argument("--run-id", default="")
     parser.add_argument("--now", help="ISO-8601 override (for tests)")
+    parser.add_argument(
+        "--evidence-retention-days",
+        type=int,
+        default=0,
+        help=(
+            "drop evidence entries for events that ended more than N days ago "
+            "(0 = keep everything). Set it to the audit's --reaudit-days so the "
+            "branch map keeps exactly what a future sweep could still judge"
+        ),
+    )
     parser.add_argument("--dry-run", action="store_true",
                         help="report without writing")
     parser.add_argument("--markdown", action="store_true",
@@ -374,8 +469,24 @@ def main() -> None:
     written = append_rows(args.dest, rows)
     if written:
         merged = merge_evidence(read_evidence(args.dest), evidence)
+        if args.evidence_retention_days:
+            # Pruned against the ledger as it now stands, not against this run's
+            # rows: the branch `events.jsonl` is the authority on when an event
+            # ended, and an event written last week is exactly the one whose
+            # entry this must be able to retire.
+            merged, retired = prune_evidence(
+                merged,
+                _read_events(args.dest / LEDGER_NAME),
+                days=args.evidence_retention_days,
+                now=now,
+            )
+            if retired:
+                print(
+                    f"NOTE: event_ledger: retired {retired} evidence entry(ies) "
+                    f"older than {args.evidence_retention_days} day(s)"
+                )
         write_evidence(args.dest, merged)
-        evidence = {key: merged[key] for key in evidence}
+        evidence = {key: merged[key] for key in evidence if key in merged}
 
     if args.json:
         print(json.dumps({"rows": rows, "evidence": evidence, "written": written},

@@ -10,7 +10,7 @@ runs the next day over events that have finished and resolves each to one of:
 | `WRONG` | paid, or provably never live | `[WRONG]` prefix, colour `7` |
 | `INCONCLUSIVE` | not finished yet, or evidence missing | **untouched** |
 
-Three rules keep this honest:
+Four rules keep this honest:
 
 1. **Absence of evidence is not evidence.** A missing key yields `INCONCLUSIVE`;
    only an explicit `live_confirmed: false` on a finished broadcast yields
@@ -20,11 +20,23 @@ Three rules keep this honest:
    verdicts, and `WRONG` is terminal — it is never promoted back.
 3. **Nothing is deleted.** A `WRONG` verdict relabels; the event and its history
    stay, which is the only way the audit trail survives.
+4. **A finished event is re-audited once more.** The runtime lists the calendar
+   from *today* forward, so an event leaves `events.jsonl`'s input set the day
+   after it is played — the very day it first becomes judgeable. Without a
+   trailing window the last observation of every event is `broadcast has not
+   finished yet`, and precision measures nothing while reporting `1.000` over the
+   handful of rows that happened to be late. `--reaudit-days` keeps an event in
+   the sweep for that many days past its end.
 
 Usage:
     python3 scripts/audit_events.py --events events.json --evidence evidence.json
     python3 scripts/audit_events.py --events events.json --evidence evidence.json --now 2026-09-15T08:30:00Z --json
     python3 scripts/audit_events.py --events events.json --evidence evidence.json --out telemetry/audit.jsonl --run-id 2026-09-15T08:30Z
+
+`--events` may also be given more than once, which is how the re-audit window is
+fed: pass the run's own ledger *and* the branch's `events.jsonl`, and every event
+in either is swept. `--reaudit-days N` drops events that ended more than `N` days
+before `--now` so the branch ledger does not grow the sweep without bound.
 
 `--out` appends one JSONL row per verdict (including `INCONCLUSIVE`, so the
 record shows what was looked at and deliberately left alone). Rows carry `ts`
@@ -41,7 +53,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 try:  # direct CLI execution
@@ -179,6 +191,42 @@ def latest_per_event(events: list[dict]) -> tuple[list[dict], int]:
     return [*latest.values(), *keyless], dropped
 
 
+def within_reaudit_window(
+    events: list[dict], *, days: int, now: datetime | None = None
+) -> tuple[list[dict], int]:
+    """Keep events that ended at most `days` days before `now`. Returns kept, dropped.
+
+    The runtime lists the calendar from today forward, so the day a game is
+    played is the last day it appears in a run's own ledger — and the first day
+    the audit could judge it. Every verdict that matters therefore has to come
+    from a *later* run reading an *older* event, which only happens if the sweep
+    is fed the branch's `events.jsonl` and told how far back to look.
+
+    `days == 0` disables the window entirely (every event is kept), which is what
+    the CLI's default does so a single-file invocation keeps its old meaning.
+    An event with no parseable `end` is kept: the audit cannot say it is old, and
+    dropping it would silently exempt it from ever being judged.
+    """
+    if days <= 0:
+        return list(events), 0
+    moment = now or datetime.now(timezone.utc)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    horizon = moment - timedelta(days=days)
+    kept: list[dict] = []
+    dropped = 0
+    for event in events:
+        if not isinstance(event, dict):
+            dropped += 1
+            continue
+        end = parse_dt(event.get("end") or event.get("endTime"))
+        if end is not None and end < horizon:
+            dropped += 1
+            continue
+        kept.append(event)
+    return kept, dropped
+
+
 def sweep(
     events: list[dict], evidence_by_id: dict, now: datetime | None = None
 ) -> list[dict]:
@@ -313,7 +361,15 @@ def main() -> None:
     parser = argparse.ArgumentParser(
         description="Post-hoc audit of finished events plus the promotion sweep.",
     )
-    parser.add_argument("--events", required=True, help="events JSON")
+    parser.add_argument(
+        "--events",
+        required=True,
+        action="append",
+        help=(
+            "events JSON or JSONL; repeatable, so the run's own ledger and the "
+            "branch ledger can be swept together"
+        ),
+    )
     parser.add_argument("--evidence", required=True, help="evidence JSON by event_id")
     parser.add_argument("--now", help="ISO-8601 override (for tests)")
     parser.add_argument("--json", action="store_true")
@@ -324,15 +380,39 @@ def main() -> None:
         "--run-id", default="", help="run identifier recorded on every row"
     )
     parser.add_argument(
+        "--reaudit-days",
+        type=int,
+        default=0,
+        help=(
+            "keep events that ended at most N days ago (0 = no window, every "
+            "event swept). Needed to re-audit yesterday's games, which have left "
+            "today's calendar window"
+        ),
+    )
+    parser.add_argument(
         "--dry-run", action="store_true", help="with --out, report without writing"
     )
     args = parser.parse_args()
 
-    events = _load(Path(args.events), "events")
-    evidence = _load(Path(args.evidence), "evidence")
-    if not isinstance(events, list):
-        print("FAIL: audit_events: --events must be a list", file=sys.stderr)
+    if args.reaudit_days < 0:
+        print(
+            "FAIL: audit_events: --reaudit-days must be 0 or more", file=sys.stderr
+        )
         sys.exit(2)
+
+    loaded: list = []
+    for path in args.events:
+        payload = _load(Path(path), "events")
+        if not isinstance(payload, list):
+            print(
+                f"FAIL: audit_events: --events {path}: must be a list",
+                file=sys.stderr,
+            )
+            sys.exit(2)
+        loaded.extend(payload)
+    events = loaded
+
+    evidence = _load(Path(args.evidence), "evidence")
     if not isinstance(evidence, dict):
         print(
             "FAIL: audit_events: --evidence must be an object keyed by event_id",
@@ -352,6 +432,16 @@ def main() -> None:
             f"NOTE: audit_events: {dropped} superseded row(s) collapsed — the "
             "ledger keeps every write, so only the latest row per event_id is "
             "judged",
+            file=sys.stderr,
+        )
+
+    events, expired = within_reaudit_window(
+        events, days=args.reaudit_days, now=now
+    )
+    if expired:
+        print(
+            f"NOTE: audit_events: {expired} event(s) ended more than "
+            f"{args.reaudit_days} day(s) ago and left the re-audit window",
             file=sys.stderr,
         )
 

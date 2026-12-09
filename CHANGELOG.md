@@ -100,6 +100,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   verbatim same-run evidence is the agent's Check 6/7 proof for exactly the
   URLs named there, cited with its `recorded_at`. Eval case 52.
 
+## [1.14.1] - 2026-12-09
+
+### Fixed
+
+- **The audit graded only the games that happened to be late.** `precision` read
+  `1.000 (73/73 judged)` and the number was close to meaningless: of 157 rows on
+  the telemetry branch, **84 were `INCONCLUSIVE` and every one carried the same
+  reason — `broadcast has not finished yet`** — and 43 distinct events were never
+  judged at all. The cause is a timing mismatch, not a data gap: the runtime
+  lists the calendar from *today* forward, so a game leaves the ledger on the day
+  it is played, which is the first day the audit could judge it. A sweep fed only
+  the current run's events therefore saw nothing but games that had not started.
+  `audit_events.py --reaudit-days` keeps finished events in the sweep for a
+  bounded trailing window, and `--events` is now repeatable so the audit job can
+  sweep the branch history and this run's ledger together (deduped by
+  `event_id`).
+- **The artifact download was erasing the history it needed.** `run-ledger`
+  extracts into `.tmp/telemetry`, which in that worktree *is* the telemetry
+  branch, so `events.jsonl` — the whole append-only history — was replaced by
+  today's rows on every run. The run's own events are now copied to
+  `run-events.jsonl` before the download, and the audit is fed both. The
+  `inputs` guard accepts either ledger, because a failed runtime produces no
+  artifact and that is exactly the day an unjudged false positive is most likely
+  to be sitting on the branch.
+- **`evidence.json` grew without bound and would have capped the window.**
+  `event_ledger` rewrites it every run from the branch copy plus this run's
+  findings, so it kept one entry per event ever written. That was harmless while
+  the audit saw one day; with a re-audit window it decides how far back the sweep
+  can reach, because an event whose evidence was pruned reads `INCONCLUSIVE — no
+  evidence recorded` forever. `event_ledger --evidence-retention-days` retires
+  exactly the entries past the window, and the workflow reads **one** value —
+  `REAUDIT_DAYS` — for both, so the two cannot drift apart.
+
+### Changed
+
+- **`docs/runtime.md` says where the sweep's history comes from**, and why the
+  precision it reports was flattering: a metric computed only over the rows that
+  arrived early enough to be visible can only ever look good. `PRODUCT.md`'s
+  `audit-verdict` sensor now states the timing property it relies on.
+
 ## [1.14.0] - 2026-12-08
 
 ### Added

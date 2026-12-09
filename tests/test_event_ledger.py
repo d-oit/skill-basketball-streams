@@ -28,6 +28,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -48,6 +49,7 @@ from scripts.event_ledger import (
     load_applied,
     load_plan,
     merge_evidence,
+    prune_evidence,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -524,3 +526,139 @@ class TestTheAuditCanActuallyReadIt:
         )
         assert [v["verdict"] for v in verdicts] == [VERDICT_INCONCLUSIVE]
         assert "finished" in verdicts[0]["reason"]
+
+
+class TestEvidenceRetention:
+    """`evidence.json` is rewritten every run, so it only ever grows.
+
+    That was harmless while the audit saw today's events only. With a re-audit
+    window it decides how far back the audit can reach, because an event whose
+    evidence was dropped reads `INCONCLUSIVE — no evidence recorded` forever.
+    These pin the pruning that keeps the map the same size as the window.
+    """
+
+    NOW_DT = datetime(2026, 9, 15, 8, 30, tzinfo=timezone.utc)
+
+    def test_an_entry_inside_the_window_is_kept(self):
+        merged = {"evt-1": {"live_confirmed": True}}
+        events = [{"event_id": "evt-1", "end": "2026-09-14T20:00:00Z"}]
+
+        kept, dropped = prune_evidence(
+            merged, events, days=2, now=self.NOW_DT
+        )
+
+        assert kept == merged
+        assert dropped == 0
+
+    def test_an_entry_older_than_the_window_is_retired(self):
+        merged = {"evt-old": {"live_confirmed": True}}
+        events = [{"event_id": "evt-old", "end": "2026-09-01T20:00:00Z"}]
+
+        kept, dropped = prune_evidence(merged, events, days=2, now=self.NOW_DT)
+
+        assert kept == {}
+        assert dropped == 1
+
+    def test_an_entry_with_no_ledger_row_is_kept(self):
+        """Nothing can prove it is stale, and dropping it would retire evidence
+        for an event the ledger may simply not have reached yet."""
+        merged = {"evt-orphan": {"live_confirmed": True}}
+
+        kept, dropped = prune_evidence(merged, [], days=1, now=self.NOW_DT)
+
+        assert kept == merged
+        assert dropped == 0
+
+    def test_an_event_with_no_end_is_kept(self):
+        merged = {"evt-1": {"live_confirmed": True}}
+        events = [{"event_id": "evt-1"}]
+
+        kept, dropped = prune_evidence(merged, events, days=1, now=self.NOW_DT)
+
+        assert kept == merged
+        assert dropped == 0
+
+    def test_zero_days_keeps_everything(self):
+        merged = {"evt-old": {"live_confirmed": True}}
+        events = [{"event_id": "evt-old", "end": "2020-01-01T20:00:00Z"}]
+
+        kept, dropped = prune_evidence(merged, events, days=0, now=self.NOW_DT)
+
+        assert kept == merged
+        assert dropped == 0
+
+    def test_a_naive_now_is_treated_as_utc(self):
+        naive = datetime(2026, 9, 15, 8, 30)
+        merged = {"evt-1": {"live_confirmed": True}}
+        events = [{"event_id": "evt-1", "end": "2026-09-14T20:00:00Z"}]
+
+        kept, _ = prune_evidence(merged, events, days=2, now=naive)
+
+        assert kept == merged
+
+    def test_the_cli_reports_what_it_retired(self, tmp_path):
+        # An old event already on the branch ledger, with its evidence entry.
+        (tmp_path / LEDGER_NAME).write_text(
+            json.dumps(
+                {"event_id": "evt-old", "end": "2026-09-01T20:00:00Z",
+                 "game_key": "G|A|B|2026-09-01T18:00Z", "action": "create",
+                 "state": "VERIFIED", "summary": "A vs B",
+                 "start": "2026-09-01T18:00:00Z"}
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        (tmp_path / EVIDENCE_NAME).write_text(
+            json.dumps({"evt-old": {"live_confirmed": True}}), encoding="utf-8"
+        )
+        plan = tmp_path / "plan.json"
+        plan.write_text(
+            json.dumps(
+                {
+                    "plan": [
+                        _plan_row(
+                            evidence={"live_confirmed": True, "free_confirmed": True}
+                        )
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        applied = tmp_path / "applied.json"
+        applied.write_text(json.dumps(_applied(_action())), encoding="utf-8")
+
+        result = _run(
+            ["record", "--plan", str(plan), "--applied", str(applied),
+             "--dest", str(tmp_path), "--now", NOW,
+             "--evidence-retention-days", "2"]
+        )
+
+        assert result.returncode == 0, result.stderr
+        assert "retired 1 evidence entry" in result.stdout
+        surviving = json.loads((tmp_path / EVIDENCE_NAME).read_text(encoding="utf-8"))
+        assert "evt-old" not in surviving
+        # The event written this run is inside the window, so it stays.
+        assert "evt-1" in surviving
+
+    def test_the_cli_keeps_everything_without_the_flag(self, tmp_path):
+        (tmp_path / LEDGER_NAME).write_text(
+            json.dumps({"event_id": "evt-old", "end": "2020-01-01T20:00:00Z"})
+            + "\n",
+            encoding="utf-8",
+        )
+        (tmp_path / EVIDENCE_NAME).write_text(
+            json.dumps({"evt-old": {"live_confirmed": True}}), encoding="utf-8"
+        )
+        plan = tmp_path / "plan.json"
+        plan.write_text(json.dumps({"plan": [_plan_row()]}), encoding="utf-8")
+        applied = tmp_path / "applied.json"
+        applied.write_text(json.dumps(_applied(_action())), encoding="utf-8")
+
+        result = _run(
+            ["record", "--plan", str(plan), "--applied", str(applied),
+             "--dest", str(tmp_path), "--now", NOW]
+        )
+
+        assert result.returncode == 0, result.stderr
+        surviving = json.loads((tmp_path / EVIDENCE_NAME).read_text(encoding="utf-8"))
+        assert "evt-old" in surviving
