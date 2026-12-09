@@ -1,6 +1,195 @@
 {
   "candidates": [
     {
+      "league": "PGE Basket Liga",
+      "teams": [
+        "Legia Warszawa",
+        "Euvic GTK Gliwice"
+      ],
+      "start": "2026-12-10T19:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "PGE Basket Liga: Legia Warszawa vs Euvic GTK Gliwice",
+      "game_key": "PGE Basket Liga|Euvic GTK Gliwice|Legia Warszawa|2026-12-10T18:00Z",
+      "url": "https://www.youtube.com/watch?v=2IUB0x7-LR4",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=2IUB0x7-LR4"
+        }
+      ],
+      "source_reference": "https://plk.pl/terminarz",
+      "access": "Free",
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "PLK round-10 schedule lists this as a free YouTube broadcast (not Polsat); policy page plk.pl/aktualnosci/27451 confirms four free YouTube games per round. @basketliga watch page 'OBEJRZYJ NA ZYWO ... 10.12.2026 / 19:00', scheduled_start 2026-12-10T18:00:00+00:00 (phase0-evidence.json, recorded_at 2026-12-09T23:41:16Z)."
+    },
+    {
+      "league": "PGE Basket Liga",
+      "teams": [
+        "King Szczecin",
+        "Dziki Warszawa"
+      ],
+      "start": "2026-12-12T15:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "PGE Basket Liga: King Szczecin vs Dziki Warszawa",
+      "game_key": "PGE Basket Liga|Dziki Warszawa|King Szczecin|2026-12-12T14:00Z",
+      "url": "https://www.youtube.com/watch?v=i1rLWSDt0jI",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=i1rLWSDt0jI"
+        }
+      ],
+      "source_reference": "https://plk.pl/terminarz",
+      "access": "Free",
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "PLK round-10 schedule lists this as a free YouTube broadcast (not Polsat); policy page confirms four free YouTube games per round. @basketliga watch page '... 12.12.2026 / 15:00', scheduled_start 2026-12-12T14:00:00+00:00 (phase0-evidence.json)."
+    },
+    {
+      "league": "PGE Basket Liga",
+      "teams": [
+        "Energa Trefl Sopot",
+        "PGE Start Lublin"
+      ],
+      "start": "2026-12-12T19:45:00+01:00",
+      "state": "VERIFIED",
+      "summary": "PGE Basket Liga: Energa Trefl Sopot vs PGE Start Lublin",
+      "game_key": "PGE Basket Liga|Energa Trefl Sopot|PGE Start Lublin|2026-12-12T18:45Z",
+      "url": "https://www.youtube.com/watch?v=WcD-q_IPDKU",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=WcD-q_IPDKU"
+        }
+      ],
+      "source_reference": "https://plk.pl/terminarz",
+      "access": "Free",
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "PLK round-10 schedule lists this as a free YouTube broadcast (not Polsat); policy page confirms four free YouTube games per round. @basketliga watch page '... 12.12.2026 / 19:45', scheduled_start 2026-12-12T18:45:00+00:00 (phase0-evidence.json)."
+    },
+    {
+      "league": "PGE Basket Liga",
+      "teams": [
+        "MKS D\u0105browa G\u00f3rnicza",
+        "Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski"
+      ],
+      "start": "2026-12-13T15:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "PGE Basket Liga: MKS D\u0105browa G\u00f3rnicza vs Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski",
+      "game_key": "PGE Basket Liga|MKS D\u0105browa G\u00f3rnicza|Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski|2026-12-13T14:00Z",
+      "url": "https://www.youtube.com/watch?v=HozCtUE4i6E",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=HozCtUE4i6E"
+        }
+      ],
+      "source_reference": "https://plk.pl/terminarz",
+      "access": "Free",
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "PLK round-10 schedule lists this as a free YouTube broadcast (not Polsat); policy page confirms four free YouTube games per round. @basketliga watch page '... 13.12.2026 15:00', scheduled_start 2026-12-13T14:00:00+00:00 (phase0-evidence.json)."
+    },
+    {
+      "league": "BBL Pokal",
+      "teams": [
+        "Phoenix Hagen",
+        "ALBA Berlin"
+      ],
+      "start": "2026-12-13T18:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "BBL Pokal: Phoenix Hagen vs ALBA Berlin",
+      "game_key": "BBL Pokal|ALBA Berlin|Phoenix Hagen|2026-12-13T17:00Z",
+      "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da"
+        }
+      ],
+      "source_reference": "https://dyn.sport/deinsender/dyn-sport-mix/",
+      "access": "Free",
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "Dyn's official free-games list names 'So. 13.12.2026, 18:00 - Netto BBL Pokal - Phoenix Hagen - ALBA BERLIN' as free on linear Dyn Sport Mix; free-tier direct link is the indexed Pluto TV channel per the Dyn Sport Mix rule (dyn.sport is sourceReference, not directLink)."
+    },
+    {
+      "league": "Basketball Europe Cup",
+      "teams": [
+        "VET-CONCEPT Gladiators Trier",
+        "BK Opava"
+      ],
+      "start": "2026-12-16T19:55:00+01:00",
+      "state": "VERIFIED",
+      "summary": "Basketball Europe Cup: VET-CONCEPT Gladiators Trier vs BK Opava",
+      "game_key": "Basketball Europe Cup|BK Opava|VET-CONCEPT Gladiators Trier|2026-12-16T18:55Z",
+      "url": "https://www.sportschau.de/basketball/eurocup/gladiators-trier-gegen-bk-opava,livestream-basketball-europecup-trier-114.html",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.sportschau.de/basketball/eurocup/gladiators-trier-gegen-bk-opava,livestream-basketball-europecup-trier-114.html"
+        }
+      ],
+      "source_reference": "https://www.sportschau.de/basketball/eurocup/gladiators-trier-gegen-bk-opava,livestream-basketball-europecup-trier-114.html",
+      "access": "Free",
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "Sportschau 'Die nachsten Livestreams' lists 'Mittwoch, 16. Dezember - Basketball Europe Cup Gladiators Trier gegen BK Opava' as an SWR livestream; dedicated page states 'Sportschau, Das Erste, 16.12.2026 - 19:55 Uhr' and 'Das Spiel im Livestream des SWR'. Free public broadcaster."
+    },
+    {
+      "league": "easyCredit BBL",
+      "teams": [
+        "Basketball L\u00f6wen Braunschweig",
+        "ratiopharm ulm"
+      ],
+      "start": "2026-12-20T18:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "easyCredit BBL: Basketball L\u00f6wen Braunschweig vs ratiopharm ulm",
+      "game_key": "easyCredit BBL|Basketball L\u00f6wen Braunschweig|ratiopharm ulm|2026-12-20T17:00Z",
+      "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da"
+        }
+      ],
+      "source_reference": "https://dyn.sport/deinsender/dyn-sport-mix/",
+      "access": "Free",
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "Dyn's official free-games list names 'So. 20.12.2026, 18:00 - easyCredit BBL - Basketball L\u00f6wen Braunschweig - ratiopharm ulm' as free on linear Dyn Sport Mix; free-tier direct link is the indexed Pluto TV channel per the Dyn Sport Mix rule."
+    },
+    {
       "league": "EuroLeague",
       "teams": [
         "Panathinaikos AKTOR Athen",
@@ -24,8 +213,8 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-08T20:48:06Z",
-      "validation_notes": "Same-run patchright render of magenta.tv/sport in phase0-evidence.json (magenta_arena.recorded_at 2026-12-08T20:48:09.392061+00:00; markers KOSTENLOS=9, OHNE LOGIN=9) lists verbatim: KID00765-TelekomBasketball4, Euroleague - LIVE: Panathinaikos AKTOR Athen - Olympiakos Pir\u00e4us, Fr. 11.12.: 19:00 - 21:50, with per-game link /tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23. Check1 freeAccess PASS: free block, one EuroLeague game per matchday kostenlos und ohne Login. Check2 liveContent PASS: LIVE. Check3 officialSource PASS: magenta.tv Tier 4. Check4 basketballSpecific PASS: EuroLeague, PAO vs OLY. Check5 dateTimeRange PASS: Round 16 official tip 21:15 Athens = 20:15 CET on 2026-12-11 (euroleaguebasketball.net 2026-27 calendar), within today..+10d and 14:00-23:00 CET. Check6/7 workingLink and directStreamVerification PASS via the same-run render recorded_at above (free-block markers plus this per-game stream URL)."
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "In the rendered magenta.tv/sport 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' block (phase0-evidence.json magenta_arena, recorded_at 2026-12-09T23:41:16Z; 9 KOSTENLOS / 9 OHNE LOGIN). Already on calendar as VERIFIED event 57h8qajgppet4e5j6c7taal7rc."
     },
     {
       "league": "EuroLeague",
@@ -33,10 +222,10 @@
         "Panathinaikos AKTOR Athen",
         "Roter Stern Meridianbet Belgrad"
       ],
-      "start": "2026-12-16T20:15:00+01:00",
+      "start": "2026-12-16T19:00:00+01:00",
       "state": "VERIFIED",
       "summary": "EuroLeague: Panathinaikos AKTOR Athen vs Roter Stern Meridianbet Belgrad",
-      "game_key": "EuroLeague|Panathinaikos AKTOR Athen|Roter Stern Meridianbet Belgrad|2026-12-16T19:15Z",
+      "game_key": "EuroLeague|Panathinaikos AKTOR Athen|Roter Stern Meridianbet Belgrad|2026-12-16T18:00Z",
       "url": "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e",
       "backend": "",
       "evidence": {
@@ -51,8 +240,8 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-08T20:48:06Z",
-      "validation_notes": "Same-run patchright render of magenta.tv/sport in phase0-evidence.json (magenta_arena.recorded_at 2026-12-08T20:48:09.392061+00:00) lists verbatim: KID00765-TelekomBasketball4, Euroleague - LIVE: Panathinaikos AKTOR Athen - Roter Stern Meridianbet Belgrad, Mi. 16.12.: 19:00 - 22:20, with per-game link /tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e. Check1 freeAccess PASS: listed in the KOSTENLOS & OHNE LOGIN free block (one EuroLeague game per matchday). Check2 liveContent PASS: LIVE. Check3 officialSource PASS: magenta.tv Tier 4. Check4 basketballSpecific PASS: EuroLeague, PAO vs Crvena Zvezda. Check5 dateTimeRange PASS: Round 17 official tip 21:15 Athens = 20:15 CET on 2026-12-16 (euroleaguebasketball.net game-center and paobc.gr), within today..+10d and 14:00-23:00 CET. Check6/7 PASS via the same-run render recorded_at above."
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "In the rendered magenta.tv/sport free block (phase0-evidence.json magenta_arena, recorded_at 2026-12-09T23:41:16Z). Already on calendar as VERIFIED event u1684n17q9vn1hu8bdrre4n61g."
     },
     {
       "league": "EuroLeague",
@@ -78,8 +267,8 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-08T20:48:06Z",
-      "validation_notes": "Same-run patchright render of magenta.tv/sport in phase0-evidence.json (magenta_arena.recorded_at 2026-12-08T20:48:09.392061+00:00) lists verbatim: KID00765-TelekomBasketball4, LIVE: FC Bayern M\u00fcnchen - Panathinaikos AKTOR Athen, Fr. 18.12.: 18:30 - 21:55, with per-game link /tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8. Check1 freeAccess PASS: listed in the KOSTENLOS & OHNE LOGIN free block (one EuroLeague game per matchday). Check2 liveContent PASS: LIVE. Check3 officialSource PASS: magenta.tv Tier 4. Check4 basketballSpecific PASS: EuroLeague, FCBB vs PAO. Check5 dateTimeRange PASS: Round 18 official tip 21:00 Athens = 20:00 CET on 2026-12-18 (euroleaguebasketball.net game-center 2026-12-18 19:00 UTC; fcbayern.com schedule 18.12. 20:00 Uhr), within today..+10d and 14:00-23:00 CET. Check6/7 PASS via the same-run render recorded_at above."
+      "validated_at": "2026-12-09T23:41:14Z",
+      "validation_notes": "In the rendered magenta.tv/sport free block (phase0-evidence.json magenta_arena, recorded_at 2026-12-09T23:41:16Z). Already on calendar as VERIFIED event 1qdmjq7l4c3arcvpkvd0qe2038."
     }
   ]
 }
