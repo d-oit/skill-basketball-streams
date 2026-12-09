@@ -612,6 +612,25 @@ measured 4601 distinct URLs against 30 captures — 2479 of them YouTube watch
 pages, and the most-repeated being broadcaster landing pages hit 242 and 230
 times. A URL is an observation, but it is not a game.
 
+The cap is applied **after** interleaving fixtures by source. `fixtures.jsonl`
+is written source by source and starts with 84 BCL rows before 83 BBL rows, so
+a first-N cap covered six BCL games and no BBL game at all — one league's
+recall was unmeasurable by file position alone. Twelve queries now buy three
+games from each side. Candidate rows also carry the result's `title`: the
+team check may read it as well as the URL, and a `game_key` without the text
+that justified it is a claim without its evidence.
+
+**The replay, as of 2026-12-09 (not a production result).** No daily run has
+happened since the change — GitHub has been running the 08:30 UTC cron 12+
+hours late, so the telemetry branch still carries the 2026-12-08 snapshot.
+Applying the new attribution to the *real recorded* fixture-derived queries
+names games and moves `recall` from `0.882` to `0.811`, with
+`observation_named=3` against `outcome_only_named=34`. The bias falls but does
+not vanish in a replay, because the historical ledger cannot be re-attributed
+for queries that were never issued. BBL rows cannot be validated this way at
+all: those queries were previously capped out. The next real run is the first
+measurement.
+
 `recall_metrics` now excludes URL-only buckets, reports them as
 `unattributed_urls`, and additionally separates games named by an **observation**
 from games named only by their **capture outcome**. The latter is biased toward

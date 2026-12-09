@@ -5,6 +5,7 @@ queries ask the index what it ranks, fixtures name games that exist. These
 tests pin the merge (base first, deduped, capped) and the suggest join
 (fixtures no ledger row covers), all offline.
 """
+import collections
 import json
 import subprocess
 import sys
@@ -208,3 +209,50 @@ class TestQueryIdentity:
         assert all(
             item["game_key"] == "K1" for item in payload["query_context"].values()
         )
+
+
+class TestTheCapDoesNotStarveASource:
+    """A fixtures file is grouped by source, so file position must not decide
+    which league is measurable. Measured 2026-12-09: 84 BCL rows precede 83
+    BBL rows, and a cap of 12 covered six BCL games and zero BBL games.
+    """
+
+    def test_a_source_does_not_monopolise_the_cap(self):
+        from queries import expand_queries_tagged
+
+        fixtures = [
+            dict(_fixture([f"CH{i}H", f"CH{i}A"], "BCL", f"BCL|t{i}"), source="bcl")
+            for i in range(6)
+        ] + [
+            dict(_fixture([f"BL{i}H", f"BL{i}A"], "BBL", f"BBL|t{i}"), source="bbl")
+            for i in range(6)
+        ]
+        queries, context = expand_queries_tagged([], fixtures, cap=12)
+        assert len(queries) == 12
+        leagues = collections.Counter(
+            key.split("|")[0]
+            for key in {v["game_key"] for v in context.values()}
+        )
+        # 12 queries / 2 patterns each / 2 sources -> three games a side.
+        assert leagues == {"BCL": 3, "BBL": 3}
+
+    def test_fixtures_without_a_source_keep_their_order(self):
+        from queries import expand_queries_tagged
+
+        fixtures = [_fixture([f"H{i}", f"A{i}"], key=f"K{i}") for i in range(3)]
+        queries, _ = expand_queries_tagged([], fixtures, cap=4)
+        # Two patterns per game, in fixture order, as before the round-robin.
+        assert queries[0].startswith("H0 A0")
+        assert queries[2].startswith("H1 A1")
+
+    def test_round_robin_never_drops_a_fixture_group(self):
+        from queries import expand_queries_tagged
+
+        fixtures = [
+            dict(_fixture(["A", "B"], key="K1"), source="small"),
+        ] + [
+            dict(_fixture([f"H{i}", f"A{i}"], key=f"M{i}"), source="large")
+            for i in range(5)
+        ]
+        _, context = expand_queries_tagged([], fixtures, cap=12)
+        assert "K1" in {item["game_key"] for item in context.values()}

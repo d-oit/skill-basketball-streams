@@ -1378,3 +1378,33 @@ class TestPhaseZeroGameIdentity:
             backends=[backend], limit=20, run_id=RUN_ID, ts=TS,
         )[0]
         assert rows[0]["game_key"] == ""
+
+    def test_attribution_from_a_title_is_auditable(self):
+        # `names_a_team` reads the title as well as the URL. When the title is
+        # the only evidence, the ledger must carry it — otherwise a reader can
+        # see a `game_key` but not the claim that justified it.
+        rows = self._rows(
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream",
+            [{"url": "https://example.net/watch/7", "title": "Bamberg live"}],
+        )
+        key = self.CONTEXT[
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream"
+        ]["game_key"]
+        assert rows[0]["game_key"] == key
+        assert rows[0]["title"] == "Bamberg live"
+        assert "bamberg" in rows[0]["title"].casefold()
+
+    def test_attribution_from_a_title_is_auditable(self):
+        # `names_a_team` reads the title as well as the URL. When the title is
+        # the only evidence, the ledger must carry it — otherwise a reader can
+        # see a `game_key` but not the claim that justified it.
+        rows = self._rows(
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream",
+            [{"url": "https://example.net/watch/7", "title": "Bamberg live"}],
+        )
+        key = self.CONTEXT[
+            "BMA365 Bamberg Baskets Peristeri Betsson live stream"
+        ]["game_key"]
+        assert rows[0]["game_key"] == key
+        assert rows[0]["title"] == "Bamberg live"
+        assert "bamberg" in rows[0]["title"].casefold()

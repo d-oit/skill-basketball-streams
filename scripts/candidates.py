@@ -120,6 +120,12 @@ def normalise_row(raw: dict, *, ts: str | None = None, run_id: str = "") -> dict
         "run_id": str(raw.get("run_id") or run_id),
         "candidate_id": str(raw.get("candidate_id") or ""),
         "url": url,
+        # The text behind `game_key` attribution is evidence, not decoration:
+        # `run_daily.py::names_a_team` may read the title as well as the URL, so
+        # a row whose key came from the title must carry the title for a later
+        # reader to re-derive that decision. A claim without its evidence is
+        # the same defect as an audit verdict with no recorded evidence.
+        "title": str(raw.get("title") or ""),
         "backend": str(raw.get("backend") or ""),
         "query": str(raw.get("query") or ""),
         # Query-experiment identity (issue #98): passthrough only, so rows

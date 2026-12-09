@@ -50,6 +50,40 @@ def _patterns(teams: list[str], league: str) -> list[str]:
     return queries
 
 
+def _round_robin_by_source(fixtures: list[dict]) -> list[dict]:
+    """Interleave fixtures from each source before the cap is applied.
+
+    A fixtures file is written source by source and appended idempotently, so
+    its order is an artefact of ingestion, not importance. Measured 2026-12-09:
+    the branch file starts with 84 BCL rows and only then 83 BBL rows, so a cap
+    of 12 queries always covered the first six BCL games and **never** a BBL
+    game — one league's recall was unmeasurable for ever by file position
+    alone. Round-robin gives every source a turn inside the same budget.
+
+    Fixtures without a `source` all share one group, so callers that do not
+    declare sources keep their exact previous order.
+    """
+    groups: dict[str, list[dict]] = {}
+    for fixture in fixtures:
+        source = (
+            str(fixture.get("source") or "")
+            if isinstance(fixture, dict)
+            else ""
+        )
+        groups.setdefault(source, []).append(fixture)
+    order = [key for key in groups if key]
+    if "" in groups:
+        order.append("")  # untagged fixtures last, still never dropped
+    out: list[dict] = []
+    index = 0
+    while any(index < len(groups[key]) for key in order):
+        for key in order:
+            if index < len(groups[key]):
+                out.append(groups[key][index])
+        index += 1
+    return out
+
+
 def expand_queries_tagged(
     base: list[str],
     fixtures: list[dict],
@@ -92,7 +126,7 @@ def expand_queries_tagged(
         seen.add(key)
         out.append(cleaned)
     added = 0
-    for fixture in fixtures:
+    for fixture in _round_robin_by_source(fixtures):
         if added >= max(0, cap):
             break
         if not isinstance(fixture, dict):

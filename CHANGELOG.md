@@ -93,6 +93,29 @@
   verbatim same-run evidence is the agent's Check 6/7 proof for exactly the
   URLs named there, cited with its `recorded_at`. Eval case 52.
 
+## [1.14.4] - 2026-12-09
+
+### Fixed
+
+- **The query cap starved a whole league by file position.** `fixtures.jsonl`
+  is written source by source and starts with 84 BCL rows before 83 BBL rows,
+  so a cap of 12 fixture-derived queries always covered six BCL games and
+  **zero** BBL games. `expand_queries_tagged` now interleaves by source before
+  applying the cap; the same budget covers three games a side. Fixtures with
+  no declared source keep their exact previous order.
+- **The text behind game attribution is now recorded.** `names_a_team()` may
+  read a result's title as well as its URL, but `normalise_row()` dropped the
+  title — so a `game_key` whose only evidence was the title could not be
+  re-derived by a later reader. Candidate rows now carry `title`.
+
+### Changed
+
+- Documented the "worth watching" replay result in `docs/runtime.md`: no
+  production run has happened since #118, but applying the new attribution to
+  the real recorded fixture-derived queries names games and lowers the
+  capture-biased ratio, which confirms the mechanism without claiming a
+  production result.
+
 ## [1.14.3] - 2026-12-09
 
 ### Fixed
