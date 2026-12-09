@@ -608,3 +608,200 @@ class TestTheFirstEventIsAuditable:
         assert not _looks_like_one_event({"events": []})
         assert _looks_like_one_event({"event_id": "e1", "action": "create"})
 
+
+class TestTheReauditWindow:
+    """A game is judgeable only after it ends, and by then it has left the
+    runtime's forward-only calendar window.
+
+    The live ledger proved the consequence: of 157 audit rows, 84 were
+    `INCONCLUSIVE` — every one of them `broadcast has not finished yet` — and 43
+    distinct events were never judged at all. The precision those rows feed was
+    `1.000` over the 73 that happened to be late, which is a number that can only
+    ever look good. These tests pin the window that makes it real.
+    """
+
+    def test_an_event_that_ended_yesterday_is_kept(self):
+        from scripts.audit_events import within_reaudit_window
+
+        finished = _event(
+            start="2026-09-14T18:00:00Z", end="2026-09-14T20:00:00Z"
+        )
+        kept, dropped = within_reaudit_window([finished], days=2, now=NOW)
+
+        assert dropped == 0
+        assert kept == [finished]
+
+    def test_an_event_that_ended_before_the_window_is_dropped(self):
+        from scripts.audit_events import within_reaudit_window
+
+        stale = _event(start="2026-09-10T18:00:00Z", end="2026-09-10T20:00:00Z")
+        kept, dropped = within_reaudit_window([stale], days=2, now=NOW)
+
+        assert kept == []
+        assert dropped == 1
+
+    def test_zero_days_disables_the_window(self):
+        """A single-file invocation keeps its old meaning: sweep what you were
+        given. Silently dropping events from an explicit list would be a trap."""
+        from scripts.audit_events import within_reaudit_window
+
+        stale = _event(start="2020-01-01T18:00:00Z", end="2020-01-01T20:00:00Z")
+        kept, dropped = within_reaudit_window([stale], days=0, now=NOW)
+
+        assert kept == [stale]
+        assert dropped == 0
+
+    def test_an_event_with_no_end_is_kept(self):
+        """The window cannot say it is old, and dropping it would exempt it from
+        ever being judged — the opposite of what the window is for."""
+        from scripts.audit_events import within_reaudit_window
+
+        row = _event()
+        row.pop("end")
+        kept, dropped = within_reaudit_window([row], days=1, now=NOW)
+
+        assert kept == [row]
+        assert dropped == 0
+
+    def test_the_boundary_is_inclusive_of_the_window(self):
+        from scripts.audit_events import within_reaudit_window
+
+        # NOW is 2026-09-15T08:30Z; two days back is 2026-09-13T08:30Z.
+        on_the_edge = _event(
+            start="2026-09-13T06:00:00Z", end="2026-09-13T09:00:00Z"
+        )
+        just_outside = _event(
+            start="2026-09-13T05:00:00Z", end="2026-09-13T07:00:00Z"
+        )
+        kept, dropped = within_reaudit_window(
+            [on_the_edge, just_outside], days=2, now=NOW
+        )
+
+        assert kept == [on_the_edge]
+        assert dropped == 1
+
+    def test_a_naive_now_is_treated_as_utc(self):
+        from scripts.audit_events import within_reaudit_window
+
+        naive = datetime(2026, 9, 15, 8, 30)
+        row = _event(start="2026-09-14T18:00:00Z", end="2026-09-14T20:00:00Z")
+        kept, _ = within_reaudit_window([row], days=2, now=naive)
+
+        assert kept == [row]
+
+    def test_the_cli_reports_what_left_the_window(self, tmp_path):
+        stale = _event(
+            event_id="evt-old",
+            start="2026-09-01T18:00:00Z",
+            end="2026-09-01T20:00:00Z",
+        )
+        events_file = tmp_path / "events.json"
+        events_file.write_text(json.dumps({"events": [stale]}), encoding="utf-8")
+        evidence_file = tmp_path / "evidence.json"
+        evidence_file.write_text(json.dumps({"evt-old": {"paid": True}}), encoding="utf-8")
+
+        result = _run(
+            ["--events", str(events_file), "--evidence", str(evidence_file),
+             "--now", "2026-09-15T08:30:00Z", "--reaudit-days", "2"]
+        )
+
+        assert "left the re-audit window" in result.stderr, result.stderr
+        # Nothing was swept, so the CLI reports no actionable verdict.
+        assert result.returncode == 1
+
+    def test_a_negative_window_is_a_usage_error(self, tmp_path):
+        events_file = tmp_path / "events.json"
+        events_file.write_text(json.dumps({"events": [_event()]}), encoding="utf-8")
+        evidence_file = tmp_path / "evidence.json"
+        evidence_file.write_text(json.dumps({}), encoding="utf-8")
+
+        result = _run(
+            ["--events", str(events_file), "--evidence", str(evidence_file),
+             "--reaudit-days", "-1"]
+        )
+
+        assert result.returncode == 2
+        assert "--reaudit-days must be 0 or more" in result.stderr
+
+    def test_the_cli_accepts_two_ledgers_and_judges_both(self, tmp_path):
+        """This is the whole fix: today's ledger plus the branch's history."""
+        todays = _event(
+            event_id="evt-today",
+            start="2026-09-16T18:00:00Z",
+            end="2026-09-16T20:00:00Z",
+        )
+        yesterdays = _event(
+            event_id="evt-yesterday",
+            start="2026-09-14T18:00:00Z",
+            end="2026-09-14T20:00:00Z",
+        )
+        first = tmp_path / "events.jsonl"
+        first.write_text(json.dumps(todays) + "\n", encoding="utf-8")
+        second = tmp_path / "branch-events.jsonl"
+        second.write_text(json.dumps(yesterdays) + "\n", encoding="utf-8")
+        evidence_file = tmp_path / "evidence.json"
+        evidence_file.write_text(
+            json.dumps(
+                {
+                    "evt-today": {"live_confirmed": True, "free_confirmed": True},
+                    "evt-yesterday": {"live_confirmed": True, "free_confirmed": True},
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        result = _run(
+            ["--events", str(first), "--events", str(second),
+             "--evidence", str(evidence_file), "--now", "2026-09-15T08:30:00Z",
+             "--reaudit-days", "2", "--json"]
+        )
+
+        assert result.returncode == 0, result.stderr
+        verdicts = {
+            row["event_id"]: row["verdict"]
+            for row in json.loads(result.stdout)["verdicts"]
+        }
+        # Yesterday's game is judged; today's has not started, so it is not.
+        assert verdicts["evt-yesterday"] == VERDICT_VERIFIED
+        assert verdicts["evt-today"] == VERDICT_INCONCLUSIVE
+
+    def test_two_ledgers_dedupe_by_event_id(self, tmp_path):
+        """The branch ledger already holds today's rows — the run's own ledger is
+        the same event again. It must be judged once, not twice."""
+        row = _event(start="2026-09-14T18:00:00Z", end="2026-09-14T20:00:00Z")
+        first = tmp_path / "events.jsonl"
+        first.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        second = tmp_path / "branch-events.jsonl"
+        second.write_text(json.dumps(row) + "\n", encoding="utf-8")
+        evidence_file = tmp_path / "evidence.json"
+        evidence_file.write_text(
+            json.dumps({"evt-1": {"live_confirmed": True, "free_confirmed": True}}),
+            encoding="utf-8",
+        )
+
+        result = _run(
+            ["--events", str(first), "--events", str(second),
+             "--evidence", str(evidence_file), "--now", "2026-09-15T08:30:00Z"]
+        )
+
+        assert result.returncode == 0, result.stderr
+        assert "verified=1 wrong=0 inconclusive=0" in result.stdout
+        assert "superseded" in result.stderr
+
+    def test_a_bad_second_ledger_names_the_file(self, tmp_path):
+        good = tmp_path / "events.jsonl"
+        good.write_text(json.dumps(_event()) + "\n", encoding="utf-8")
+        bad = tmp_path / "bad.json"
+        bad.write_text(json.dumps({"not": "a list"}), encoding="utf-8")
+        evidence_file = tmp_path / "evidence.json"
+        evidence_file.write_text(json.dumps({}), encoding="utf-8")
+
+        result = _run(
+            ["--events", str(good), "--events", str(bad),
+             "--evidence", str(evidence_file)]
+        )
+
+        assert result.returncode == 2
+        assert str(bad) in result.stderr
+        assert "must be a list" in result.stderr
+

@@ -115,7 +115,7 @@ retired sensor may still be explained.
 | `upsert-verdicts` | a `WRONG` audit verdict is not promoted back to `VERIFIED` |
 | `candidates-recall` | the recall denominator is non-zero on the pinned ledger |
 | `recall-seam` | a run's outcome row is written in the real shape, so recall is computable from production data |
-| `audit-verdict` | the post-hoc audit returns `WRONG`/`VERIFIED`/`INCONCLUSIVE` from evidence |
+| `audit-verdict` | the post-hoc audit returns `WRONG`/`VERIFIED`/`INCONCLUSIVE` from evidence, and sweeps events that have **finished** — a game is only judgeable after it ends, so the sweep is fed the branch history inside a bounded re-audit window rather than today's not-yet-played events |
 | `event-ledger` | the audit's inputs are written by a producer, not assumed |
 | `eval-synthesis` | a synthesised case fails before the fix and its needles resolve |
 | `tier-resolution` | the tier report resolves the `tier: 0` the runtime writes from `config/sources.json`, fires a promotion and a demotion on production-shaped rows, and refuses to reorder an unapproved domain or a `www.` alias |

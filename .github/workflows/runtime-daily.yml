@@ -1243,6 +1243,10 @@ jobs:
             echo "::notice::No apply result this run, so there is nothing to record."
             exit 0
           fi
+          # This job writes into `.tmp/`, which holds only THIS run's ledger —
+          # the branch history is not here. So the retention prune cannot run
+          # (it needs the branch ledger to know when an old event ended) and is
+          # correctly left off; the audit job, which has the history, does it.
           python3 scripts/event_ledger.py record \
             --plan .tmp/plan.json \
             --applied .tmp/applied.json \
@@ -1521,6 +1525,24 @@ jobs:
           name: run-ledger
           path: .tmp/telemetry
 
+      # ── The run's own events, kept away from the branch copy. ─────────────
+      # The download above **overwrites** `.tmp/telemetry/events.jsonl`, which in
+      # this worktree is the branch's whole history. Without a copy the audit
+      # would see only today's events — and today's events are exactly the ones
+      # that have not finished, so every verdict would be `INCONCLUSIVE` and
+      # precision would grade only the handful of rows that happened to be late.
+      # Measured on the live branch: 84 of 157 rows `INCONCLUSIVE`, all of them
+      # "broadcast has not finished yet", 43 events never judged at all.
+      - name: Keep this run's events beside the branch ledger
+        if: always()
+        run: |
+          if [ -f .tmp/telemetry/events.jsonl ]; then
+            cp .tmp/telemetry/events.jsonl .tmp/telemetry/run-events.jsonl
+            echo "This run wrote $(wc -l < .tmp/telemetry/run-events.jsonl) event row(s)."
+          else
+            echo "::notice::No event rows this run — the audit sweeps the branch ledger alone."
+          fi
+
       - name: Learn from newly discovered source leads
         if: always()
         run: |
@@ -1570,22 +1592,52 @@ jobs:
       - name: Check for audit inputs
         id: inputs
         run: |
-          if [ -f .tmp/telemetry/events.jsonl ] && [ -f .tmp/telemetry/evidence.json ]; then
+          # Either ledger is enough. `events.jsonl` here is the branch history,
+          # and on a day the runtime failed it is the *only* source of events —
+          # exactly the day a false positive is most likely to be sitting
+          # unjudged. `evidence.json` is required because without it every
+          # verdict is `INCONCLUSIVE` by construction and the sweep is theatre.
+          has_events=false
+          if [ -f .tmp/telemetry/events.jsonl ] || [ -f .tmp/telemetry/run-events.jsonl ]; then
+            has_events=true
+          fi
+          if [ "$has_events" = true ] && [ -f .tmp/telemetry/evidence.json ]; then
             echo "ready=true"  >> "$GITHUB_OUTPUT"
           else
             echo "ready=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::Phase 3 audit skipped — .tmp/telemetry/events.jsonl and/or evidence.json are absent (Phase 2 has not written any events yet)."
+            echo "::notice::Phase 3 audit skipped — no event ledger (neither this run's nor the branch's) or no evidence.json (Phase 2 has not written any events yet)."
           fi
 
       - name: Audit finished events and sweep promotions
         if: steps.inputs.outputs.ready == 'true'
+        env:
+          # The window an event stays judgeable after it ends. A game enters the
+          # runtime's calendar window on the day it is played and leaves it the
+          # next day — which is the first day the audit *can* judge it. So the
+          # sweep has to be fed history, and history has to be bounded: past this
+          # horizon an event is no longer swept and its evidence entry is retired
+          # by `event_ledger --evidence-retention-days` (same number, so the two
+          # cannot drift apart). One knob, read twice.
+          REAUDIT_DAYS: '3'
         run: |
+          # Two ledgers, deliberately. `.tmp/telemetry/events.jsonl` is the branch
+          # history (the worktree is the telemetry branch); `run-events.jsonl` is
+          # what this run just wrote, copied aside before the download overwrote
+          # the branch file. `--events` is repeatable and the sweep dedupes by
+          # `event_id`, so an event in both is judged once.
+          #
           # Exit 1 means every event was INCONCLUSIVE — a real signal, not an
           # error, so it must not red the workflow.
+          RUN_EVENTS=""
+          if [ -f .tmp/telemetry/run-events.jsonl ]; then
+            RUN_EVENTS=".tmp/telemetry/run-events.jsonl"
+          fi
           python3 scripts/audit_events.py \
             --events .tmp/telemetry/events.jsonl \
+            ${RUN_EVENTS:+--events "$RUN_EVENTS"} \
             --evidence .tmp/telemetry/evidence.json \
             --out .tmp/telemetry/audit.jsonl \
+            --reaudit-days "$REAUDIT_DAYS" \
             --run-id "$(date -u +%Y-%m-%dT%H:%MZ)" || true
 
       # The other half of the recall seam, and the only place the ledger can
