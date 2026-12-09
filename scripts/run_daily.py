@@ -1094,6 +1094,7 @@ def collect_candidates(
                         {
                             "run_id": run_id,
                             "url": url,
+                            "title": title,
                             "backend": backend.name,
                             "query": query,
                             "live_signal": looks_live(url, title),
