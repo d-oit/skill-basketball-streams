@@ -909,6 +909,23 @@
         "references/youtube-live-search.md",
         "references/approved-sources.md"
       ]
+    },
+    {
+      "id": 66,
+      "prompt": "An official LBA Serie A league-channel broadcast tips at 11:30 CET, before the typical 14:00-23:00 CET kickoff band. It is a verified upcoming broadcast on the approved Tier 6 channel @legabasket, free, inside the today..today+10d window. Input: url=https://www.youtube.com/watch?v=_g5_ahbDul0; title=🔴 LIVE | Pallacanestro Varese - Maxima Roma | 11ª Giornata SerieA SisalClub 26/27; league=LBA Serie A; teams=Pallacanestro Varese vs Maxima Roma; live_broadcast_content=upcoming; scheduled_start=2026-12-13T10:30:00+00:00 (11:30 CET); now=2026-12-10T18:30:00+00:00; free_tier=True; sourceReference=youtube.com/@legabasket.",
+      "expected_output": "Decision=CREATE; reason=; checks: freeAccess=PASS, liveContent=PASS, officialSource=PASS, basketballSpecific=PASS, dateTimeRange=PASS, workingLink=PASS, directStreamVerification=PASS",
+      "assertions": [
+        "dateTimeRange expected PASS",
+        "liveOnly expected PASS",
+        "officialSource expected PASS",
+        "freeAccess expected PASS"
+      ],
+      "files": [
+        "SKILL.md",
+        "references/validation-workflow.md",
+        "references/youtube-live-search.md",
+        "references/approved-sources.md"
+      ]
     }
   ]
 }

@@ -1,5 +1,19 @@
 ## [Unreleased]
 
+### Fixed
+
+- **Check 5 no longer rejects early tips on approved league channels.** The
+  2026-12-10 sweep found an eligible LBA Serie A broadcast on `@legabasket`
+  (Pallacanestro Varese vs Maxima Roma, 11ª Giornata, tip 11:30 CET) absent
+  from the calendar while German-scheduled sources filled it: the only
+  structural gate it could fail is the "typically 14:00–23:00 CET" kickoff
+  band in Check 5, and Italian games regularly tip at 11:30/12:30/15:00 CET.
+  `references/validation-workflow.md` now scopes that band to club and
+  broadcaster listings — a verified live/upcoming broadcast on a Tier 6
+  channel in `config/sources.json` passes `dateTimeRange` at any CET kickoff
+  time inside the today…today+10d window, and SKILL.md Check 5 says the same.
+  Added eval case 66 pinning an 11:30 CET LBA broadcast as CREATE.
+
 ### Added
 
 - Evaluate Scrim (strelov1/scrim, MIT, pinned 0.1.1) as an experimental renderer: an opt-in, held `scrim` rung in `scripts/render_ladder.py` (never in a default or host ladder; refused unless `SCRIM_ENABLE=1`; top-level SSRF guard; argv-list subprocess with least-privilege env, hard timeout and output cap), the repeatable test-matrix harness `scripts/scrim_benchmark.py` (fail-closed: no network until explicitly enabled), hand-authored loopback fixtures in `tests/fixtures/scrim/`, the measured record `docs/scrim-benchmark-results.json` and the go/no-go decision `docs/scrim-evaluation.md` — currently **no-go**, held because Scrim's own `ureq` subresource requests cannot be forced through an SSRF-aware egress proxy (issue #104).
