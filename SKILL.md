@@ -104,7 +104,7 @@ Full definitions in `references/validation-workflow.md`. **ANY failure → REJEC
 2. **Live Content** — page contains `live`/`Live`/`LIVE`; no `highlights`/`replay`/`zusammenfassung`/`on demand`. YouTube items must pass the Step 2.7 live/`actualEndTime` rules.
 3. **Official Source** — domain in approved list; quarantined domains fail.
 4. **Basketball-Specific** — mentions BBL, EuroLeague, FIBA, Basketball Champions League, or approved club name
-5. **Date/Time Within Range** — start strictly after the current time and no more than ten days ahead, 14:00–23:00 CET. `scripts/upsert_events.py` enforces the rolling time window immediately before any calendar write.
+5. **Date/Time Within Range** — start strictly after the current time and no more than ten days ahead; kickoff may lie outside the typical 14:00–23:00 CET band when it is the league's own tip time on an approved official league channel (LBA Serie A tips from 11:30 CET). `scripts/upsert_events.py` enforces the rolling time window immediately before any calendar write.
 6. **Working Link** — HTTP 200 **with readable page content** (not 404 / 500 / paywall redirect / empty SPA shell)
 7. **Direct Stream Verification** — page content contains active video player and / or "Live" badge text; for `magenta.tv`, the Step 2.8 render markers
 

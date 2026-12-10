@@ -101,11 +101,13 @@ broadcast on `@basketliga` separately under Checks 2, 3, 6 and 7.
 **Pass criteria**:
 - Event date is between today (00:00 CET) and today + 10 days (23:59 CET)
 - Kickoff time is reasonable for live sports (typically 14:00–23:00 CET)
+- **Early-tip exception for approved league channels** — an official league channel broadcasts on the league's own tip schedule, which regularly sits before 14:00 CET (LBA Serie A: 11:30/12:30/15:00; PGE Basket Liga Sunday games; FIBA tournaments across the day). A verified live/upcoming broadcast on a Tier 6 channel in `config/sources.json` passes this check at any CET kickoff time as long as the event sits inside the today…today+10d window. The 14:00–23:00 band is guidance for club and broadcaster listings, never a reject reason for an official league broadcast.
 
 **Fail criteria**:
 - Event is in the past
 - Event is more than 10 days in the future
 - Date/time cannot be determined
+- A kickoff outside 14:00–23:00 CET is a FAIL only for club or broadcaster listings whose schedule contradicts the claimed time — not for a verified broadcast on an approved league channel
 
 ## Check 6: Working Link (check id: `workingLink`)
 
