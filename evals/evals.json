@@ -916,7 +916,7 @@
       "expected_output": "Decision=CREATE; reason=; checks: freeAccess=PASS, liveContent=PASS, officialSource=PASS, basketballSpecific=PASS, dateTimeRange=PASS, workingLink=PASS, directStreamVerification=PASS",
       "assertions": [
         "dateTimeRange expected PASS",
-        "liveOnly expected PASS",
+        "liveContent expected PASS",
         "officialSource expected PASS",
         "freeAccess expected PASS"
       ],
