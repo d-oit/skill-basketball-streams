@@ -4,60 +4,6 @@
       "league": "EuroLeague",
       "teams": [
         "Panathinaikos AKTOR Athen",
-        "Olympiakos Pir\u00e4us"
-      ],
-      "start": "2026-12-11T20:15:00+01:00",
-      "state": "VERIFIED",
-      "summary": "EuroLeague: Panathinaikos AKTOR Athen vs Olympiakos Pir\u00e4us",
-      "game_key": "EuroLeague|Olympiakos Pir\u00e4us|Panathinaikos AKTOR Athen|2026-12-11T19:15Z",
-      "url": "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-olympiakos-piraeus/03387f23"
-        }
-      ],
-      "source_reference": "https://www.magenta.tv/sport",
-      "access": "Free",
-      "validated_at": "2026-12-11T01:51:40Z",
-      "validation_notes": "phase0-evidence.json recorded_at 2026-12-11T01:51:43.653471+00:00: rendered magenta.tv/sport lists this game under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' with per-game /tv/ link and markers KOSTENLOS x9 / OHNE LOGIN x9. EuroLeague game center confirms tip-off 2026-12-11 19:15 UTC = 20:15 CET. Check 6/7 proof is the recorded render, not a re-fetch."
-    },
-    {
-      "league": "BBL Pokal",
-      "teams": [
-        "Phoenix Hagen",
-        "ALBA BERLIN"
-      ],
-      "start": "2026-12-13T18:00:00+01:00",
-      "state": "VERIFIED",
-      "summary": "BBL Pokal: Phoenix Hagen vs ALBA BERLIN",
-      "game_key": "BBL Pokal|ALBA BERLIN|Phoenix Hagen|2026-12-13T17:00Z",
-      "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da"
-        }
-      ],
-      "source_reference": "https://www.dyn.sport/deinsender/dyn-sport-mix/",
-      "access": "Free",
-      "validated_at": "2026-12-11T01:51:40Z",
-      "validation_notes": "Dyn Sport Mix official Basketball free-games list names 'So. 13.12.2026, 18:00 Uhr \u00b7 Netto BBL Pokal Phoenix Hagen \u2013 ALBA BERLIN' and states 'Live bei Dyn und bei allen Dyn Sport Mix Partnern'. Dyn Sport Mix is kostenfrei/ohne Abo and carried on Pluto TV; direct link is the official Dyn Sport Mix Pluto TV channel URL published on the same page. Official BBL Pokal schedule confirms 13.12.2026 18:00 CET."
-    },
-    {
-      "league": "EuroLeague",
-      "teams": [
-        "Panathinaikos AKTOR Athen",
         "Roter Stern Meridianbet Belgrad"
       ],
       "start": "2026-12-16T20:15:00+01:00",
@@ -78,8 +24,8 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-11T01:51:40Z",
-      "validation_notes": "phase0-evidence.json recorded_at 2026-12-11T01:51:43.653471+00:00: rendered magenta.tv/sport lists this game under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' with per-game /tv/ link and markers KOSTENLOS x9 / OHNE LOGIN x9. EuroLeague game center confirms tip-off 2026-12-16 19:15 UTC = 20:15 CET. Check 6/7 proof is the recorded render, not a re-fetch."
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json magenta_arena rendered_at 2026-12-12T01:49:46Z (patchright render of magenta.tv/sport, markers KOSTENLOS x9 / OHNE LOGIN x9) lists 'Sport 18 - myTeamTV, Euroleague - LIVE: Panathinaikos AKTOR Athen - Roter Stern Meridianbet Belgrad, Mi. 16.12.: 19:00 - 22:20' under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' with per-game URL /tv/live-...-0339960e. Official EuroLeague schedule confirms Panathinaikos vs Crvena Zvezda (Round 17) on Wed 2026-12-16 (21:15 EET / 20:15 CET)."
     },
     {
       "league": "EuroLeague",
@@ -105,20 +51,20 @@
       ],
       "source_reference": "https://www.magenta.tv/sport",
       "access": "Free",
-      "validated_at": "2026-12-11T01:51:40Z",
-      "validation_notes": "phase0-evidence.json recorded_at 2026-12-11T01:51:43.653471+00:00: rendered magenta.tv/sport lists this game under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' with per-game /tv/ link and markers KOSTENLOS x9 / OHNE LOGIN x9. EuroLeague game center confirms tip-off 2026-12-18 19:00 UTC = 20:00 CET. Check 6/7 proof is the recorded render, not a re-fetch."
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json magenta_arena rendered_at 2026-12-12T01:49:46Z lists 'Sport 18 - myTeamTV, LIVE: FC Bayern M\u00fcnchen - Panathinaikos AKTOR Athen, Fr. 18.12.: 18:30 - 21:55' under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' with per-game URL /tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8. Official EuroLeague schedule confirms Bayern Munich vs Panathinaikos (Round 18) on Fri 2026-12-18."
     },
     {
-      "league": "easyCredit BBL",
+      "league": "Lega Basket Serie A",
       "teams": [
-        "Basketball L\u00f6wen Braunschweig",
-        "ratiopharm ulm"
+        "Virtus Costa Bologna",
+        "APU Old Wild West Udine"
       ],
-      "start": "2026-12-20T18:00:00+01:00",
+      "start": "2026-12-13T17:15:00+01:00",
       "state": "VERIFIED",
-      "summary": "easyCredit BBL: Basketball L\u00f6wen Braunschweig vs ratiopharm ulm",
-      "game_key": "easyCredit BBL|Basketball L\u00f6wen Braunschweig|ratiopharm ulm|2026-12-20T17:00Z",
-      "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da",
+      "summary": "Lega Basket Serie A: Virtus Costa Bologna vs APU Old Wild West Udine",
+      "game_key": "Lega Basket Serie A|APU Old Wild West Udine|Virtus Costa Bologna|2026-12-13T16:15Z",
+      "url": "https://www.youtube.com/watch?v=7Og_YOjBeg4",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -127,13 +73,256 @@
       "direct_links": [
         {
           "source": "",
-          "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da"
+          "url": "https://www.youtube.com/watch?v=7Og_YOjBeg4"
         }
       ],
-      "source_reference": "https://www.dyn.sport/deinsender/dyn-sport-mix/",
+      "source_reference": "https://www.legabasket.it/game/25440/virtus-costa-bologna-apu-old-wild-west-udine",
       "access": "Free",
-      "validated_at": "2026-12-11T01:51:40Z",
-      "validation_notes": "Dyn Sport Mix official Basketball free-games list names 'So. 20.12.2026, 18:00 Uhr \u00b7 easyCredit BBL Basketball L\u00f6wen Braunschweig \u2013 ratiopharm ulm' and states 'Live bei Dyn und bei allen Dyn Sport Mix Partnern'. Dyn Sport Mix is kostenfrei/ohne Abo and carried on Pluto TV; direct link is the official Dyn Sport Mix Pluto TV channel URL published on the same page. Official club and league schedules confirm 20.12.2026 18:00 CET."
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @legabasket video 'LIVE | Virtus Costa Bologna vs APU Old Wild West Udine | Serie A SisalClub 2026/27 | GameDay 11' with scheduled_start 2026-12-13T17:15:00+00:00. legabasket.it confirms GameDay 11 fixture 13.12.2026 ore 17:15. @legabasket is an approved channel that streams full Serie A games live free."
+    },
+    {
+      "league": "Lega Basket Serie A",
+      "teams": [
+        "Openjobmetis Varese",
+        "Maxima Roma"
+      ],
+      "start": "2026-12-13T11:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "Lega Basket Serie A: Openjobmetis Varese vs Maxima Roma",
+      "game_key": "Lega Basket Serie A|Maxima Roma|Openjobmetis Varese|2026-12-13T10:00Z",
+      "url": "https://www.youtube.com/watch?v=_g5_ahbDul0",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=_g5_ahbDul0"
+        }
+      ],
+      "source_reference": "https://www.legabasket.it/game/25447/openjobmetis-varese-maxima-roma",
+      "access": "Free",
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @legabasket video '\ud83d\udd34 LIVE | Pallacanestro Varese - Maxima Roma | 11\u00aa Giornata SerieA SisalClub 26/27' with scheduled_start 2026-12-13T10:30:00+00:00. legabasket.it confirms GameDay 11 fixture 13.12.2026 ore 11:00. Early tip permitted for an approved official league channel."
+    },
+    {
+      "league": "PGE Basket Liga",
+      "teams": [
+        "Energa Trefl Sopot",
+        "PGE Start Lublin"
+      ],
+      "start": "2026-12-12T19:45:00+01:00",
+      "state": "VERIFIED",
+      "summary": "PGE Basket Liga: Energa Trefl Sopot vs PGE Start Lublin",
+      "game_key": "PGE Basket Liga|Energa Trefl Sopot|PGE Start Lublin|2026-12-12T18:45Z",
+      "url": "https://www.youtube.com/watch?v=WcD-q_IPDKU",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=WcD-q_IPDKU"
+        }
+      ],
+      "source_reference": "https://plk.pl/mecz/223540/energa-trefl-sopot-vs-pge-start-lublin",
+      "access": "Free",
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @basketliga video 'OBEJRZYJ NA \u017bYWO \ud83d\udd25 Energa Trefl Sopot - PGE Start Lublin | 12.12.2026 / 19:45' with scheduled_start 2026-12-12T18:45:00+00:00. plk.pl/terminarz (Round 10) marks this exact fixture 12.12 19:45 TV=YouTube, satisfying the league's free-Youtube-per-game rule."
+    },
+    {
+      "league": "PGE Basket Liga",
+      "teams": [
+        "MKS D\u0105browa G\u00f3rnicza",
+        "Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski"
+      ],
+      "start": "2026-12-13T15:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "PGE Basket Liga: MKS D\u0105browa G\u00f3rnicza vs Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski",
+      "game_key": "PGE Basket Liga|MKS D\u0105browa G\u00f3rnicza|Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski|2026-12-13T14:00Z",
+      "url": "https://www.youtube.com/watch?v=HozCtUE4i6E",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=HozCtUE4i6E"
+        }
+      ],
+      "source_reference": "https://plk.pl/mecz/223535/mks-dabrowa-gornicza-vs-tasomix-rosiek-stal-ostrow-wielkopolski",
+      "access": "Free",
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @basketliga video 'OBEJRZYJ NA \u017bYWO \ud83d\udd25 MKS D\u0105browa G\u00f3rnicza - Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski | 13.12.2026 15:00' with scheduled_start 2026-12-13T14:00:00+00:00. plk.pl/terminarz (Round 10) marks this exact fixture 13.12 15:00 TV=YouTube, satisfying the free-Youtube-per-game rule."
+    },
+    {
+      "league": "Toyota 2. DBBL",
+      "teams": [
+        "Lou's Foodtruck MTV Stuttgart",
+        "Rhein-Main Baskets"
+      ],
+      "start": "2026-12-12T19:30:00+01:00",
+      "state": "VERIFIED",
+      "summary": "Toyota 2. DBBL: Lou's Foodtruck MTV Stuttgart vs Rhein-Main Baskets",
+      "game_key": "Toyota 2. DBBL|Lou's Foodtruck MTV Stuttgart|Rhein-Main Baskets|2026-12-12T18:30Z",
+      "url": "https://www.youtube.com/watch?v=IMwJyhCT4-s",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=IMwJyhCT4-s"
+        }
+      ],
+      "source_reference": "https://toyota-dbbl.de/",
+      "access": "Free",
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @dbblbasketball video '10. Spieltag: Lou's Foodtruck MTV Stuttgart vs. Rhein-Main Baskets' scheduled_start 2026-12-12T18:20:00+00:00. toyota-dbbl.de post 11.12.2026: 'Stuttgart gegen die Rhein-Main Baskets beginnt erst um 19:30 Uhr' and 'Alle Spiele live und kostenlos auf dem offiziellen YouTube-Kanal der Toyota DBBL' (2. DBBL free)."
+    },
+    {
+      "league": "Toyota 2. DBBL",
+      "teams": [
+        "BG 89 AVIDES Hurricanes",
+        "BG74 Veilchen Ladies G\u00f6ttingen"
+      ],
+      "start": "2026-12-12T18:20:00+01:00",
+      "state": "VERIFIED",
+      "summary": "Toyota 2. DBBL: BG 89 AVIDES Hurricanes vs BG74 Veilchen Ladies G\u00f6ttingen",
+      "game_key": "Toyota 2. DBBL|BG 89 AVIDES Hurricanes|BG74 Veilchen Ladies G\u00f6ttingen|2026-12-12T17:20Z",
+      "url": "https://www.youtube.com/watch?v=SwMk7A2dx0E",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=SwMk7A2dx0E"
+        }
+      ],
+      "source_reference": "https://toyota-dbbl.de/",
+      "access": "Free",
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @dbblbasketball video '20. Spieltag: BG 89 AVIDES Hurricanes vs. BG74 Veilchen Ladies G\u00f6ttingen' scheduled_start 2026-12-12T17:20:00+00:00. toyota-dbbl.de post 11.12.2026 names this Saturday game and states all 2. DBBL games are 'live und kostenlos auf dem offiziellen YouTube-Kanal der Toyota DBBL'."
+    },
+    {
+      "league": "Toyota 2. DBBL",
+      "teams": [
+        "WINGS Leverkusen",
+        "UBC M\u00fcnster"
+      ],
+      "start": "2026-12-12T17:50:00+01:00",
+      "state": "VERIFIED",
+      "summary": "Toyota 2. DBBL: WINGS Leverkusen vs UBC M\u00fcnster",
+      "game_key": "Toyota 2. DBBL|UBC M\u00fcnster|WINGS Leverkusen|2026-12-12T16:50Z",
+      "url": "https://www.youtube.com/watch?v=h1d0k9ifS98",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=h1d0k9ifS98"
+        }
+      ],
+      "source_reference": "https://toyota-dbbl.de/",
+      "access": "Free",
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @dbblbasketball video '10. Spieltag: WINGS Leverkusen vs. UBC M\u00fcnster' scheduled_start 2026-12-12T16:50:00+00:00. Both clubs are Toyota 2. DBBL Nord; toyota-dbbl.de states all 2. DBBL games are live and free on the official Toyota DBBL YouTube channel."
+    },
+    {
+      "league": "Toyota 2. DBBL",
+      "teams": [
+        "ChemCats Chemnitz",
+        "SCALA Hamburg"
+      ],
+      "start": "2026-12-12T17:50:00+01:00",
+      "state": "VERIFIED",
+      "summary": "Toyota 2. DBBL: ChemCats Chemnitz vs SCALA Hamburg",
+      "game_key": "Toyota 2. DBBL|ChemCats Chemnitz|SCALA Hamburg|2026-12-12T16:50Z",
+      "url": "https://www.youtube.com/watch?v=JQ09F5WKYVU",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=JQ09F5WKYVU"
+        }
+      ],
+      "source_reference": "https://toyota-dbbl.de/",
+      "access": "Free",
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @dbblbasketball video '10. Spieltag: ChemCats Chemnitz vs. SCALA Hamburg' scheduled_start 2026-12-12T16:50:00+00:00. League game carried on the free official Toyota DBBL YouTube channel, which the league states streams all 2. DBBL games live and kostenlos."
+    },
+    {
+      "league": "Toyota 2. DBBL",
+      "teams": [
+        "TSV 1880 Wasserburg",
+        "Falcons Bad Homburg"
+      ],
+      "start": "2026-12-13T16:30:00+01:00",
+      "state": "VERIFIED",
+      "summary": "Toyota 2. DBBL: TSV 1880 Wasserburg vs Falcons Bad Homburg",
+      "game_key": "Toyota 2. DBBL|Falcons Bad Homburg|TSV 1880 Wasserburg|2026-12-13T15:30Z",
+      "url": "https://www.youtube.com/watch?v=5kUcajFGfVw",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=5kUcajFGfVw"
+        }
+      ],
+      "source_reference": "https://toyota-dbbl.de/",
+      "access": "Free",
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @dbblbasketball video '10. Spieltag: TSV 1880 Wasserburg vs. Falcons Bad Homburg' scheduled_start 2026-12-13T15:20:00+00:00. toyota-dbbl.de post 11.12.2026: 'Bad Homburg Sonntag um 16:30 Uhr im Badria in Wasserburg' and all 2. DBBL games live and kostenlos on the official YouTube channel."
+    },
+    {
+      "league": "Toyota 2. DBBL",
+      "teams": [
+        "BBC Osnabr\u00fcck",
+        "New Basket 92 Oberhausen"
+      ],
+      "start": "2026-12-13T16:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "Toyota 2. DBBL: BBC Osnabr\u00fcck vs New Basket 92 Oberhausen",
+      "game_key": "Toyota 2. DBBL|BBC Osnabr\u00fcck|New Basket 92 Oberhausen|2026-12-13T15:00Z",
+      "url": "https://www.youtube.com/watch?v=A5EonCa2o0g",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=A5EonCa2o0g"
+        }
+      ],
+      "source_reference": "https://toyota-dbbl.de/",
+      "access": "Free",
+      "validated_at": "2026-12-12T01:49:42Z",
+      "validation_notes": "phase0-evidence.json (recorded 2026-12-12T01:49:46Z) @dbblbasketball video '10. Spieltag: BBC Osnabr\u00fcck vs. New Basket 92 Oberhausen' scheduled_start 2026-12-13T14:50:00+00:00. toyota-dbbl.de post 11.12.2026: 'Am Sonntag um 16 Uhr geht es zum BBC Osnabr\u00fcck' (2. DBBL Nord), and all 2. DBBL games are live and kostenlos on the official channel."
     }
   ]
 }
