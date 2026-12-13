@@ -1,10 +1,10 @@
 {
   "audit": {
-    "inconclusive": 99,
-    "judged": 73,
+    "inconclusive": 103,
+    "judged": 77,
     "precision": 1.0,
-    "rows": 172,
-    "verified": 73,
+    "rows": 180,
+    "verified": 77,
     "wrong": 0
   },
   "derived": true,
@@ -225,7 +225,7 @@
     "observation_named": 5,
     "outcome_only_named": 46,
     "recall": 0.824,
-    "rows": 60239,
+    "rows": 60241,
     "unattributed_urls": 7116,
     "unique_games": 7224,
     "unverifiable": 9,
@@ -241,47 +241,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-13T00:26Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 172,
-    "candidates_rows": 60239,
+    "audit_rows": 180,
+    "candidates_rows": 60241,
     "fixtures_rows": 191
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 1139,
-      "run_id": "2026-12-09T23:35Z",
-      "unique_games": 1116
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 3,
-      "missed": 3,
-      "recall": 0.0,
-      "rows": 215,
-      "run_id": "2026-12-09T23:38Z",
-      "unique_games": 120
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -485,7 +451,41 @@
       "rows": 43,
       "run_id": "2026-12-13T00:25Z",
       "unique_games": 29
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 2,
+      "run_id": "2026-12-13T00:33Z",
+      "unique_games": 2
+    },
+    {
+      "audit": {
+        "inconclusive": 4,
+        "judged": 4,
+        "precision": 1.0,
+        "rows": 8,
+        "verified": 4,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-13T00:34Z",
+      "unique_games": 0
     }
   ],
-  "ts": "2026-12-13T00:26:22.744918+00:00"
+  "ts": "2026-12-13T00:34:11.526391+00:00"
 }
