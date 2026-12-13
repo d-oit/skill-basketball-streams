@@ -9,8 +9,10 @@ announcements are found instead of hoped for.
 
 Two modes, both offline and stdlib-only:
 
-* **expand** (Phase 0 input): merge per-fixture queries into a base list,
-  deduped, capped — so a 60-game window cannot buy 120 searches on a free tier.
+* **expand** (Phase 0 input): take fixtures inside a forward time window,
+  merge their queries into a base list, dedupe and cap — so an accumulated
+  fixture ledger cannot spend a 12-query budget on games played months ago,
+  and a 60-game window cannot buy 120 searches on a free tier.
 * **suggest** (self-improvement input): for fixtures no ledger row covers,
   propose the queries that would have asked for them.
 
@@ -33,10 +35,12 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 DEFAULT_PER_GAME = 2
 DEFAULT_CAP = 12
+DEFAULT_FIXTURE_WINDOW_DAYS = 10
 
 
 def _patterns(teams: list[str], league: str) -> list[str]:
@@ -48,6 +52,57 @@ def _patterns(teams: list[str], league: str) -> list[str]:
     else:
         queries.append(f"{home} {away} live stream basketball")
     return queries
+
+
+def _fixture_start(value: object) -> datetime | None:
+    """Parse a fixture's `start` as an instant, tolerating a trailing Z."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    raw = value.strip()
+    if raw.endswith("Z"):
+        raw = raw[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(raw)
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo else parsed.replace(tzinfo=timezone.utc)
+
+
+def fresh_fixtures(
+    fixtures: list[dict],
+    *,
+    now: datetime,
+    days: int = DEFAULT_FIXTURE_WINDOW_DAYS,
+) -> list[dict]:
+    """Fixtures that can still be played, oldest first inside the window.
+
+    `fixtures.jsonl` is an idempotent append of every window a run has ever
+    fetched, so its first rows are games from months ago. Passing it whole to
+    a capped query builder spends the whole budget on finished games. Measured
+    2026-12-13: the four games named by that day's fixture-derived candidates
+    had all been played in October, and all three fresh runs read `recall=0.0`.
+
+    The window is `[start of now's UTC day, start + days + 1)`. It matches
+    `fixtures.py::in_window`, which is what wrote the rows in the first place.
+    A fixture with no parseable `start` is dropped, never guessed, and ties are
+    broken by file order so the result is deterministic.
+    """
+    if days < 0:
+        raise ValueError(f"fixture window days must be >= 0, got {days}")
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    now = now.astimezone(timezone.utc)
+    start_of_day = now.replace(hour=0, minute=0, second=0, microsecond=0)
+    end = start_of_day + timedelta(days=days + 1)
+    selected: list[tuple[datetime, int, dict]] = []
+    for index, fixture in enumerate(fixtures):
+        if not isinstance(fixture, dict):
+            continue
+        start = _fixture_start(fixture.get("start"))
+        if start is not None and start_of_day <= start < end:
+            selected.append((start, index, fixture))
+    selected.sort(key=lambda item: (item[0], item[1]))
+    return [fixture for _, _, fixture in selected]
 
 
 def _round_robin_by_source(fixtures: list[dict]) -> list[dict]:
@@ -103,7 +158,9 @@ def expand_queries_tagged(
     was zero BCL games out of 84 fixtures despite 496 BCL search hits.
 
     The cap counts fixture-derived queries only: the base list is the
-    operator's explicit intent and is never truncated.
+    operator's explicit intent and is never truncated. Callers must pass
+    time-relevant fixtures (see `fresh_fixtures`); this function deliberately
+    does not read the clock, so a replay stays deterministic.
 
     **Ambiguity is never guessed.** Two fixtures can generate the same query
     text (same teams, different dates, or a capped window repeating a pairing).
@@ -257,10 +314,30 @@ def main() -> None:
                         help="suggest queries for fixtures the ledger misses")
     parser.add_argument("--per-game", type=int, default=DEFAULT_PER_GAME)
     parser.add_argument("--cap", type=int, default=DEFAULT_CAP)
+    parser.add_argument(
+        "--fixture-window-days", type=int, default=DEFAULT_FIXTURE_WINDOW_DAYS,
+        help="only fixtures starting in this forward window feed queries "
+             f"(default: {DEFAULT_FIXTURE_WINDOW_DAYS}); --suggest keeps all rows",
+    )
+    parser.add_argument("--now", help="ISO-8601 override for the window (tests)")
     parser.add_argument("--out", help="write queries/suggestions here (default: stdout)")
     parser.add_argument("--json", action="store_true",
                         help="payload on stdout as JSON")
     args = parser.parse_args()
+
+    if args.fixture_window_days < 0:
+        print("FAIL: queries: --fixture-window-days must be >= 0", file=sys.stderr)
+        sys.exit(2)
+    if args.now:
+        try:
+            now = datetime.fromisoformat(args.now.replace("Z", "+00:00"))
+        except ValueError:
+            print(f"FAIL: queries: --now {args.now!r} is not ISO-8601", file=sys.stderr)
+            sys.exit(2)
+        if now.tzinfo is None:
+            now = now.replace(tzinfo=timezone.utc)
+    else:
+        now = datetime.now(timezone.utc)
 
     if not args.fixtures:
         print("FAIL: queries: --fixtures is required", file=sys.stderr)
@@ -326,8 +403,11 @@ def main() -> None:
         except OSError as exc:
             print(f"FAIL: queries: {args.base}: {exc}", file=sys.stderr)
             sys.exit(2)
+    fresh = fresh_fixtures(
+        fixtures, now=now, days=args.fixture_window_days
+    )
     queries, query_context = expand_queries_tagged(
-        base, fixtures, per_game=args.per_game, cap=args.cap
+        base, fresh, per_game=args.per_game, cap=args.cap
     )
     if args.out:
         Path(args.out).write_text(
@@ -350,7 +430,9 @@ def main() -> None:
     derived = sum(1 for q in queries if q.casefold() not in base_keys)
     print(
         f"OK: queries: {len(queries)} querie(s) "
-        f"({derived} fixture-derived) from {len(fixtures)} fixture(s)",
+        f"({derived} fixture-derived) from {len(fresh)} fresh of "
+        f"{len(fixtures)} fixture(s) in the "
+        f"{args.fixture_window_days}-day window",
         file=sys.stderr,
     )
 

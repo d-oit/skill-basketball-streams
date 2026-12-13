@@ -9,17 +9,26 @@ import collections
 import json
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from queries import expand_queries, suggest_for_unseen
+from queries import expand_queries, fresh_fixtures, suggest_for_unseen
 
 ROOT = Path(__file__).resolve().parent.parent
+NOW = "2026-12-13T00:00Z"
+START = "2026-12-13T18:00Z"
+STALE = "2026-10-06T18:00Z"
 
 
-def _fixture(teams, league="BBL", key="K"):
-    return {"league": league, "teams": list(teams), "game_key": key}
+def _fixture(teams, league="BBL", key="K", *, start=START):
+    return {
+        "league": league,
+        "teams": list(teams),
+        "game_key": key,
+        "start": start,
+    }
 
 
 class TestExpandQueries:
@@ -100,7 +109,7 @@ class TestQueriesCli:
         )
         result = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "queries.py"),
-             "--fixtures", str(fixtures)],
+             "--fixtures", str(fixtures), "--now", NOW],
             capture_output=True, text=True, cwd=str(ROOT),
         )
         assert result.returncode == 0, result.stderr
@@ -108,7 +117,7 @@ class TestQueriesCli:
         # Payload on stdout must stay parseable: JSON mode is exact.
         as_json = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "queries.py"),
-             "--fixtures", str(fixtures), "--json"],
+             "--fixtures", str(fixtures), "--now", NOW, "--json"],
             capture_output=True, text=True, cwd=str(ROOT),
         )
         assert json.loads(as_json.stdout)["queries"]
@@ -200,7 +209,7 @@ class TestQueryIdentity:
         )
         result = subprocess.run(
             [sys.executable, str(ROOT / "scripts" / "queries.py"),
-             "--fixtures", str(fixtures), "--json"],
+             "--fixtures", str(fixtures), "--now", NOW, "--json"],
             capture_output=True, text=True, cwd=str(ROOT),
         )
         assert result.returncode == 0, result.stderr
@@ -256,3 +265,80 @@ class TestTheCapDoesNotStarveASource:
         ]
         _, context = expand_queries_tagged([], fixtures, cap=12)
         assert "K1" in {item["game_key"] for item in context.values()}
+
+
+class TestTheFixtureWindow:
+    """The telemetry fixture file is history, not today's schedule.
+
+    `fixtures.py` appends every observed window idempotently, so on 2026-12-13
+    its first rows were games played in October. Round-robin made that worse:
+    both leagues got a turn, but both turns went to finished games. All three
+    fresh runs after #118 read `recall=0.0` because Phase 0 asked about games
+    that could no longer be watched. Freshness must be decided before the cap.
+    """
+
+    NOW_DT = datetime.fromisoformat(NOW.replace("Z", "+00:00"))
+
+    def test_a_stale_fixture_cannot_take_a_query_slot(self):
+        from queries import expand_queries_tagged
+
+        fixtures = [
+            dict(_fixture(["Old BCL H", "Old BCL A"], "BCL", "BCL|old", start=STALE),
+                 source="bcl"),
+            dict(_fixture(["Old BBL H", "Old BBL A"], "BBL", "BBL|old", start=STALE),
+                 source="bbl"),
+            dict(_fixture(["New BCL H", "New BCL A"], "BCL", "BCL|new"),
+                 source="bcl"),
+            dict(_fixture(["New BBL H", "New BBL A"], "BBL", "BBL|new"),
+                 source="bbl"),
+        ]
+        queries, context = expand_queries_tagged(
+            [], fresh_fixtures(fixtures, now=self.NOW_DT), cap=12
+        )
+        text = " ".join(queries)
+        assert "Old" not in text
+        assert {"BCL|new", "BBL|new"} <= {
+            item["game_key"] for item in context.values()
+        }
+
+    def test_unsortable_and_out_of_window_starts_are_dropped(self):
+        fixtures = [
+            _fixture(["Before", "H"], key="before", start="2026-12-12T23:59Z"),
+            _fixture(["Today", "H"], key="today", start=START),
+            _fixture(["Edge", "H"], key="edge", start="2026-12-23T23:59Z"),
+            _fixture(["After", "H"], key="after", start="2026-12-24T00:00Z"),
+            _fixture(["Broken", "H"], key="broken", start="not-a-date"),
+            {"league": "BBL", "teams": ["Missing", "H"], "game_key": "missing"},
+        ]
+        keys = [
+            item["game_key"]
+            for item in fresh_fixtures(fixtures, now=self.NOW_DT)
+        ]
+        assert keys == ["today", "edge"]
+
+    def test_oldest_first_then_file_order_for_ties(self):
+        fixtures = [
+            _fixture(["Late", "H"], key="late", start="2026-12-20T18:00Z"),
+            _fixture(["Early", "H"], key="early", start=START),
+            _fixture(["Tie A", "H"], key="tie-a", start=START),
+            _fixture(["Tie B", "H"], key="tie-b", start=START),
+        ]
+        keys = [
+            item["game_key"]
+            for item in fresh_fixtures(fixtures, now=self.NOW_DT)
+        ]
+        assert keys == ["early", "tie-a", "tie-b", "late"]
+
+    def test_cli_refuses_a_negative_window(self, tmp_path):
+        fixtures = tmp_path / "fixtures.jsonl"
+        fixtures.write_text(
+            json.dumps(_fixture(["A", "B"])) + "\n", encoding="utf-8"
+        )
+        result = subprocess.run(
+            [sys.executable, str(ROOT / "scripts" / "queries.py"),
+             "--fixtures", str(fixtures), "--now", NOW,
+             "--fixture-window-days", "-1"],
+            capture_output=True, text=True, cwd=str(ROOT),
+        )
+        assert result.returncode == 2
+        assert "--fixture-window-days must be >= 0" in result.stderr

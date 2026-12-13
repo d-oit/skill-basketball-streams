@@ -107,6 +107,23 @@
   verbatim same-run evidence is the agent's Check 6/7 proof for exactly the
   URLs named there, cited with its `recorded_at`. Eval case 52.
 
+## [1.14.5] - 2026-12-13
+
+### Fixed
+
+- **Phase 0 spent its query budget on games played two months ago.** The
+  telemetry `fixtures.jsonl` is an idempotent append of every 10-day window
+  ever fetched, so #120's round-robin gave each league a turn — to the
+  *oldest* row in each source. The three real runs after #118 (2026-12-11,
+  12-12 and 12-13) named only October games and all read `recall=0.0`
+  (eligible 4/5/4). `fresh_fixtures()` now keeps only the forward window
+  `fixtures.py` fetched (`[start of today UTC, +days+1)`, default 10) and
+  sorts oldest-first before the cap; a fixture with no parseable `start` is
+  dropped rather than guessed. Replaying the real 2026-12-13 fixture file
+  now yields 12 queries naming six games — three BBL and three BCL, all
+  inside the current window. `--suggest` still sees the whole history,
+  because self-improvement needs every missed game, not just today's.
+
 ## [1.14.4] - 2026-12-09
 
 ### Fixed

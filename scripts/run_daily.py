@@ -14,6 +14,7 @@ Usage:
     python3 scripts/run_daily.py --dest .tmp/telemetry --dry-run
     python3 scripts/run_daily.py --dest .tmp/telemetry --run-id 2026-09-14T08:30Z
     python3 scripts/run_daily.py --queries queries.txt --backend tinyfish
+    python3 scripts/run_daily.py --fixtures fixtures.jsonl --fixture-window-days 10
     python3 scripts/run_daily.py --check-backends   # offline CI preflight
 
 Streams:
@@ -55,7 +56,11 @@ try:  # direct CLI execution: `python3 scripts/run_daily.py`
     from youtube_tab import (  # noqa: E402
         discover_handles_from_urls as _discover_youtube_expanded,
     )
-    from queries import expand_queries_tagged as _expand_queries  # noqa: E402
+    from queries import (  # noqa: E402
+        DEFAULT_FIXTURE_WINDOW_DAYS,
+        expand_queries_tagged as _expand_queries,
+        fresh_fixtures as _fresh_fixtures,
+    )
 except ImportError:  # imported as a package module, e.g. scripts.run_daily
     from scripts.candidates import (  # type: ignore[no-redef]
         DEFAULT_LEDGER,
@@ -71,7 +76,9 @@ except ImportError:  # imported as a package module, e.g. scripts.run_daily
         discover_handles_from_urls as _discover_youtube_expanded,
     )
     from scripts.queries import (  # type: ignore[no-redef]
+        DEFAULT_FIXTURE_WINDOW_DAYS,
         expand_queries_tagged as _expand_queries,
+        fresh_fixtures as _fresh_fixtures,
     )
 
 DEFAULT_QUERIES = (
@@ -1132,6 +1139,11 @@ def main() -> None:
         help="max fixture-derived queries merged into the run (default: 12)",
     )
     parser.add_argument(
+        "--fixture-window-days", type=int, default=DEFAULT_FIXTURE_WINDOW_DAYS,
+        help="only fixtures starting in this forward window may take a "
+             f"fixture query slot (default: {DEFAULT_FIXTURE_WINDOW_DAYS})",
+    )
+    parser.add_argument(
         "--experiments",
         help="query-experiments JSONL (scripts/query_experiments.py persist output): "
              "a capped canary runs after the baseline/fixture pass with the same "
@@ -1161,6 +1173,13 @@ def main() -> None:
              "deterministic, so a CI preflight can gate on it",
     )
     args = parser.parse_args()
+
+    if args.fixture_window_days < 0:
+        print(
+            "FAIL: run_daily: --fixture-window-days must be >= 0",
+            file=sys.stderr,
+        )
+        sys.exit(2)
 
     # A scheduled run with no search backend configured at all is a configuration
     # fault, not a quiet day: it would look exactly like "no streams announced
@@ -1281,13 +1300,18 @@ def main() -> None:
         except OSError as exc:
             print(f"FAIL: run_daily: {args.fixtures}: {exc}", file=sys.stderr)
             sys.exit(2)
+        all_fixtures = len(fixture_rows)
+        fixture_rows = _fresh_fixtures(
+            fixture_rows, now=now, days=args.fixture_window_days
+        )
         before = len(queries)
         queries, query_context = _expand_queries(
             queries, fixture_rows, cap=max(0, args.fixture_cap)
         )
         print(
             f"OK: run_daily: merged {len(queries) - before} fixture-derived "
-            f"queries from {len(fixture_rows)} fixture(s) "
+            f"queries from {len(fixture_rows)} fresh of {all_fixtures} "
+            f"fixture(s) in the {args.fixture_window_days}-day window "
             f"({len(query_context)} carry a game identity)",
             file=sys.stderr,
         )

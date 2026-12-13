@@ -620,16 +620,29 @@ games from each side. Candidate rows also carry the result's `title`: the
 team check may read it as well as the URL, and a `game_key` without the text
 that justified it is a claim without its evidence.
 
-**The replay, as of 2026-12-09 (not a production result).** No daily run has
-happened since the change — GitHub has been running the 08:30 UTC cron 12+
-hours late, so the telemetry branch still carries the 2026-12-08 snapshot.
-Applying the new attribution to the *real recorded* fixture-derived queries
-names games and moves `recall` from `0.882` to `0.811`, with
-`observation_named=3` against `outcome_only_named=34`. The bias falls but does
-not vanish in a replay, because the historical ledger cannot be re-attributed
-for queries that were never issued. BBL rows cannot be validated this way at
-all: those queries were previously capped out. The next real run is the first
-measurement.
+**The replay was a mechanism check, not a production result.** Applying the
+new attribution to the *real recorded* fixture-derived queries moved `recall`
+from `0.882` to `0.811`, with `observation_named=3` against
+`outcome_only_named=34`. The bias did not vanish, because a historical ledger
+cannot be re-attributed for queries that were never issued, and BBL rows could
+not be validated at all: those queries were previously capped out.
+
+**The first real runs arrived, and all three read zero.** On 2026-12-11, 12-12
+and 12-13 the fresh fixture-derived candidates named only games played on
+2026-10-05…10-11 — two months finished — and each run reported
+`recall=0.0` over 4, 5 and 4 eligible games. The cumulative
+`recall=0.824 (42/51)` in `metrics.json` is not the number to watch: it is
+dominated by historically attributed rows (`observation_named=5`,
+`outcome_only_named=46`). The defect was the *input* to the cap, not the
+attribution: `fixtures.jsonl` appends every 10-day window idempotently, and
+after interleaving by source the cap gave each league a turn — to its oldest
+row. `fresh_fixtures()` now applies the same forward window the fixture
+fetcher used before round-robin and cap, drops rows with no parseable `start`,
+and orders the survivors oldest-first. Replaying the real 2026-12-13 fixture
+file now produces 12 queries naming six games — three BBL and three BCL, all
+inside the current window. `--suggest` still sees every historical fixture:
+self-improvement needs the misses, not just today's fixtures. The next real
+run is the first production measurement of the fixed input path.
 
 `recall_metrics` now excludes URL-only buckets, reports them as
 `unattributed_urls`, and additionally separates games named by an **observation**
