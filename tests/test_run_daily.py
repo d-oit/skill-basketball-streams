@@ -1275,6 +1275,7 @@ class TestFixtureFlags:
                     "league": "BBL",
                     "teams": ["ALBA Berlin", "Bayern"],
                     "game_key": "BBL|A|B|t",
+                    "start": TS,
                 }
             )
             + "\n",
@@ -1284,6 +1285,8 @@ class TestFixtureFlags:
             [
                 "--fixtures",
                 str(fixtures),
+                "--now",
+                TS,
                 "--backend",
                 "direct-list",
                 "--dry-run",
@@ -1292,7 +1295,58 @@ class TestFixtureFlags:
             ]
         )
         assert result.returncode in (0, 1), result.stderr
-        assert "fixture-derived" in result.stderr
+        assert "merged 2 fixture-derived" in result.stderr
+
+    def test_a_stale_fixture_cannot_take_a_query_slot(self, tmp_path):
+        fixtures = tmp_path / "fixtures.jsonl"
+        fixtures.write_text(
+            json.dumps(
+                {
+                    "league": "BBL",
+                    "teams": ["ALBA Berlin", "Bayern"],
+                    "game_key": "BBL|A|B|old",
+                    "start": "2026-10-06T18:00Z",
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        result = _run(
+            [
+                "--fixtures",
+                str(fixtures),
+                "--now",
+                TS,
+                "--backend",
+                "direct-list",
+                "--dry-run",
+                "--run-id",
+                RUN_ID,
+            ]
+        )
+        assert result.returncode in (0, 1), result.stderr
+        assert "merged 0 fixture-derived" in result.stderr
+        assert "0 fresh of 1 fixture(s)" in result.stderr
+
+    def test_a_negative_window_is_a_usage_error(self, tmp_path):
+        fixtures = tmp_path / "fixtures.jsonl"
+        fixtures.write_text(
+            json.dumps({"league": "BBL", "teams": ["A", "B"], "start": TS}) + "\n",
+            encoding="utf-8",
+        )
+        result = _run(
+            [
+                "--fixtures",
+                str(fixtures),
+                "--now",
+                TS,
+                "--fixture-window-days",
+                "-1",
+                "--dry-run",
+            ]
+        )
+        assert result.returncode == 2
+        assert "--fixture-window-days must be >= 0" in result.stderr
 
 
 class TestPhaseZeroGameIdentity:
