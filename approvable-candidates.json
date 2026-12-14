@@ -4,12 +4,12 @@
       "league": "EuroLeague",
       "teams": [
         "Panathinaikos AKTOR Athen",
-        "Roter Stern Meridianbet Belgrad"
+        "Crvena Zvezda Meridianbet Belgrad"
       ],
-      "start": "2026-12-16T19:00:00+01:00",
+      "start": "2026-12-16T20:15:00+01:00",
       "state": "VERIFIED",
-      "summary": "EuroLeague: Panathinaikos AKTOR Athen vs Roter Stern Meridianbet Belgrad",
-      "game_key": "EuroLeague|Panathinaikos AKTOR Athen|Roter Stern Meridianbet Belgrad|2026-12-16T18:00Z",
+      "summary": "EuroLeague: Panathinaikos AKTOR Athen vs Crvena Zvezda Meridianbet Belgrad",
+      "game_key": "EuroLeague|Crvena Zvezda Meridianbet Belgrad|Panathinaikos AKTOR Athen|2026-12-16T19:15Z",
       "url": "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e",
       "backend": "",
       "evidence": {
@@ -22,10 +22,10 @@
           "url": "https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e"
         }
       ],
-      "source_reference": "https://www.magenta.tv/sport",
+      "source_reference": "https://www.euroleaguebasketball.net/en/euroleague/game-center/2026-27/panathinaikos-aktor-athens-vs-crvena-zvezda-meridianbet-belgrade/E2026/170/",
       "access": "Free",
-      "validated_at": "2026-12-13T00:27:19Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-13T00:27:23.287597+00:00) renders https://www.magenta.tv/sport with markers KOSTENLOS=9 / OHNE LOGIN=9 and lists 'KID00765-TelekomBasketball4, Euroleague - LIVE: Panathinaikos AKTOR Athen - Roter Stern Meridianbet Belgrad, Mi. 16.12.: 19:00 - 22:20' under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT', with per-game link https://www.magenta.tv/tv/live-panathinaikos-aktor-athen-roter-stern-meridianbet-belgrad/0339960e. Official EuroLeague tip is 20:15 CET; the 19:00 listing is the pre-game build-up. Already on calendar as VERIFIED event u1684n17q9vn1hu8bdrre4n61g (created 2026-12-07)."
+      "validated_at": "2026-12-14T00:03:20Z",
+      "validation_notes": "Free per-game stream listed under magenta.tv/sport 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' (phase0-evidence.json, recorded 2026-12-14T00:03:23Z). EuroLeague game center confirms tip 2026-12-16 19:15 UTC = 20:15 CET, Round 17."
     },
     {
       "league": "EuroLeague",
@@ -49,10 +49,199 @@
           "url": "https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8"
         }
       ],
-      "source_reference": "https://www.magenta.tv/sport",
+      "source_reference": "https://www.euroleaguebasketball.net/en/euroleague/game-center/2026-27/fc-bayern-munich-panathinaikos-aktor-athens/E2026/179/",
       "access": "Free",
-      "validated_at": "2026-12-13T00:27:19Z",
-      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-13T00:27:23.287597+00:00) renders https://www.magenta.tv/sport with markers KOSTENLOS=9 / OHNE LOGIN=9 and lists 'KID00765-TelekomBasketball4, LIVE: FC Bayern M\u00fcnchen - Panathinaikos AKTOR Athen, Fr. 18.12.: 18:30 - 21:55' under the free block, with per-game link https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8. Official tip 20:00 CET on 2026-12-18. Already on calendar as VERIFIED event 1qdmjq7l4c3arcvpkvd0qe2038."
+      "validated_at": "2026-12-14T00:03:20Z",
+      "validation_notes": "Free per-game stream under the magenta.tv/sport 'KOSTENLOS & OHNE LOGIN' block (phase0-evidence.json, recorded 2026-12-14T00:03:23Z). EuroLeague game center and FC Bayern schedule confirm 2026-12-18 19:00 UTC = 20:00 CET, Round 18."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Fenerbahce Tarfin",
+        "Tango Bourges Basket"
+      ],
+      "start": "2026-12-16T18:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Fenerbahce Tarfin vs Tango Bourges Basket",
+      "game_key": "EuroLeague Women|Fenerbahce Tarfin|Tango Bourges Basket|2026-12-16T17:00Z",
+      "url": "https://www.youtube.com/watch?v=7Iuj3YIN44w",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=7Iuj3YIN44w"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-12-14T00:03:20Z",
+      "validation_notes": "Free live on approved @EuroLeagueWomen YouTube; FIBA where-to-watch lists Germany as having no rights holder. phase0-evidence.json (recorded 2026-12-14T00:03:23Z) confirms scheduled_start/is_live_now for watch?v=7Iuj3YIN44w (18:00 UTC -> 19:00 CET)."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Kibirkstis-TOKS",
+        "Galatasaray Cagdas Faktoring"
+      ],
+      "start": "2026-12-16T18:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Kibirkstis-TOKS vs Galatasaray Cagdas Faktoring",
+      "game_key": "EuroLeague Women|Galatasaray Cagdas Faktoring|Kibirkstis-TOKS|2026-12-16T17:00Z",
+      "url": "https://www.youtube.com/watch?v=6m8zzeHgK84",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=6m8zzeHgK84"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-12-14T00:03:20Z",
+      "validation_notes": "Free live on approved @EuroLeagueWomen YouTube; FIBA where-to-watch lists Germany as having no rights holder. phase0-evidence.json (recorded 2026-12-14T00:03:23Z) confirms scheduled_start/is_live_now for watch?v=6m8zzeHgK84 (18:00 UTC -> 19:00 CET)."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Flammes Carolo Basket",
+        "ZVVZ USK Praha"
+      ],
+      "start": "2026-12-16T19:30:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Flammes Carolo Basket vs ZVVZ USK Praha",
+      "game_key": "EuroLeague Women|Flammes Carolo Basket|ZVVZ USK Praha|2026-12-16T18:30Z",
+      "url": "https://www.youtube.com/watch?v=u8xIRxcmej4",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=u8xIRxcmej4"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-12-14T00:03:20Z",
+      "validation_notes": "Free live on approved @EuroLeagueWomen YouTube; FIBA where-to-watch lists Germany as having no rights holder. phase0-evidence.json (recorded 2026-12-14T00:03:23Z) confirms scheduled_start/is_live_now for watch?v=u8xIRxcmej4 (18:30 UTC -> 19:30 CET)."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Valencia Basket Club",
+        "Emlak Konut"
+      ],
+      "start": "2026-12-16T19:30:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Valencia Basket Club vs Emlak Konut",
+      "game_key": "EuroLeague Women|Emlak Konut|Valencia Basket Club|2026-12-16T18:30Z",
+      "url": "https://www.youtube.com/watch?v=qSQnEmBlNDU",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=qSQnEmBlNDU"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-12-14T00:03:20Z",
+      "validation_notes": "Free live on approved @EuroLeagueWomen YouTube; FIBA where-to-watch lists Germany as having no rights holder. phase0-evidence.json (recorded 2026-12-14T00:03:23Z) confirms scheduled_start/is_live_now for watch?v=qSQnEmBlNDU (18:30 UTC -> 19:30 CET)."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Basket Landes",
+        "Beretta Famila Schio"
+      ],
+      "start": "2026-12-16T19:30:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Basket Landes vs Beretta Famila Schio",
+      "game_key": "EuroLeague Women|Basket Landes|Beretta Famila Schio|2026-12-16T18:30Z",
+      "url": "https://www.youtube.com/watch?v=K8bn7v_Vzzo",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=K8bn7v_Vzzo"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-12-14T00:03:20Z",
+      "validation_notes": "Free live on approved @EuroLeagueWomen YouTube; FIBA where-to-watch lists Germany as having no rights holder. phase0-evidence.json (recorded 2026-12-14T00:03:23Z) confirms scheduled_start/is_live_now for watch?v=K8bn7v_Vzzo (18:30 UTC -> 19:30 CET)."
+    },
+    {
+      "league": "EuroLeague Women",
+      "teams": [
+        "Casademont Zaragoza",
+        "KKZ Crvena Zvezda"
+      ],
+      "start": "2026-12-16T20:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague Women: Casademont Zaragoza vs KKZ Crvena Zvezda",
+      "game_key": "EuroLeague Women|Casademont Zaragoza|KKZ Crvena Zvezda|2026-12-16T19:00Z",
+      "url": "https://www.youtube.com/watch?v=J0YXrYsPsdE",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.youtube.com/watch?v=J0YXrYsPsdE"
+        }
+      ],
+      "source_reference": "https://www.fiba.basketball/en/events/euroleague-women-26-27/news/where-to-watch-euroleague-women-2026-27",
+      "access": "Free",
+      "validated_at": "2026-12-14T00:03:20Z",
+      "validation_notes": "Free live on approved @EuroLeagueWomen YouTube; FIBA where-to-watch lists Germany as having no rights holder. phase0-evidence.json (recorded 2026-12-14T00:03:23Z) confirms scheduled_start/is_live_now for watch?v=J0YXrYsPsdE (19:00 UTC -> 20:00 CET)."
+    },
+    {
+      "league": "easyCredit BBL",
+      "teams": [
+        "Basketball L\u00f6wen Braunschweig",
+        "ratiopharm ulm"
+      ],
+      "start": "2026-12-20T18:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "easyCredit BBL: Basketball L\u00f6wen Braunschweig vs ratiopharm ulm",
+      "game_key": "easyCredit BBL|Basketball L\u00f6wen Braunschweig|ratiopharm ulm|2026-12-20T17:00Z",
+      "url": "https://pluto.tv/gsa/live-tv/6866525c8a412a0e95c438b4",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://pluto.tv/gsa/live-tv/6866525c8a412a0e95c438b4"
+        }
+      ],
+      "source_reference": "https://dyn.sport/deinsender/dyn-sport-mix/",
+      "access": "Free",
+      "validated_at": "2026-12-14T00:03:20Z",
+      "validation_notes": "Dyn official December 'Basketball Free Spiele' list names 'So. 20.12.2026, 18:00 Uhr - easyCredit BBL - Basketball L\u00f6wen Braunschweig - ratiopharm ulm'; the same dyn.sport page states Dyn Sport Mix is free on Pluto TV with no account and no Abo. Indexed Pluto channel URL is the sanctioned free-tier directLink."
     }
   ]
 }

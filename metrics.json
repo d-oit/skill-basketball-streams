@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 103,
+    "inconclusive": 110,
     "judged": 77,
     "precision": 1.0,
-    "rows": 180,
+    "rows": 187,
     "verified": 77,
     "wrong": 0
   },
@@ -201,8 +201,8 @@
     ]
   },
   "recall": {
-    "captured": 42,
-    "eligible": 56,
+    "captured": 48,
+    "eligible": 62,
     "missed": 14,
     "missed_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
@@ -220,13 +220,13 @@
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ],
-    "named_games": 114,
+    "named_games": 121,
     "observation_named": 10,
-    "outcome_only_named": 46,
-    "recall": 0.75,
-    "rows": 61491,
-    "unattributed_urls": 7234,
-    "unique_games": 7348,
+    "outcome_only_named": 52,
+    "recall": 0.774,
+    "rows": 61500,
+    "unattributed_urls": 7228,
+    "unique_games": 7349,
     "unverifiable": 14,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
@@ -245,30 +245,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-14T00:02Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 180,
-    "candidates_rows": 61491,
+    "audit_rows": 187,
+    "candidates_rows": 61500,
     "fixtures_rows": 191
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 1105,
-      "run_id": "2026-12-11T01:45Z",
-      "unique_games": 1082
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -489,7 +472,24 @@
       "rows": 160,
       "run_id": "2026-12-14T00:01Z",
       "unique_games": 32
+    },
+    {
+      "audit": {
+        "inconclusive": 7,
+        "judged": 0,
+        "precision": null,
+        "rows": 7,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 9,
+      "run_id": "2026-12-14T00:12Z",
+      "unique_games": 9
     }
   ],
-  "ts": "2026-12-14T00:02:19.985817+00:00"
+  "ts": "2026-12-14T00:12:58.689769+00:00"
 }
