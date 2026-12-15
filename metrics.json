@@ -202,8 +202,8 @@
   },
   "recall": {
     "captured": 48,
-    "eligible": 62,
-    "missed": 14,
+    "eligible": 63,
+    "missed": 15,
     "missed_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
@@ -211,6 +211,7 @@
       "BBL|BMA365 Bamberg Baskets|SYNTAINICS MBC|2026-10-10T16:30Z",
       "BBL|Basketball Löwen Braunschweig|MHP RIESEN Ludwigsburg|2026-10-11T13:00Z",
       "BBL|MHP RIESEN Ludwigsburg|Veolia Towers Hamburg|2026-12-18T19:00Z",
+      "Basketball Champions League|AEK BC|Salon Vilpas|2026-12-15T17:30Z",
       "Basketball Champions League|BK KVIS Pardubice|Pallacanestro Reggiana|2026-10-06T18:00Z",
       "Basketball Champions League|BMA365 Bamberg Baskets|Peristeri Betsson|2026-10-06T16:30Z",
       "Basketball Champions League|Cibona|Legia Warszawa|2026-12-15T19:00Z",
@@ -221,13 +222,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ],
     "named_games": 121,
-    "observation_named": 10,
+    "observation_named": 11,
     "outcome_only_named": 52,
-    "recall": 0.774,
-    "rows": 61500,
-    "unattributed_urls": 7228,
-    "unique_games": 7349,
-    "unverifiable": 14,
+    "recall": 0.762,
+    "rows": 62585,
+    "unattributed_urls": 7335,
+    "unique_games": 7456,
+    "unverifiable": 15,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
@@ -235,6 +236,7 @@
       "BBL|BMA365 Bamberg Baskets|SYNTAINICS MBC|2026-10-10T16:30Z",
       "BBL|Basketball Löwen Braunschweig|MHP RIESEN Ludwigsburg|2026-10-11T13:00Z",
       "BBL|MHP RIESEN Ludwigsburg|Veolia Towers Hamburg|2026-12-18T19:00Z",
+      "Basketball Champions League|AEK BC|Salon Vilpas|2026-12-15T17:30Z",
       "Basketball Champions League|BK KVIS Pardubice|Pallacanestro Reggiana|2026-10-06T18:00Z",
       "Basketball Champions League|BMA365 Bamberg Baskets|Peristeri Betsson|2026-10-06T16:30Z",
       "Basketball Champions League|Cibona|Legia Warszawa|2026-12-15T19:00Z",
@@ -245,47 +247,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "",
+  "run_id": "2026-12-15T05:31Z",
   "source": {
     "audit_rows": 187,
-    "candidates_rows": 61500,
+    "candidates_rows": 62585,
     "fixtures_rows": 191
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 4,
-      "missed": 4,
-      "recall": 0.0,
-      "rows": 61,
-      "run_id": "2026-12-11T01:49Z",
-      "unique_games": 37
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 5,
-      "run_id": "2026-12-11T02:01Z",
-      "unique_games": 5
-    },
     {
       "audit": {
         "inconclusive": 1,
@@ -489,7 +457,41 @@
       "rows": 9,
       "run_id": "2026-12-14T00:12Z",
       "unique_games": 9
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 1050,
+      "run_id": "2026-12-15T05:27Z",
+      "unique_games": 1025
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 4,
+      "missed": 4,
+      "recall": 0.0,
+      "rows": 35,
+      "run_id": "2026-12-15T05:30Z",
+      "unique_games": 22
     }
   ],
-  "ts": "2026-12-14T00:12:58.689769+00:00"
+  "ts": "2026-12-15T05:31:17.727884+00:00"
 }
