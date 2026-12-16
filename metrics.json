@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 110,
+    "inconclusive": 117,
     "judged": 77,
     "precision": 1.0,
-    "rows": 187,
+    "rows": 194,
     "verified": 77,
     "wrong": 0
   },
@@ -13,14 +13,14 @@
     "duplicates": 0,
     "eligible": 0,
     "fixture_recall": null,
-    "fixtures": 191,
+    "fixtures": 197,
     "free": 0,
     "paid": 0,
-    "rows": 191,
-    "surfaced": 15,
+    "rows": 197,
+    "surfaced": 18,
     "surfaced_free": 0,
-    "unknown_access": 191,
-    "unseen": 176,
+    "unknown_access": 197,
+    "unseen": 179,
     "unseen_keys": [
       "BBL|ALBA BERLIN|BMA365 Bamberg Baskets|2026-10-19T18:00Z",
       "BBL|ALBA BERLIN|EWE Baskets Oldenburg|2026-11-14T19:00Z",
@@ -44,6 +44,7 @@
       "BBL|Basketball Löwen Braunschweig|NINERS Chemnitz|2026-11-15T17:00Z",
       "BBL|Basketball Löwen Braunschweig|Phoenix Hagen|2026-10-25T14:00Z",
       "BBL|Basketball Löwen Braunschweig|RASTA Vechta|2026-10-05T18:00Z",
+      "BBL|Basketball Löwen Braunschweig|ROSTOCK SEAWOLVES|2026-12-26T14:00Z",
       "BBL|Basketball Löwen Braunschweig|SKYLINERS|2026-12-06T15:30Z",
       "BBL|Basketball Löwen Braunschweig|Telekom Baskets Bonn|2026-11-07T19:00Z",
       "BBL|Basketball Löwen Braunschweig|ratiopharm ulm|2026-12-20T17:00Z",
@@ -55,6 +56,7 @@
       "BBL|EWE Baskets Oldenburg|VET-CONCEPT Gladiators Trier|2026-12-06T14:00Z",
       "BBL|EWE Baskets Oldenburg|ratiopharm ulm|2026-10-31T17:30Z",
       "BBL|FC Bayern Basketball|Fitness First Würzburg Baskets|2026-12-12T19:00Z",
+      "BBL|FC Bayern Basketball|Phoenix Hagen|2026-12-26T14:00Z",
       "BBL|FC Bayern Basketball|Science City Jena|2026-12-20T14:00Z",
       "BBL|FC Bayern München Basketball|Fitness First Würzburg Baskets|2026-11-08T17:00Z",
       "BBL|FC Bayern München Basketball|Fitness First Würzburg Baskets|2026-12-12T19:00Z",
@@ -74,16 +76,19 @@
       "BBL|MHP RIESEN Ludwigsburg|NINERS Chemnitz|2026-10-31T19:00Z",
       "BBL|MHP RIESEN Ludwigsburg|Phoenix Hagen|2026-11-13T19:00Z",
       "BBL|MHP RIESEN Ludwigsburg|RASTA Vechta|2026-10-18T14:30Z",
+      "BBL|MHP RIESEN Ludwigsburg|SKYLINERS|2026-12-26T17:30Z",
       "BBL|MHP RIESEN Ludwigsburg|SYNTAINICS MBC|2026-11-22T15:30Z",
       "BBL|NINERS Chemnitz|RASTA Vechta|2026-11-07T19:00Z",
       "BBL|NINERS Chemnitz|RASTA Vechta|2026-12-13T14:00Z",
       "BBL|NINERS Chemnitz|ROSTOCK SEAWOLVES|2026-12-05T15:00Z",
+      "BBL|NINERS Chemnitz|SYNTAINICS MBC|2026-12-26T19:00Z",
       "BBL|NINERS Chemnitz|VET-CONCEPT Gladiators Trier|2026-11-21T19:00Z",
       "BBL|Phoenix Hagen|RASTA Vechta|2026-10-30T19:00Z",
       "BBL|Phoenix Hagen|Science City Jena|2026-12-06T14:00Z",
       "BBL|Phoenix Hagen|Veolia Towers Hamburg|2026-11-22T15:30Z",
       "BBL|Phoenix Hagen|ratiopharm ulm|2026-10-17T18:00Z",
       "BBL|RASTA Vechta|ROSTOCK SEAWOLVES|2026-11-15T14:00Z",
+      "BBL|RASTA Vechta|Telekom Baskets Bonn|2026-12-26T19:00Z",
       "BBL|RASTA Vechta|VET-CONCEPT Gladiators Trier|2026-10-24T18:00Z",
       "BBL|RASTA Vechta|Veolia Towers Hamburg|2026-12-05T19:00Z",
       "BBL|RASTA Vechta|ratiopharm ulm|2026-10-10T18:00Z",
@@ -104,6 +109,7 @@
       "BBL|Science City Jena|ratiopharm ulm|2026-11-14T17:30Z",
       "BBL|Telekom Baskets Bonn|ratiopharm ulm|2026-11-22T14:00Z",
       "BBL|Telekom Baskets Bonn|ratiopharm ulm|2026-11-22T17:30Z",
+      "BBL|VET-CONCEPT Gladiators Trier|ratiopharm ulm|2026-12-26T15:30Z",
       "Basketball Champions League|AEK BC|Falco-Vulcano Szombathely|2026-11-04T17:00Z",
       "Basketball Champions League|AEK BC|Falco-Vulcano Szombathely|2026-11-18T17:00Z",
       "Basketball Champions League|AEK BC|Salon Vilpas|2026-10-07T16:00Z",
@@ -119,9 +125,7 @@
       "Basketball Champions League|Asisa Joventut|FC Porto|2026-11-03T19:30Z",
       "Basketball Champions League|Asisa Joventut|FC Porto|2026-11-17T19:30Z",
       "Basketball Champions League|Asisa Joventut|Telekom Baskets Bonn|2026-10-21T18:00Z",
-      "Basketball Champions League|Asisa Joventut|Telekom Baskets Bonn|2026-12-16T19:00Z",
       "Basketball Champions League|BC Juventus Utena|BK KVIS Pardubice|2026-11-03T18:00Z",
-      "Basketball Champions League|BC Juventus Utena|BK KVIS Pardubice|2026-12-16T17:00Z",
       "Basketball Champions League|BC Juventus Utena|Pallacanestro Reggiana|2026-10-21T18:00Z",
       "Basketball Champions League|BC Juventus Utena|Pallacanestro Reggiana|2026-11-17T18:00Z",
       "Basketball Champions League|BC Juventus Utena|Unicaja|2026-10-07T17:00Z",
@@ -157,7 +161,6 @@
       "Basketball Champions League|Falco-Vulcano Szombathely|Salon Vilpas|2026-10-20T16:00Z",
       "Basketball Champions League|Falco-Vulcano Szombathely|Salon Vilpas|2026-12-22T18:30Z",
       "Basketball Champions League|Falco-Vulcano Szombathely|Windrose Giants Antwerp|2026-10-07T18:00Z",
-      "Basketball Champions League|Falco-Vulcano Szombathely|Windrose Giants Antwerp|2026-12-16T17:00Z",
       "Basketball Champions League|Galatasaray MCT Technic|Legia Warszawa|2026-11-04T17:00Z",
       "Basketball Champions League|Galatasaray MCT Technic|Legia Warszawa|2026-11-18T17:00Z",
       "Basketball Champions League|Galatasaray MCT Technic|SIG Strasbourg|2026-10-20T17:00Z",
@@ -202,8 +205,8 @@
   },
   "recall": {
     "captured": 48,
-    "eligible": 63,
-    "missed": 15,
+    "eligible": 66,
+    "missed": 18,
     "missed_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
@@ -212,23 +215,26 @@
       "BBL|Basketball Löwen Braunschweig|MHP RIESEN Ludwigsburg|2026-10-11T13:00Z",
       "BBL|MHP RIESEN Ludwigsburg|Veolia Towers Hamburg|2026-12-18T19:00Z",
       "Basketball Champions League|AEK BC|Salon Vilpas|2026-12-15T17:30Z",
+      "Basketball Champions League|Asisa Joventut|Telekom Baskets Bonn|2026-12-16T19:00Z",
+      "Basketball Champions League|BC Juventus Utena|BK KVIS Pardubice|2026-12-16T17:00Z",
       "Basketball Champions League|BK KVIS Pardubice|Pallacanestro Reggiana|2026-10-06T18:00Z",
       "Basketball Champions League|BMA365 Bamberg Baskets|Peristeri Betsson|2026-10-06T16:30Z",
       "Basketball Champions League|Cibona|Legia Warszawa|2026-12-15T19:00Z",
+      "Basketball Champions League|Falco-Vulcano Szombathely|Windrose Giants Antwerp|2026-12-16T17:00Z",
       "Basketball Champions League|Galatasaray MCT Technic|SIG Strasbourg|2026-12-15T19:00Z",
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ],
-    "named_games": 121,
-    "observation_named": 11,
+    "named_games": 124,
+    "observation_named": 14,
     "outcome_only_named": 52,
-    "recall": 0.762,
-    "rows": 62585,
-    "unattributed_urls": 7335,
-    "unique_games": 7456,
-    "unverifiable": 15,
+    "recall": 0.727,
+    "rows": 63368,
+    "unattributed_urls": 7428,
+    "unique_games": 7552,
+    "unverifiable": 18,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
@@ -237,9 +243,12 @@
       "BBL|Basketball Löwen Braunschweig|MHP RIESEN Ludwigsburg|2026-10-11T13:00Z",
       "BBL|MHP RIESEN Ludwigsburg|Veolia Towers Hamburg|2026-12-18T19:00Z",
       "Basketball Champions League|AEK BC|Salon Vilpas|2026-12-15T17:30Z",
+      "Basketball Champions League|Asisa Joventut|Telekom Baskets Bonn|2026-12-16T19:00Z",
+      "Basketball Champions League|BC Juventus Utena|BK KVIS Pardubice|2026-12-16T17:00Z",
       "Basketball Champions League|BK KVIS Pardubice|Pallacanestro Reggiana|2026-10-06T18:00Z",
       "Basketball Champions League|BMA365 Bamberg Baskets|Peristeri Betsson|2026-10-06T16:30Z",
       "Basketball Champions League|Cibona|Legia Warszawa|2026-12-15T19:00Z",
+      "Basketball Champions League|Falco-Vulcano Szombathely|Windrose Giants Antwerp|2026-12-16T17:00Z",
       "Basketball Champions League|Galatasaray MCT Technic|SIG Strasbourg|2026-12-15T19:00Z",
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
@@ -247,64 +256,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-15T05:31Z",
+  "run_id": "2026-12-16T03:55Z",
   "source": {
-    "audit_rows": 187,
-    "candidates_rows": 62585,
-    "fixtures_rows": 191
+    "audit_rows": 194,
+    "candidates_rows": 63368,
+    "fixtures_rows": 197
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 1,
-        "judged": 0,
-        "precision": null,
-        "rows": 1,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-11T02:02Z",
-      "unique_games": 0
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 1108,
-      "run_id": "2026-12-12T01:44Z",
-      "unique_games": 1084
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 5,
-      "missed": 5,
-      "recall": 0.0,
-      "rows": 54,
-      "run_id": "2026-12-12T01:47Z",
-      "unique_games": 32
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -491,7 +449,58 @@
       "rows": 35,
       "run_id": "2026-12-15T05:30Z",
       "unique_games": 22
+    },
+    {
+      "audit": {
+        "inconclusive": 7,
+        "judged": 0,
+        "precision": null,
+        "rows": 7,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-15T05:36Z",
+      "unique_games": 0
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 725,
+      "run_id": "2026-12-16T03:51Z",
+      "unique_games": 724
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 6,
+      "missed": 6,
+      "recall": 0.0,
+      "rows": 58,
+      "run_id": "2026-12-16T03:54Z",
+      "unique_games": 28
     }
   ],
-  "ts": "2026-12-15T05:31:17.727884+00:00"
+  "ts": "2026-12-16T03:55:35.953484+00:00"
 }
