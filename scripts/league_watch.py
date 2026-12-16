@@ -1,0 +1,539 @@
+#!/usr/bin/env python3
+"""league_watch.py — a cheap in-day discovery pass for the approved league channels.
+
+Why this exists. The runtime runs **once** a day (`30 8 * * *`), and the two
+approved league channels publish their scheduled broadcasts late: `@legabasket`
+(LBA Serie A) and `@basketliga` (PGE Basket Liga) typically create the broadcast
+placeholder 1–3 days before tip, but the time of day varies. Measured
+2026-12-10: `@legabasket` published the playlist entry for Pallacanestro Varese
+vs Maxima Roma (tip 2026-12-13 11:30 CET) at **16:34 UTC** — eight hours after
+that morning's run. The next run was ~16 hours later, and an Italian Sunday game
+tips at 11:30 CET, so the window closed before anything looked again. The event
+could then never be created: once the game has been played, the live-only gate
+rejects the placeholder permanently.
+
+So this script is the second (and third) pair of eyes. It polls only the
+channels flagged `"watch": true` in `config/youtube-live-queries.json` —
+`urllib` fetches of RSS, `/streams` and up to `--max-watch` watch pages per
+handle, no search API and no model call — and answers one question:
+
+    did anything appear since the state file was last written?
+
+The workflow (`.github/workflows/league-watch.yml`) dispatches the full runtime
+(`repository_dispatch: streams-refresh`, which `runtime-daily.yml` already
+listens for) **only** when the answer is yes. A pass that finds nothing spends
+two HTTP requests per handle and no LLM quota at all.
+
+Two design rules, both learned in this repository:
+
+1. **A poll that reached nothing is a failure, not a quiet day.** `discover()`
+   swallows a fetch error and returns an empty video list, which is
+   indistinguishable from "the channel published nothing" — the vacuous-green
+   trap. `youtube_tab.discover(report=...)` records which surfaces actually
+   answered, and this script fails when **no** channel answered on **any**
+   surface. The state file is not written in that case either, so a transient
+   network fault cannot become the new baseline and swallow the real row.
+2. **New means the evidence changed, not the wording.** A row is new when the
+   identity (`handle/video_id`) was never seen, when `scheduled_start` differs
+   from what the state recorded, or when `is_live_now` flips. A retitled video
+   is not news, and dispatching a full run for it would spend quota on nothing.
+3. **A new upload is not a new broadcast.** Both channels post highlights,
+   interviews and full-game VODs, and `@basketliga` does it after every round.
+   Only a row carrying `scheduled_start` or `is_live_now` can become a calendar
+   event — the runtime's live-only gate rejects the rest before Check 1 — so
+   only those rows are *actionable* and only they dispatch. Everything observed
+   is still recorded (state + ledger); it just does not buy a model call. Without
+   this split the pass would dispatch a full run per highlight reel, which is the
+   expensive way to be thorough.
+
+Usage:
+    python3 scripts/league_watch.py \\
+        --state .tmp/telemetry/league-watch-state.json \\
+        --out .tmp/telemetry/league-watch-state.json \\
+        --ledger .tmp/telemetry/candidates.jsonl \\
+        --report .tmp/league-watch-report.json \\
+        >> "$GITHUB_OUTPUT"
+
+    # the decision against a recorded poll, without touching the network
+    python3 scripts/league_watch.py --poll-json tests/fixtures/league-watch/poll.json \\
+        --state baseline.json --out /tmp/state.json --dry-run
+
+Streams:
+    stdout  the `GITHUB_OUTPUT` payload and nothing else (`key=value` lines:
+            `new_rows` — new *actionable* rows, the dispatch gate;
+            `observations` — new rows of any kind, recorded but not dispatched on;
+            `videos` — every video the poll saw; `reason`).
+            It is redirected with `>> "$GITHUB_OUTPUT"`, and GitHub's parser
+            rejects a line without `=`, so a stray human line here would fail the
+            step.
+    stderr  the human-readable result (`OK: league_watch: …` / `FAIL: …`).
+
+Exit codes:
+    0  PASS — the channels were polled and the comparison produced an answer
+       (`new_rows=0` is an answer, not a failure)
+    1  FAIL — no watched channel answered on any surface, the config declares no
+       watched channel, or the state file exists but cannot be parsed. All three
+       would otherwise read as "nothing new"
+    2  USAGE — bad arguments
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from datetime import datetime, timedelta, timezone
+from pathlib import Path
+
+try:  # `python3 scripts/league_watch.py`
+    from candidates import append_rows, normalise_row
+    from youtube_tab import discover
+except ImportError:  # imported as a package module, e.g. scripts.league_watch
+    from scripts.candidates import append_rows, normalise_row  # type: ignore[no-redef]
+    from scripts.youtube_tab import discover  # type: ignore[no-redef]
+
+DEFAULT_CONFIG = "config/youtube-live-queries.json"
+DEFAULT_MAX_WATCH = 6
+DEFAULT_RETENTION_DAYS = 14
+STATE_VERSION = 1
+# The backend name the ledger rows carry. A distinct name keeps this pass
+# auditable next to `youtube-tab`/`exa` rows, so "where did this observation
+# come from?" never needs the job log.
+BACKEND = "league-watch"
+
+
+class LeagueWatchError(RuntimeError):
+    """A fault that must not be reported as "nothing new"."""
+
+
+def _now(value: str | None) -> datetime:
+    if not value:
+        return datetime.now(timezone.utc)
+    raw = value.strip().replace("Z", "+00:00")
+    parsed = datetime.fromisoformat(raw)
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed.astimezone(timezone.utc)
+
+
+def load_watch_channels(config: Path) -> list[dict]:
+    """The channels flagged `"watch": true`, as `{handle, channel_id}`.
+
+    The flag lives on the channel entry itself rather than in a second list:
+    `config/youtube-live-queries.json` is already the one registry of handles and
+    channel ids, and a copy would drift (a channel re-added here and forgotten
+    there sits in the watch pass for weeks). An unreadable config, or one that
+    flags nothing, is a configuration fault — a pass that watches no channel
+    would look exactly like a quiet day.
+    """
+    try:
+        payload = json.loads(config.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise LeagueWatchError(f"cannot read {config}: {type(exc).__name__}: {exc}") from exc
+    entries = payload.get("channels") if isinstance(payload, dict) else None
+    if not isinstance(entries, list):
+        raise LeagueWatchError(f"{config} has no 'channels' list")
+    watched: list[dict] = []
+    for entry in entries:
+        if not isinstance(entry, dict) or not entry.get("watch"):
+            continue
+        handle = str(entry.get("handle") or "").strip().lstrip("@").lower()
+        if not handle:
+            raise LeagueWatchError(f"{config}: a watched channel has no 'handle'")
+        watched.append(
+            {"handle": handle, "channel_id": str(entry.get("channel_id") or "").strip()}
+        )
+    if not watched:
+        raise LeagueWatchError(
+            f"{config} flags no channel with '\"watch\": true' — nothing would be polled"
+        )
+    return watched
+
+
+def poll(channels: list[dict], *, fetch=None, max_watch: int = DEFAULT_MAX_WATCH) -> dict:
+    """Poll every watched channel once. Returns the same shape `--poll-json` reads.
+
+    Degraded, never fatal per channel: one channel failing while another answers
+    is a partial pass, and the state is still advanced for the rows that did
+    arrive. `surfaces_ok` is what tells the caller whether the pass observed
+    anything at all.
+    """
+    report: dict = {"channels": [], "errors": []}
+    for channel in channels:
+        handle = channel["handle"]
+        surfaces: dict = {}
+        try:
+            result = discover(
+                handle,
+                channel_id=channel.get("channel_id") or None,
+                fetch=fetch,
+                max_watch=max(0, max_watch),
+                report=surfaces,
+            )
+        except Exception as exc:  # noqa: BLE001 - one channel must not end the pass
+            report["errors"].append(f"{handle}: {type(exc).__name__}: {exc}")
+            report["channels"].append(
+                {"handle": handle, "videos": [], "surfaces": {"rss": False, "tab": False}}
+            )
+            continue
+        report["channels"].append(
+            {
+                "handle": handle,
+                "channel_id": result.get("channel_id") or "",
+                "videos": list(result.get("videos") or []),
+                "surfaces": {
+                    "rss": bool(surfaces.get("rss")),
+                    "tab": bool(surfaces.get("tab")),
+                },
+            }
+        )
+    report["surfaces_ok"] = any(
+        channel["surfaces"]["rss"] or channel["surfaces"]["tab"]
+        for channel in report["channels"]
+    )
+    return report
+
+
+def load_poll(path: Path) -> dict:
+    """A recorded poll, for the offline seam and for replaying a real one.
+
+    Same shape `poll()` returns. Validated enough that a malformed file cannot
+    read as an empty poll.
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise LeagueWatchError(f"cannot read {path}: {type(exc).__name__}: {exc}") from exc
+    channels = payload.get("channels") if isinstance(payload, dict) else None
+    if not isinstance(channels, list):
+        raise LeagueWatchError(f"{path} has no 'channels' list")
+    for channel in channels:
+        if not isinstance(channel, dict) or not str(channel.get("handle") or "").strip():
+            raise LeagueWatchError(f"{path}: every channel needs a 'handle'")
+        if not isinstance(channel.get("videos", []), list):
+            raise LeagueWatchError(f"{path}: 'videos' must be a list")
+    payload.setdefault("surfaces_ok", True)
+    payload.setdefault("errors", [])
+    return payload
+
+
+def video_rows(report: dict) -> list[dict]:
+    """Flatten a poll into `{handle, video_id, url, title, scheduled_start, is_live_now}`.
+
+    A video without an id or a URL cannot be compared or recorded, so it is
+    skipped rather than stored as an identity-free row.
+    """
+    rows: list[dict] = []
+    for channel in report.get("channels") or []:
+        handle = str(channel.get("handle") or "").strip().lstrip("@").lower()
+        for video in channel.get("videos") or []:
+            if not isinstance(video, dict):
+                continue
+            video_id = str(video.get("video_id") or "").strip()
+            url = str(video.get("url") or "").strip()
+            if not video_id or not url:
+                continue
+            rows.append(
+                {
+                    "handle": handle,
+                    "video_id": video_id,
+                    "key": f"{handle}/{video_id}",
+                    "url": url,
+                    "title": str(video.get("title") or ""),
+                    "scheduled_start": video.get("scheduled_start") or None,
+                    "is_live_now": bool(video.get("is_live_now", False)),
+                }
+            )
+    return rows
+
+
+def load_state(path: Path) -> dict:
+    """The previous state, or an empty one when the file does not exist yet.
+
+    A *missing* state is a first run (every row is new, which is the honest
+    answer). A state that exists but does not parse is a fault: treating it as
+    empty would silently re-dispatch every pass, and treating it as "no news"
+    would silently stop the pass from ever firing again.
+    """
+    if not path.is_file():
+        return {"version": STATE_VERSION, "updated_at": None, "videos": {}}
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise LeagueWatchError(
+            f"{path} exists but cannot be parsed ({type(exc).__name__}: {exc}); "
+            "refusing to treat a broken baseline as either empty or unchanged"
+        ) from exc
+    videos = payload.get("videos") if isinstance(payload, dict) else None
+    if not isinstance(videos, dict):
+        raise LeagueWatchError(f"{path} has no 'videos' object")
+    return payload
+
+
+def _materially_new(previous: dict | None, current: dict) -> bool:
+    """Whether this observation carries evidence the state did not already hold.
+
+    Identity first: an unseen `handle/video_id` is new whatever it says. Then the
+    two fields the runtime gates on: a placeholder that gains a `scheduled_start`
+    (the exact LBA case — the row existed, the broadcast time did not) and a
+    broadcast that goes live. Title-only churn is deliberately not news: a
+    retitled video would otherwise dispatch a full run and spend quota for
+    nothing, which is how a cheap pass becomes expensive.
+    """
+    if previous is None:
+        return True
+    if (previous.get("scheduled_start") or "") != (current.get("scheduled_start") or ""):
+        return True
+    return bool(previous.get("is_live_now")) != bool(current.get("is_live_now"))
+
+
+def diff(state: dict, rows: list[dict]) -> list[dict]:
+    """Rows whose evidence is not in `state`, in poll order."""
+    known = state.get("videos") or {}
+    return [row for row in rows if _materially_new(known.get(row["key"]), row)]
+
+
+def actionable(rows: list[dict]) -> list[dict]:
+    """The subset a calendar event could be made from.
+
+    A row earns a dispatch only when it carries `scheduled_start` or
+    `is_live_now`. Everything else on these channels is a highlight, an
+    interview or an already-aired VOD: `@basketliga` posts one after every
+    round, `@legabasket` posts reels all week. The runtime's live-only gate
+    rejects all of them before Check 1, so dispatching on them spends a full
+    model call to be told "not a live broadcast" — once per upload, for ever.
+    They are still observed (state and ledger), because the recall denominator
+    is about what the pipeline saw.
+    """
+    return [row for row in rows if row.get("scheduled_start") or row.get("is_live_now")]
+
+
+def merge_state(
+    state: dict,
+    rows: list[dict],
+    *,
+    now: datetime,
+    retention_days: int = DEFAULT_RETENTION_DAYS,
+) -> dict:
+    """Fold this poll into the state, pruning entries older than the retention.
+
+    `first_seen` is preserved: it is what tells a later reader how long a
+    placeholder was visible before it became a scheduled broadcast. `last_seen`
+    drives the prune, so the file stays small — it lives on the telemetry branch,
+    which is append-only by accident and pruned on purpose everywhere else.
+    """
+    stamp = now.isoformat()
+    merged: dict[str, dict] = {}
+    previous = state.get("videos") or {}
+    for row in rows:
+        old = previous.get(row["key"]) or {}
+        merged[row["key"]] = {
+            "handle": row["handle"],
+            "video_id": row["video_id"],
+            "url": row["url"],
+            "title": row["title"],
+            "scheduled_start": row["scheduled_start"],
+            "is_live_now": row["is_live_now"],
+            "first_seen": old.get("first_seen") or stamp,
+            "last_seen": stamp,
+        }
+    horizon = now - timedelta(days=max(0, retention_days))
+    for key, entry in previous.items():
+        if key in merged or not isinstance(entry, dict):
+            continue
+        seen = entry.get("last_seen")
+        try:
+            seen_at = _now(seen) if seen else None
+        except ValueError:
+            seen_at = None
+        if seen_at is not None and seen_at >= horizon:
+            merged[key] = entry
+    return {
+        "version": STATE_VERSION,
+        "updated_at": stamp,
+        "retention_days": max(0, retention_days),
+        "videos": merged,
+    }
+
+
+def ledger_rows(rows: list[dict], *, run_id: str, ts: str) -> list[dict]:
+    """Candidate-ledger rows for the observations this pass made.
+
+    Recorded for the same reason every other discovery pass records: the recall
+    denominator is the set of games the pipeline *observed*, and a row that only
+    ever existed in a job log is an observation nobody can count. `disposition`
+    is `unverifiable` because a channel tab proves a broadcast exists, not that
+    it is free, live and the right game — that is Check 1–7's job downstream.
+    """
+    try:  # keeps `looks_live` in one place instead of a second guess here
+        from run_daily import looks_live
+    except ImportError:  # imported as a package module
+        from scripts.run_daily import looks_live  # type: ignore[no-redef]
+
+    out: list[dict] = []
+    for row in rows:
+        try:
+            out.append(
+                normalise_row(
+                    {
+                        "run_id": run_id,
+                        "url": row["url"],
+                        "title": row["title"],
+                        "backend": BACKEND,
+                        "query": "",
+                        "live_signal": looks_live(row["url"], row["title"]),
+                        "disposition": "unverifiable",
+                        "state": "live" if row["is_live_now"] else "scheduled",
+                        "first_seen_run": run_id,
+                        "ts": ts,
+                    },
+                    ts=ts,
+                    run_id=run_id,
+                )
+            )
+        except ValueError:
+            continue
+    return out
+
+
+def _output_safe(text: str) -> str:
+    """A reason that survives `>> $GITHUB_OUTPUT` and a markdown table cell."""
+    return " ".join(str(text).translate(str.maketrans({c: " " for c in '\n\r\t`"\'$\\|<>'})).split())
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Poll the approved league channels between daily runs and "
+        "report whether anything new appeared.",
+    )
+    parser.add_argument(
+        "--config",
+        default=DEFAULT_CONFIG,
+        help=f"channel registry with the 'watch' flags (default: {DEFAULT_CONFIG})",
+    )
+    parser.add_argument("--state", help="previous state JSON (absent = first run)")
+    parser.add_argument("--out", help="where to write the updated state")
+    parser.add_argument(
+        "--ledger",
+        help="candidate ledger (JSONL) to append this pass's observations to",
+    )
+    parser.add_argument("--report", help="write the poll report (JSON) to PATH")
+    parser.add_argument(
+        "--poll-json",
+        help="use a recorded poll instead of the network (offline seam for tests "
+        "and replays); same shape the poll produces",
+    )
+    parser.add_argument(
+        "--max-watch",
+        type=int,
+        default=DEFAULT_MAX_WATCH,
+        help=f"watch-page enrichments per handle, i.e. full scheduled starts "
+        f"(default: {DEFAULT_MAX_WATCH})",
+    )
+    parser.add_argument(
+        "--retention-days",
+        type=int,
+        default=DEFAULT_RETENTION_DAYS,
+        help=f"drop state entries unseen for this many days "
+        f"(default: {DEFAULT_RETENTION_DAYS})",
+    )
+    parser.add_argument("--now", help="ISO-8601 override (for tests)")
+    parser.add_argument("--dry-run", action="store_true", help="do not write")
+    args = parser.parse_args()
+
+    try:
+        moment = _now(args.now)
+    except ValueError:
+        print(f"FAIL: league_watch: --now is not ISO-8601: {args.now!r}", file=sys.stderr)
+        sys.exit(2)
+
+    try:
+        if args.poll_json:
+            report = load_poll(Path(args.poll_json))
+        else:
+            report = poll(
+                load_watch_channels(Path(args.config)),
+                max_watch=max(0, args.max_watch),
+            )
+        if not report.get("surfaces_ok"):
+            causes = "; ".join(report.get("errors") or []) or "no surface answered"
+            raise LeagueWatchError(
+                "no watched channel answered on any surface "
+                f"({causes}) — refusing to report that as 'nothing new'"
+            )
+        state = load_state(Path(args.state)) if args.state else {"videos": {}}
+        rows = video_rows(report)
+        fresh = diff(state, rows)
+        triaged = actionable(fresh)
+        updated = merge_state(
+            state, rows, now=moment, retention_days=args.retention_days
+        )
+    except LeagueWatchError as exc:
+        print(f"FAIL: league_watch: {exc}", file=sys.stderr)
+        sys.exit(1)
+
+    run_id = f"league-watch-{moment.strftime('%Y-%m-%dT%H:%MZ')}"
+    rows_for_ledger = ledger_rows(fresh, run_id=run_id, ts=moment.isoformat())
+    written = 0
+    if not args.dry_run:
+        if args.out:
+            out = Path(args.out)
+            out.parent.mkdir(parents=True, exist_ok=True)
+            out.write_text(json.dumps(updated, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        if args.ledger and rows_for_ledger:
+            written = append_rows(rows_for_ledger, Path(args.ledger))
+
+    detail = {
+        "recorded_at": moment.isoformat(),
+        "run_id": run_id,
+        "new_rows": len(triaged),
+        "observations": len(fresh),
+        "videos": len(rows),
+        "ledger_rows": written,
+        "channels": [
+            {
+                "handle": channel.get("handle", ""),
+                "videos": len(channel.get("videos") or []),
+                "surfaces": channel.get("surfaces") or {},
+            }
+            for channel in report.get("channels") or []
+        ],
+        "errors": report.get("errors") or [],
+        "new": [
+            {
+                "url": row["url"],
+                "title": row["title"],
+                "handle": row["handle"],
+                "scheduled_start": row["scheduled_start"],
+                "is_live_now": row["is_live_now"],
+            }
+            for row in triaged
+        ],
+    }
+    if args.report and not args.dry_run:
+        report_path = Path(args.report)
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        report_path.write_text(json.dumps(detail, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+    channels = len(report.get("channels") or [])
+    reason = (
+        f"{len(triaged)} new broadcast(s) worth a run, "
+        f"{len(fresh)} new row(s) seen, across {channels} watched channel(s); "
+        f"{len(rows)} video(s) observed"
+    )
+    # stdout is the payload: exactly the lines `>> $GITHUB_OUTPUT` will consume.
+    print(f"new_rows={len(triaged)}")
+    print(f"observations={len(fresh)}")
+    print(f"videos={len(rows)}")
+    print(f"reason={_output_safe(reason)}")
+    for row in triaged:
+        print(
+            f"new: {row['handle']} — {row['title'] or row['url']}"
+            f" (scheduled_start={row['scheduled_start'] or 'none'})",
+            file=sys.stderr,
+        )
+    print(f"OK: league_watch: {reason}", file=sys.stderr)
+    sys.exit(0)
+
+
+if __name__ == "__main__":
+    main()

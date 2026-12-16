@@ -55,7 +55,21 @@ with the approved `@legabasket` channel. It is a candidate locator only: require
 current live/upcoming state, a future scheduled start (or live-now proof), and
 all seven validation checks before adding anything to the calendar. The
 `@legabasket` and `@basketliga` channel RSS and `/streams` surfaces must both
-be polled for live and upcoming broadcasts on every run.
+be polled for live and upcoming broadcasts on every run. **Once a day is not
+that**: measured 2026-12-10, `@legabasket` created the Varese vs Maxima Roma
+broadcast (tip 2026-12-13 11:30 CET) at 16:34 UTC — eight hours after the
+morning run — and the next run was ~16 hours later, so an Italian Sunday tip
+could be played before anything looked again. Those two channels are therefore
+flagged `"watch": true` in `config/youtube-live-queries.json`, and
+`.github/workflows/league-watch.yml` re-polls them at 12:30, 16:30 and 20:30 UTC
+through `scripts/league_watch.py` (RSS + `/streams` + up to six watch pages, no
+search API, no model). It diffs the poll against the state it keeps on the
+`telemetry` branch and dispatches the full runtime only when a row appeared and
+is **actionable** — it carries `scheduled_start` or `is_live_now`, i.e. it could
+become a calendar event — or when either of those changed. A highlight, an
+interview or an already-aired VOD is recorded but never dispatches: the live-only
+gate would reject it before Check 1, so a run would buy nothing. A quiet pass
+spends two requests per handle and no LLM quota.
 `scripts/youtube_tab.py` is the keyless stdlib implementation of the same
 discovery (tab ∪ RSS, watch-page enrichment), and Phase 0's `youtube-tab`
 rung records those IDs plus RSS titles into the candidate ledger. Titles that

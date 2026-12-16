@@ -16,6 +16,29 @@
 
 ### Added
 
+- **An in-day discovery pass for the approved league channels (issue #122).**
+  The runtime looks once a day at 08:30 UTC, and `@legabasket`/`@basketliga`
+  publish late: measured 2026-12-10, the Varese vs Maxima Roma broadcast (tip
+  2026-12-13 11:30 CET) appeared on `@legabasket` at 16:34 UTC, eight hours
+  after that morning's pass, and the next pass was ~16 hours later — so an
+  Italian Sunday game could be played before anything looked again, after
+  which the live-only gate rejects it permanently. Both channels now carry
+  `"watch": true` in `config/youtube-live-queries.json`, and
+  `.github/workflows/league-watch.yml` re-polls them at 12:30, 16:30 and 20:30
+  UTC through `scripts/league_watch.py` (RSS + `/streams` + up to six watch
+  pages per handle — no search API, no model). It diffs the poll against
+  `league-watch-state.json` on the `telemetry` branch and dispatches the full
+  runtime (`repository_dispatch: streams-refresh`, which the daily workflow
+  already listened for) **only** when an *actionable* row appeared — one that
+  carries `scheduled_start` or `is_live_now` — or when either changed. A new
+  upload does not qualify: both channels post highlights and full-game VODs
+  (`@basketliga` after every round) that the live-only gate rejects before
+  Check 1, so dispatching on them would buy one model call per upload to be told
+  "not a live broadcast". They are still recorded in the state and the candidate
+  ledger. A quiet pass spends two requests per handle and no LLM quota. A poll where no channel answered on any surface
+  fails the job instead of reporting a quiet day: `youtube_tab.discover()`
+  returns `videos == []` for a dead network exactly as for a quiet channel,
+  which is why `discover(report=…)` now records which surfaces answered.
 - Evaluate Scrim (strelov1/scrim, MIT, pinned 0.1.1) as an experimental renderer: an opt-in, held `scrim` rung in `scripts/render_ladder.py` (never in a default or host ladder; refused unless `SCRIM_ENABLE=1`; top-level SSRF guard; argv-list subprocess with least-privilege env, hard timeout and output cap), the repeatable test-matrix harness `scripts/scrim_benchmark.py` (fail-closed: no network until explicitly enabled), hand-authored loopback fixtures in `tests/fixtures/scrim/`, the measured record `docs/scrim-benchmark-results.json` and the go/no-go decision `docs/scrim-evaluation.md` — currently **no-go**, held because Scrim's own `ureq` subresource requests cannot be forced through an SSRF-aware egress proxy (issue #104).
 - Add official East Asia Super League and EuroLeague Women YouTube channels with territory-aware validation.
 - Expand DAZN free-to-view policy for 2026/27 men's Super League Basketball; require exact-event playback verification in Germany.

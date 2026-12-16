@@ -1,0 +1,18 @@
+{
+ "$comment": "The state the morning pass left behind, before the 2026-12-10 afternoon poll above. It holds the older Varese placeholder (oh4HpiwOPsQ, no scheduled start yet) and nothing else, so a correct diff reports exactly ONE new row: the broadcast _g5_ahbDul0 that appeared at 16:34 UTC. A diff that reported 'all rows are new' would still dispatch, but it would also dispatch every day for the same unchanged placeholder — which is the expensive way to be right.",
+ "version": 1,
+ "updated_at": "2026-12-10T08:30:00+00:00",
+ "retention_days": 14,
+ "videos": {
+  "legabasket/oh4HpiwOPsQ": {
+   "handle": "legabasket",
+   "video_id": "oh4HpiwOPsQ",
+   "url": "https://www.youtube.com/watch?v=oh4HpiwOPsQ",
+   "title": "Diretta: Pallacanestro Varese vs Maxima Roma",
+   "scheduled_start": null,
+   "is_live_now": false,
+   "first_seen": "2026-12-07T08:30:00+00:00",
+   "last_seen": "2026-12-10T08:30:00+00:00"
+  }
+ }
+}
