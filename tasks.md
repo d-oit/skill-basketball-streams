@@ -11,14 +11,13 @@ the `Totals:` line below to match. `scripts/check_product_contract.py` (the
 `product-contract` sensor) fails if any id, title or status disagrees with
 `plans/tasks.json`, or if the totals disagree with the export's `summary`.
 
-**Current exception (2026-12-09):** the authoritative database was reset
-on 2026-10-22 and now holds zero tasks, so running `do-harness task export`
-would erase the board. This snapshot was corrected by hand: tasks 1 and 2
-are `done` because both shipped (`scripts/fixtures.py`, including `parse_ics`)
-and are covered by `tests/test_fixtures.py` and `tests/test_ics.py`.
-`exported_at` in `plans/tasks.json` remains the last *real* export.
-`do-harness task import --check` will report drift until the database is
-rebuilt — that failure is real and is deliberately not papered over.
+`plans/tasks.json` is a current export: `do-harness task import --check`
+reports zero differences against the database, so the refresh below is safe to
+run. (Between 2026-10-22 and 2026-12-14 this file carried the opposite warning —
+that the database had been reset and held no tasks, so an export would erase the
+board. That was true when written and stopped being true when the database was
+repopulated; a stale note telling the next maintainer *not* to run the documented
+command is worse than no note, so it is gone rather than corrected in place.)
 
 Totals: pending=0 in_progress=0 done=3 failed=2
 
