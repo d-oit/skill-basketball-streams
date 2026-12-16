@@ -102,6 +102,12 @@ class TestDenylist:
             "gh issue create --title x --body y",
             "gh issue comment 12 --body y",
             "gh pr create --base main --head branch",
+            # A replay must not start another workflow: the dispatched run is a
+            # real run on the public repository, and it can write the calendar.
+            # Neither string names a file the denylist knows, so only the
+            # capability keeps them out.
+            'gh api --method POST "repos/o/r/dispatches" \\\n  -f event_type=streams-refresh',
+            "gh workflow run runtime-daily.yml --ref main",
             # Multi-line, and the reason the pattern needs DOTALL: the flag is
             # nearly always on a continuation line, which a line-anchored regex
             # steps quietly over.

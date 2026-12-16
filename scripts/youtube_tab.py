@@ -218,6 +218,7 @@ def discover(
     fetch=None,
     max_watch: int = 8,
     now: datetime | None = None,
+    report: dict | None = None,
 ) -> dict:
     """One channel's upcoming/live surface: RSS union `/streams` tab.
 
@@ -226,10 +227,25 @@ def discover(
     that fell out of the 15-item RSS window) follow. Watch-page enrichment is
     capped — each costs a 1.3 MB fetch — and a failed enrichment keeps the
     ID with its RSS title rather than dropping the lead.
+
+    `report`, when given, is filled with which surfaces actually answered
+    (`{"rss": bool, "tab": bool, "channel_id": str}`). The return value cannot
+    carry that distinction: a channel that published nothing and a channel whose
+    fetches all failed both come back with `videos == []`, and a caller that
+    reports the second as "nothing new" is the vacuous green this nuance exists
+    to prevent. `league_watch.py` is that caller.
     """
     fetch = fetch_text if fetch is None else fetch
     cleaned = (handle or "").strip().lstrip("@").lower()
     resolved = channel_id or resolve_channel_id(cleaned, fetch=fetch)
+    surfaces = {"rss": False, "tab": False, "channel_id": resolved or ""}
+
+    def _emit_report() -> None:
+        if report is not None:
+            report.clear()
+            report.update(surfaces)
+
+    _emit_report()
     videos: list[dict] = []
     if not cleaned or not resolved:
         return {"handle": cleaned, "channel_id": resolved, "videos": videos}
@@ -253,11 +269,13 @@ def discover(
     try:
         for entry in rss_entries(fetch(RSS_URL.format(channel_id=resolved))):
             _add(entry["video_id"], entry["title"], entry["published"])
+        surfaces["rss"] = True
     except (urllib.error.URLError, OSError, ValueError):
         pass
     try:
         for video_id in tab_video_ids(fetch(STREAMS_URL.format(handle=cleaned))):
             _add(video_id)
+        surfaces["tab"] = True
     except (urllib.error.URLError, OSError, ValueError):
         pass
 
@@ -274,6 +292,7 @@ def discover(
             video["title"] = info["title"]
         video["scheduled_start"] = info["scheduled_start"]
         video["is_live_now"] = info["is_live_now"]
+    _emit_report()
     return {"handle": cleaned, "channel_id": resolved, "videos": videos}
 
 

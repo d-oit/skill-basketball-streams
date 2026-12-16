@@ -36,7 +36,8 @@ The supporting files are part of the same artifact, not extras:
   configuration, the YouTube Live query set, and the retired-source registry.
 - `scripts/` — the offline helpers the contract invokes, plus the gates that
   keep the product honest.
-- `.github/workflows/` — the daily runtime, the corpus refresh, and CI.
+- `.github/workflows/` — the daily runtime, the in-day league-channel
+  watch (`league-watch.yml`), the corpus refresh, and CI.
 
 `.agents/skills/{harness,skill-creator}` are **development tooling** belonging
 to do-harness; editing them is never a change to the product. The product

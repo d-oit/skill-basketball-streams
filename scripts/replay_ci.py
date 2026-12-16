@@ -101,6 +101,17 @@ DENYLIST = (
         ),
         "writes to GitHub (an issue, PR or release) via gh",
     ),
+    # Triggering another workflow. `league-watch.yml` dispatches
+    # `streams-refresh` when a league channel published something new, and a
+    # replay that did that would start a *real* runtime run on the public
+    # repository — which can write the calendar. Denied by capability: the
+    # step's name says "dispatch", but the permission is what matters, and
+    # `gh api` is also how someone would trigger a workflow by hand.
+    (
+        re.compile(r"\bgh\s+api\b.*?/dispatches\b", re.DOTALL),
+        "triggers a workflow run through the repository-dispatch API",
+    ),
+    (re.compile(r"\bgh\s+workflow\s+run\b"), "triggers a workflow run via gh"),
     # The issue-filing half of the scheduled reporting loops (corpus verdict
     # flips, parked render rungs). `--file` is the whole capability, exactly
     # like `--live`: without it the scripts only print. The report half stays

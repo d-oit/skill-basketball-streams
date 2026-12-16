@@ -467,6 +467,42 @@ tip-offs by hours.
 Also triggerable via `workflow_dispatch` (with a `dry_run` input) and
 `repository_dispatch` of type `streams-refresh`.
 
+### In-day league-channel watch
+
+`league-watch.yml` runs at `30 12,16,20 * * *` — 12:30, 16:30 and 20:30 UTC — and
+does one cheap thing: `scripts/league_watch.py` re-polls the channels flagged
+`"watch": true` in `config/youtube-live-queries.json` (`@legabasket`,
+`@basketliga`) and diffs the result against `league-watch-state.json` on the
+`telemetry` branch. RSS plus `/streams` plus up to six watch pages per handle;
+no search API and no model call.
+
+It exists because those two leagues publish late. Measured 2026-12-10:
+`@legabasket` created the Varese vs Maxima Roma broadcast (tip 11:30 CET) at
+**16:34 UTC**, eight hours after the 08:30 run, and the following run was ~16
+hours later — an Italian Sunday tip can be played before anything looks again,
+after which the live-only gate rejects it permanently (issue #122).
+
+When the diff finds a new row, a `scheduled_start` that changed, or a broadcast
+that went live, the job dispatches `streams-refresh` (`repository_dispatch`,
+which `runtime-daily.yml` already listens for) with `GITHUB_TOKEN` — one of the
+two events GitHub allows that token to trigger. A pass that finds nothing
+dispatches nothing, so the pass costs two requests per handle and no quota.
+
+A new row is only **actionable** — only allowed to buy a run — when it carries
+`is_live_now` or a `scheduled_start`. Both channels also post highlights,
+interviews and full-game VODs (`@basketliga` after every round), and the
+live-only gate rejects those before Check 1, so dispatching on them would spend
+one model call per upload to be told "not a live broadcast". They are still
+recorded in the state and the candidate ledger; `new_rows` counts the
+actionable ones and `observations` counts the rest.
+
+Two orderings are deliberate. The state is committed **after** the dispatch, so
+a dispatch that fails leaves the baseline untouched and the next pass retries
+instead of losing the row. And a poll where **no** channel answered on any
+surface exits 1: `youtube_tab.discover()` returns `videos == []` for both a
+quiet channel and a dead network, and reporting the second as "nothing new" is
+how a discovery pass turns green and blind (see `youtube_tab.discover(report=)`).
+
 ## Secrets and variables
 
 | Kind | Name | Used for |

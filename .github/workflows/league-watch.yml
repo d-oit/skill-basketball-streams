@@ -1,0 +1,174 @@
+name: league-watch
+
+# Why this workflow exists.
+#
+# `runtime-daily.yml` looks once a day, at 08:30 UTC. The two approved league
+# channels do not publish on that schedule: `@legabasket` (LBA Serie A) and
+# `@basketliga` (PGE Basket Liga) create their broadcast placeholder 1–3 days
+# before tip, at whatever hour they like. Measured 2026-12-10: the Varese vs
+# Maxima Roma broadcast (tip 2026-12-13 11:30 CET) appeared on `@legabasket` at
+# **16:34 UTC**, eight hours after that morning's pass. The next pass was ~16
+# hours later, and an Italian Sunday game tips at 11:30 CET — so the window
+# closed before anything looked again, and the live-only gate then rejects a
+# played game permanently. The event could never be created.
+#
+# This is the second pair of eyes, and it is deliberately cheap:
+#   * `scripts/league_watch.py` fetches RSS, the `/streams` tab and up to six
+#     watch pages per flagged channel — a handful of `urllib` calls, no search
+#     API, no model.
+#   * It compares the poll against the state it keeps on the `telemetry` branch
+#     and answers "is anything new?".
+#   * The full runtime is dispatched **only** when the answer is yes, so a quiet
+#     pass spends two requests per channel and no LLM quota at all.
+#
+# The dispatch uses `repository_dispatch`, which `runtime-daily.yml` already
+# listens for (`types: [streams-refresh]`), and it uses `GITHUB_TOKEN` on
+# purpose: `workflow_dispatch` and `repository_dispatch` are the two events
+# GitHub explicitly allows that token to trigger, so no PAT is needed. The write
+# mode is not decided here — the dispatched run resolves it in
+# `scripts/write_mode.py`, exactly as a cron run does.
+#
+# Cadence: 12:30, 16:30 and 20:30 UTC. The gaps after the 08:30 run are 4, 4 and
+# 4 hours, so a placeholder published during the European day reaches the agent
+# within ~4 hours (issue #122 asks for ~6). Nothing runs overnight on purpose:
+# Gemini's free-tier RPD resets at midnight Pacific (07:00–08:00 UTC), so a
+# 00:30 UTC dispatch would spend the previous day's quota — the same reason the
+# daily run refuses to start earlier.
+#
+# Failure ordering matters. The state is committed **after** the dispatch, so a
+# dispatch that fails leaves the baseline where it was and the next pass tries
+# again; the opposite order would mark the row as seen and lose it silently.
+
+on:
+  schedule:
+    - cron: '30 12,16,20 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  league-watch:
+    name: League-channel watch — in-day discovery pass
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # The `telemetry` branch has three other writers in `runtime-daily.yml`. One
+    # branch, one writer at a time: `queue: max` because the default `queue:
+    # single` *cancels* a pending job in the group, and a cancelled watch pass is
+    # indistinguishable from a quiet one.
+    concurrency:
+      group: telemetry-branch
+      cancel-in-progress: false
+      queue: max
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure git identity for telemetry commits
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Check out the telemetry branch as a worktree
+        run: |
+          git fetch origin telemetry || echo "telemetry branch does not exist yet"
+          if git show-ref --verify --quiet refs/remotes/origin/telemetry; then
+            git worktree add .tmp/telemetry -B telemetry origin/telemetry
+          else
+            git worktree add --orphan -b telemetry .tmp/telemetry
+          fi
+          mkdir -p .tmp/telemetry
+
+      # Exit 1 is a real fault, not a quiet day: no watched channel answered on
+      # any surface, or the config flags no channel at all. The step is left to
+      # fail — a `|| true` here would turn "the fetches all failed" into "nothing
+      # was published", which is the exact confusion this pass exists to remove.
+      - name: Poll the approved league channels
+        id: watch
+        run: |
+          python3 scripts/league_watch.py \
+            --config config/youtube-live-queries.json \
+            --state .tmp/telemetry/league-watch-state.json \
+            --out .tmp/telemetry/league-watch-state.json \
+            --ledger .tmp/telemetry/candidates.jsonl \
+            --report .tmp/league-watch-report.json \
+            --now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
+            >> "$GITHUB_OUTPUT"
+
+      # Read the resolved output; never recompute the decision in a second
+      # expression. Both comparisons are needed: `''` is what an output looks
+      # like when the step never ran, and dispatching on it would spend a full
+      # run's quota on a wiring mistake.
+      - name: Dispatch the runtime when a channel published something new
+        if: steps.watch.outputs.new_rows != '0' && steps.watch.outputs.new_rows != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NEW_ROWS: ${{ steps.watch.outputs.new_rows }}
+        run: |
+          echo "::notice::league_watch: $NEW_ROWS new row(s) — dispatching streams-refresh"
+          # `-f` sends a flat field, so the event type is the whole payload: the
+          # runtime reads no client_payload, and a nested-looking
+          # `client_payload[source]` would be sent as one literal key.
+          gh api --method POST "repos/${GITHUB_REPOSITORY}/dispatches" \
+            -f event_type=streams-refresh
+
+      - name: Commit telemetry (state + observations, one commit per pass)
+        run: |
+          # Same retention policy as every other writer: compact before staging.
+          python3 scripts/record_run_outcomes.py compact --dest .tmp/telemetry
+          python3 - <<'PY'
+          from pathlib import Path
+          limit = 90 * 1024 * 1024
+          oversized = [p for p in Path(".tmp/telemetry").glob("*.jsonl") if p.stat().st_size > limit]
+          if oversized:
+              raise SystemExit(f"telemetry file over pre-push guard: {oversized[0]} is {oversized[0].stat().st_size} bytes")
+          PY
+          cd .tmp/telemetry
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No new league-watch rows."
+            exit 0
+          fi
+          git commit -m "telemetry: league watch $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push origin telemetry
+
+      - name: Job summary
+        if: always()
+        env:
+          NEW_ROWS: ${{ steps.watch.outputs.new_rows }}
+          OBSERVATIONS: ${{ steps.watch.outputs.observations }}
+          REASON: ${{ steps.watch.outputs.reason }}
+          # Informational only — never a second decision. The dispatched run
+          # resolves its own write mode in `scripts/write_mode.py`.
+          WRITES_ENABLED: ${{ vars.ENABLE_CALENDAR_WRITES }}
+        run: |
+          {
+            echo "## League-channel watch"
+            echo ""
+            echo "| Metric | Value |"
+            echo "|---|---|"
+            echo "| New broadcasts (dispatched on) | ${NEW_ROWS:-n/a} |"
+            echo "| New observations (recorded, not dispatched on) | ${OBSERVATIONS:-n/a} |"
+            echo "| Result | ${REASON:-the poll did not produce an answer} |"
+            echo "| Watched channels | \`config/youtube-live-queries.json\` entries with \`\"watch\": true\` |"
+            echo ""
+            echo "A pass that finds nothing dispatches nothing: no model call, no"
+            echo "calendar call. A pass that fails (no channel answered on any"
+            echo "surface) fails the job instead of reporting a quiet day."
+            echo ""
+            echo "A dispatch only reaches the agent when the repository variable"
+            echo "\`ENABLE_CALENDAR_WRITES\` is \`true\` (currently"
+            echo "\`${WRITES_ENABLED:-unset}\`), exactly as for a cron run — the"
+            echo "write mode is resolved inside the dispatched run, not here."
+            if [ -f .tmp/league-watch-report.json ]; then
+              echo ""
+              echo "<details><summary>Poll detail</summary>"
+              echo ""
+              echo '```json'
+              cat .tmp/league-watch-report.json
+              echo '```'
+              echo ""
+              echo "</details>"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
