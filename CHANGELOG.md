@@ -1,18 +1,6 @@
 ## [Unreleased]
 
-### Fixed
-
-- **Check 5 no longer rejects early tips on approved league channels.** The
-  2026-12-10 sweep found an eligible LBA Serie A broadcast on `@legabasket`
-  (Pallacanestro Varese vs Maxima Roma, 11ª Giornata, tip 11:30 CET) absent
-  from the calendar while German-scheduled sources filled it: the only
-  structural gate it could fail is the "typically 14:00–23:00 CET" kickoff
-  band in Check 5, and Italian games regularly tip at 11:30/12:30/15:00 CET.
-  `references/validation-workflow.md` now scopes that band to club and
-  broadcaster listings — a verified live/upcoming broadcast on a Tier 6
-  channel in `config/sources.json` passes `dateTimeRange` at any CET kickoff
-  time inside the today…today+10d window, and SKILL.md Check 5 says the same.
-  Added eval case 66 pinning an 11:30 CET LBA broadcast as CREATE.
+## [1.15.0] - 2026-12-16
 
 ### Added
 
@@ -35,13 +23,18 @@
   (`@basketliga` after every round) that the live-only gate rejects before
   Check 1, so dispatching on them would buy one model call per upload to be told
   "not a live broadcast". They are still recorded in the state and the candidate
-  ledger. A quiet pass spends two requests per handle and no LLM quota. A poll where no channel answered on any surface
+  ledger. A quiet pass spends two requests per handle and no LLM quota. A
+  poll where no channel answered on any surface
   fails the job instead of reporting a quiet day: `youtube_tab.discover()`
   returns `videos == []` for a dead network exactly as for a quiet channel,
   which is why `discover(report=…)` now records which surfaces answered.
+
 - Evaluate Scrim (strelov1/scrim, MIT, pinned 0.1.1) as an experimental renderer: an opt-in, held `scrim` rung in `scripts/render_ladder.py` (never in a default or host ladder; refused unless `SCRIM_ENABLE=1`; top-level SSRF guard; argv-list subprocess with least-privilege env, hard timeout and output cap), the repeatable test-matrix harness `scripts/scrim_benchmark.py` (fail-closed: no network until explicitly enabled), hand-authored loopback fixtures in `tests/fixtures/scrim/`, the measured record `docs/scrim-benchmark-results.json` and the go/no-go decision `docs/scrim-evaluation.md` — currently **no-go**, held because Scrim's own `ureq` subresource requests cannot be forced through an SSRF-aware egress proxy (issue #104).
+
 - Add official East Asia Super League and EuroLeague Women YouTube channels with territory-aware validation.
+
 - Expand DAZN free-to-view policy for 2026/27 men's Super League Basketball; require exact-event playback verification in Germany.
+
 - Add targeted EASL, EuroLeague Women, FIBA Europe Cup and Liga Sudamericana discovery queries and regression evals 58–60.
 
 - **Added the official PGE Basket Liga YouTube source (`@basketliga`).**
@@ -61,6 +54,7 @@
   nor the same-day guard fired. `_leagues_compatible` is now a token-subset
   check (empty label still constrains nothing; disjoint labels still never
   match). New eval case 55 (`leagueWordOrder`).
+
 - **Fixture fetches retry transient failures.** The same 2026-11-13 run
   fetched zero fixtures (EuroLeague 429) and one attempt per source meant a
   single throttle killed the tip anchor and the fixture-driven second search
@@ -101,11 +95,13 @@
   calendar. New `config/sources.json` Tier 6 entries, `DEFAULT_ALLOWED_HANDLES`,
   YouTube Live queries, and eval cases 48–49 (upcoming passes, ended full game
   rejected).
+
 - **Magenta free block is not EuroLeague-only.** DBB national-team games (all
   free under the Telekom–DBB deal to end of 2029) and select EuroCup free games
   appear under `KOSTENLOS & OHNE LOGIN`; a `webSearch` excerpt of
   `magenta.tv/sport` counts as announcement evidence. New eval case 50 (DBB
   Check 1 without a per-game marker).
+
 - **YouTube discovery no longer depends on the Live-filter results pages.**
   All 12 `results?search_query=&sp=EgJAAQ` URLs returned boilerplate to a
   non-JS client while 8 in-window ENBL games sat scheduled on `@ENBLeague`.
@@ -118,6 +114,7 @@
   `live-deutschland-ungarn`), so per-game magenta URLs are recorded even when
   no search backend indexes them. New eval case 51 (channel-tab lead passes
   the live-only/future-only gate).
+
 - **The agent is handed the bot-blocked surfaces pre-read, not just their URLs.**
   Measured 2026-11-12: the agent runtime (`webfetch` + `websearch` only) got
   boilerplate from every YouTube tab and 404s from all 7 channel RSS feeds,
@@ -129,6 +126,20 @@
   into `.tmp/phase0-evidence.json`, attached to the agent prompt; the file's
   verbatim same-run evidence is the agent's Check 6/7 proof for exactly the
   URLs named there, cited with its `recorded_at`. Eval case 52.
+
+### Fixed
+
+- **Check 5 no longer rejects early tips on approved league channels.** The
+  2026-12-10 sweep found an eligible LBA Serie A broadcast on `@legabasket`
+  (Pallacanestro Varese vs Maxima Roma, 11ª Giornata, tip 11:30 CET) absent
+  from the calendar while German-scheduled sources filled it: the only
+  structural gate it could fail is the "typically 14:00–23:00 CET" kickoff
+  band in Check 5, and Italian games regularly tip at 11:30/12:30/15:00 CET.
+  `references/validation-workflow.md` now scopes that band to club and
+  broadcaster listings — a verified live/upcoming broadcast on a Tier 6
+  channel in `config/sources.json` passes `dateTimeRange` at any CET kickoff
+  time inside the today…today+10d window, and SKILL.md Check 5 says the same.
+  Added eval case 66 pinning an 11:30 CET LBA broadcast as CREATE.
 
 ## [1.14.5] - 2026-12-13
 
