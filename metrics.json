@@ -231,9 +231,9 @@
     "observation_named": 14,
     "outcome_only_named": 56,
     "recall": 0.743,
-    "rows": 64188,
-    "unattributed_urls": 7491,
-    "unique_games": 7620,
+    "rows": 64982,
+    "unattributed_urls": 7506,
+    "unique_games": 7635,
     "unverifiable": 18,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
@@ -256,47 +256,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "",
+  "run_id": "2026-12-16T20:32Z",
   "source": {
     "audit_rows": 206,
-    "candidates_rows": 64188,
+    "candidates_rows": 64982,
     "fixtures_rows": 197
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 2,
-      "run_id": "2026-12-13T00:33Z",
-      "unique_games": 2
-    },
-    {
-      "audit": {
-        "inconclusive": 4,
-        "judged": 4,
-        "precision": 1.0,
-        "rows": 8,
-        "verified": 4,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-13T00:34Z",
-      "unique_games": 0
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -500,7 +466,41 @@
       "rows": 5,
       "run_id": "2026-12-16T19:25Z",
       "unique_games": 5
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 791,
+      "run_id": "2026-12-16T20:28Z",
+      "unique_games": 791
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 1,
+      "missed": 1,
+      "recall": 0.0,
+      "rows": 3,
+      "run_id": "2026-12-16T20:31Z",
+      "unique_games": 3
     }
   ],
-  "ts": "2026-12-16T19:25:45.751800+00:00"
+  "ts": "2026-12-16T20:32:24.582560+00:00"
 }
