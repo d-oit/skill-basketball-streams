@@ -23,6 +23,16 @@ name: verify
 #
 # Two graders can disagree and the easier one tends to be trusted, so treat a
 # disagreement as a real finding rather than picking the green one.
+#
+# ── EXTERNAL ACTIONS ARE PINNED BY COMMIT ──────────────────────────────────
+# Every `uses:` names a full upstream commit, never a tag. `actions/checkout@v4`
+# and `setup-python@v5` are moving references, so the code that runs with this
+# repository's token could change without a diff here. The releases already in
+# use, for the next update:
+#
+#   actions/checkout         v4.4.0  11d5960a326750d5838078e36cf38b85af677262
+#   actions/setup-python     v5.6.0  a26af69be951a213d495a4c3e4e4022e16d87065
+#   actions/upload-artifact  v4.6.2  ea165f8d65b6e75b540449e92b4886f43607fa02
 
 on:
   push:
@@ -58,11 +68,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  # Keep this identical to the pin in AGENTS.md and docs/do-harness.md. Never
-  # `latest`: a floating pin lets a harness release change the gate silently.
-  DO_HARNESS_VERSION: v0.4.7
-
 jobs:
   # ── The harness gate: sensors + invariants + skill eval ───────────────────
   harness:
@@ -71,10 +76,10 @@ jobs:
     timeout-minutes: 15
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
           cache: 'pip'
@@ -85,11 +90,19 @@ jobs:
         # be importable before `verify` runs.
         run: pip install -r requirements-dev.txt
 
+      # ── THE PIN LIVES IN THE SCRIPT, NOT IN THIS FILE ─────────────────────
+      # `scripts/install_harness.py` carries all three parts of it: the 40-hex
+      # do-harness commit the installer is read from, the SHA-256 of that
+      # installer, and the release it installs. `AGENTS.md` documents this same
+      # command, so CI and a maintainer cannot install different things.
+      #
+      # Do not go back to `curl .../main/scripts/install.sh | sh`. `main` is a
+      # branch and the old `--version v0.4.7` named only the binary, so the
+      # installer ran with nothing tying it to a reviewed revision. The script
+      # compares the digest first and starts no installer process on a mismatch.
       - name: Install the pinned do-harness binary
         run: |
-          curl -fsSL \
-            https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh \
-            | sh -s -- --version "$DO_HARNESS_VERSION"
+          python3 scripts/install_harness.py
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Doctor
@@ -163,7 +176,7 @@ jobs:
 
       - name: Upload evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: do-harness-evidence
           path: .do-harness/evidence.json
@@ -175,7 +188,7 @@ jobs:
           {
             echo "## do-harness verification"
             echo ""
-            echo "Pinned binary: \`$DO_HARNESS_VERSION\`"
+            echo "Installed binary: \`$(do-harness version)\`"
             echo ""
             echo "\`do-harness eval\` grades \`.agents/skills/{harness,skill-creator}\`"
             echo "only. It **does not grade the root \`SKILL.md\`** (the path is"
@@ -189,10 +202,10 @@ jobs:
     timeout-minutes: 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: '3.12'
           cache: 'pip'

@@ -27,7 +27,7 @@ agents and CI must pass.
 | Decision | Choice |
 |---|---|
 | Adoption depth | **Executed** — config, sensors, invariants, contract, hooks and CI. |
-| Binary acquisition | **Pinned prebuilt installer**, `--version v0.4.7`, checksum-verified into `$HOME/.local/bin`. |
+| Binary acquisition | **Committed installer script** — `scripts/install_harness.py` reads `scripts/install.sh` from a do-harness commit, checks its SHA-256 before executing it, then installs `v0.4.7` and reports the binary's own version into `$HOME/.local/bin`. |
 | Grading authority | **The four product graders stay** (withdrawn from "`do-harness eval` only" — `eval` never sees the root skill). `do-harness eval` runs *in addition*, for the tooling skills. |
 
 ## Relationship to the runtime that now exists
@@ -77,16 +77,36 @@ described in `references/self-learning.md`.
 ## Step 0 — Pin and install the binary (no repo changes)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh \
-  | sh -s -- --version v0.4.7
+python3 scripts/install_harness.py
 export PATH="$HOME/.local/bin:$PATH"
-do-harness --version
+do-harness version
 ```
+
+`scripts/install_harness.py` is the executed form of this step and the same
+command `.github/workflows/verify.yml` runs, so the documented procedure and CI
+cannot install different things. It carries the whole pin: the installer's
+40-hex do-harness revision (`b3e5b6923f4a825f86e1cf78a2acfdb1dc3799f7`), the
+SHA-256 of `scripts/install.sh` at that revision
+(`d9612f0f8a39c802a28c5b7b902a97ae321c31859175cf7e946765f92c05ebc2`), and the
+release to install (`v0.4.7`). The digest is compared **before** the installer
+runs, so a changed installer stops the command with nothing executed, and the
+installed binary's `version` output is compared afterwards, so an installer that
+resolves a different artifact fails instead of quietly verifying the gate
+against the wrong binary. `scripts/check_workflow_pins.py` rejects a workflow
+that fetches a remote script from a branch, a tag or `latest`, or pipes one into
+a shell.
+
+Do not install by fetching `.../main/scripts/install.sh` and piping it into
+`sh`. That was the shape this repository shipped, and it pinned the *binary*
+while leaving the installer that runs first on a mutable branch with no
+reviewed bytes at all.
 
 The installer verifies the artifact against the release `checksums.txt` before
 installing. Those checksums share the release origin, so they detect corruption
-and truncated downloads — **not** a compromised origin. Record the pin in CI as
-a literal `v0.4.7`; do not track `latest`.
+and truncated downloads — **not** a compromised origin. The digest above closes
+the installer half of that gap, not the release half: fetching the release
+archive directly and pinning *its* digest here would be the stronger form. Never
+track `latest`; do not track a tag for the installer either — tags move.
 
 **Which repository is upstream.** `d-o-hub/do-harness`. There is no
 `d-o-it/do-harness` — that URL returns 404, so an instruction naming it cannot
@@ -353,14 +373,21 @@ or harness regression cannot red the existing Python 3.9/3.12 matrix.
 
 ```yaml
 - run: |
-    curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh \
-      | sh -s -- --version v0.4.7
+    python3 scripts/install_harness.py
     echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 - run: do-harness doctor
 - run: do-harness verify --set verification --format json --strict --evidence .do-harness/evidence.json
 - run: do-harness status --set verification
 - run: do-harness eval
 ```
+
+Nothing in the workflow fetches a script: the three-part pin lives in Step 0's
+committed script, so the runner and a maintainer execute identical bytes. The
+workflow also pins every external action by full upstream commit rather than by
+tag, since a tag is as movable as the branch this change removed.
+`scripts/check_workflow_pins.py` is the local check for both — a workflow that
+names a branch, tag or `latest` for a remote script, or pipes one into a shell,
+fails it.
 
 Keep the binary pin identical to Step 0. `verify --format json` emits one object
 (`ok`, `root`, `failed[]`, `sensors[]`); failure tails go to **stderr** so stdout
@@ -438,6 +465,14 @@ permanent, unexplained failure. `do-harness errors list` and
 `.github/workflows/verify.yml` surface this.
 
 ## Known defects in `do-harness` (observed, not inferred)
+
+> **Historical measurements — not the current procedure.** The versions named in
+> this section (`0.1.x`, **v0.2.0**) are the pin *at the time of measurement*.
+> The pin today is **v0.4.7**, installed by `scripts/install_harness.py` (Step 0);
+> the workflow contract is Step 8. A v0.2.0 figure is evidence about v0.2.0 and
+> nothing else — if a defect below looks live again, re-measure on the current
+> pin before restoring a workaround. `scripts/install_harness.py` is the single
+> source of the pin, and `pytest` fails if this document drifts from it.
 
 These were found by replaying the workflow against a fresh tree rather than by
 trusting a green local run. §1 and §3 were re-measured on **v0.2.0** on
