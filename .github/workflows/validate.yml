@@ -317,6 +317,17 @@ jobs:
       - name: Run check_workflow_refs
         run: python3 scripts/check_workflow_refs.py --root .
 
+      # The other half of the workflow contract: a step may not run a remote
+      # script it did not pin. `verify.yml` installed the harness with
+      # `curl .../main/scripts/install.sh | sh`, where `main` is a branch and
+      # `--version v0.4.7` named only the binary — so the installer that ran
+      # first was whatever upstream held that minute. The acquisition now lives
+      # in `scripts/install_harness.py` (commit + digest, checked before
+      # execution) and this step is what keeps a future edit from reintroducing
+      # the shape.
+      - name: Run check_workflow_pins
+        run: python3 scripts/check_workflow_pins.py --root .
+
       # The pre-release rehearsal's offline half, on BOTH matrix versions.
       # `--list` is here for a reason pytest cannot cover: the rehearsal is a
       # script as well as a module, so a PEP 604 union in an *evaluated*
