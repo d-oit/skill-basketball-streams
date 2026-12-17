@@ -5,13 +5,28 @@ This repository uses do-harness for computational verification.
 ## Prerequisites
 
 The `do-harness` CLI must be on `PATH`, or `DO_HARNESS_BIN` must point at it.
-Pin the version this repository is verified against — **v0.4.7**:
+Install the version this repository is verified against — **v0.4.7** — with the
+one command CI runs too:
 
-    curl -fsSL https://raw.githubusercontent.com/d-o-hub/do-harness/main/scripts/install.sh \
-      | sh -s -- --version v0.4.7
+    python3 scripts/install_harness.py
+    export PATH="$HOME/.local/bin:$PATH"
+
+That script *is* the pin, and it is the only supported acquisition path: it
+reads `scripts/install.sh` from the do-harness commit
+`b3e5b6923f4a825f86e1cf78a2acfdb1dc3799f7`, compares its SHA-256 to the digest
+recorded beside the pin **before** anything is executed, installs `v0.4.7`, and
+then requires the installed binary's own `version` output to report it. A
+mismatch stops the run with no installer process started.
+
+Do not go back to fetching `.../do-harness/main/scripts/install.sh` and piping it
+into `sh`. `main` is a branch, so the installer that runs first could change
+without a diff here, and `--version v0.4.7` pins the binary rather than that
+installer.
+`python3 scripts/check_workflow_pins.py --root .` fails any workflow that does.
 
 Rust developers can instead build from a checkout with
-`cargo install --path <do-harness>/crates/do-harness`.
+`cargo install --path <do-harness>/crates/do-harness`, then point
+`DO_HARNESS_BIN` at the result.
 
 ## Working loop
 
@@ -277,7 +292,11 @@ recording one sensor.
     done
 
 **`--record` on `release` works again as of v0.2.0 — [d-o-hub/do-harness#267] is
-fixed.** On 0.1.1 and 0.1.2 the loop above died on its **third** iteration:
+fixed.** *Historical measurement section: the numbers below were taken on the
+**v0.2.0** pin, which is not the pin any more — see Prerequisites for the
+current one, and re-measure before treating a figure here as a claim about the
+version you are running.* On 0.1.1 and 0.1.2 the loop above died on its **third**
+iteration:
 `verify --set release --strict --record` exited **139 (SIGSEGV)** *before any
 sensor ran* — no `PASS`/`FAIL` output at all — on any resolved set of 20+
 sensors, while `feedback` (2) and `verification` (19) recorded fine. Re-measured

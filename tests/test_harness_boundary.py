@@ -27,6 +27,12 @@ from pathlib import Path
 
 import pytest
 
+from scripts.install_harness import (
+    INSTALLER_REVISION,
+    INSTALLER_SHA256,
+    PINNED_VERSION,
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = ROOT / "do-harness.toml"
 INVARIANTS = ROOT / "plans" / "invariants.json"
@@ -258,60 +264,75 @@ def test_agents_documents_the_strike_escape_hatch() -> None:
     assert "do-harness errors clear" in text
 
 
-def test_verify_workflow_pins_the_harness_version() -> None:
-    """A floating `latest` would let a harness release change the gate silently.
+def test_verify_workflow_installs_through_the_shared_script() -> None:
+    """One acquisition path, and it is a script with a checked digest.
 
-    The pin may be inline (`--version v0.1.0`) or hoisted into `env:` and
-    referenced (`--version "$DO_HARNESS_VERSION"`); the latter is preferred, so
-    both forms are accepted and only a *missing* pin fails.
+    A floating `latest` would let a harness release change the gate silently,
+    but so would a pinned *binary* fetched by an installer taken from a branch:
+    `curl .../main/scripts/install.sh | sh -s -- --version v0.4.7` pins the
+    artifact and not the code that runs first. So verify.yml must not fetch or
+    pipe anything — it calls `scripts/install_harness.py`, which carries the
+    installer's commit and digest.
     """
     workflow = VERIFY_WORKFLOW.read_text(encoding="utf-8")
-
-    assert "--version" in workflow, "verify.yml must pass --version to the installer"
-    assert re.search(r"v\d+\.\d+\.\d+", workflow), (
-        "verify.yml must pin an explicit do-harness version (vX.Y.Z)"
-    )
-    # Comments are stripped first: this file's own header explains why `latest`
-    # is wrong, and that prose must not trip the check. (`ubuntu-latest` is a
-    # runner image, not a harness version, so the check targets the version
-    # source specifically rather than the bare word.)
     code = "\n".join(
         line for line in workflow.splitlines() if not line.lstrip().startswith("#")
     )
 
-    env_pin = re.search(r"DO_HARNESS_VERSION:\s*(\S+)", code)
-    inline_pin = re.search(r"--version\s+\"?(v\d+\.\d+\.\d+)\"?", code)
-    assert env_pin or inline_pin, (
-        "verify.yml must pin the harness version via DO_HARNESS_VERSION: vX.Y.Z "
-        "or an inline `--version vX.Y.Z`"
+    assert "python3 scripts/install_harness.py" in code, (
+        "verify.yml must install through scripts/install_harness.py; that script "
+        "is the pin and the same command AGENTS.md documents"
     )
-    if env_pin:
-        assert re.fullmatch(r"v\d+\.\d+\.\d+", env_pin.group(1)), (
-            f"DO_HARNESS_VERSION must be a concrete pin, got {env_pin.group(1)!r}"
-        )
-    assert "| sh" in workflow, "verify.yml must install via the pinned installer"
+    assert "| sh" not in code and "raw.githubusercontent.com" not in code, (
+        "verify.yml must not fetch a remote script or pipe one into a shell"
+    )
+    assert not re.search(r"DO_HARNESS_VERSION", code), (
+        "the version pin belongs in scripts/install_harness.py; a second copy in "
+        "the workflow is how CI and the docs drift apart"
+    )
+
+def test_the_install_script_pins_a_commit_and_a_digest() -> None:
+    """The version pin alone does not identify the installer that runs first."""
+    assert re.fullmatch(r"[0-9a-f]{40}", INSTALLER_REVISION), (
+        f"INSTALLER_REVISION must be a 40-hex commit, got {INSTALLER_REVISION!r}; "
+        "branch, tag and `latest` references are mutable"
+    )
+    assert re.fullmatch(r"[0-9a-f]{64}", INSTALLER_SHA256), (
+        f"INSTALLER_SHA256 must be a SHA-256 digest, got {INSTALLER_SHA256!r}"
+    )
+    assert re.fullmatch(r"v\d+\.\d+\.\d+", PINNED_VERSION), (
+        f"PINNED_VERSION must be a concrete vX.Y.Z pin, got {PINNED_VERSION!r}"
+    )
 
 
-def test_verify_workflow_pin_is_a_single_value() -> None:
-    """Two different pins in one file is how a workflow ends up testing a
-    version its docs do not mention."""
+def test_any_version_in_the_workflow_matches_the_pin() -> None:
+    """Two different pins is how a workflow ends up testing a version its docs
+    do not mention."""
     workflow = VERIFY_WORKFLOW.read_text(encoding="utf-8")
-    versions = set(re.findall(r"v\d+\.\d+\.\d+", workflow))
-    assert len(versions) == 1, f"verify.yml pins more than one version: {sorted(versions)}"
+    code = "\n".join(
+        line for line in workflow.splitlines() if not line.lstrip().startswith("#")
+    )
+    versions = set(re.findall(r"v\d+\.\d+\.\d+", code))
+    assert versions <= {PINNED_VERSION}, (
+        f"verify.yml names a do-harness version other than the pin "
+        f"{PINNED_VERSION}: {sorted(versions - {PINNED_VERSION})}"
+    )
 
 
-def test_documented_pin_matches_the_workflow() -> None:
+def test_documented_pin_matches_the_install_script() -> None:
     """AGENTS.md and the plan both tell a human which version to install; if
-    either drifts from CI, `verify` is green against a different binary than
-    the one a maintainer runs."""
-    workflow = VERIFY_WORKFLOW.read_text(encoding="utf-8")
-    pinned = set(re.findall(r"v\d+\.\d+\.\d+", workflow))
-    assert len(pinned) == 1
-    version = pinned.pop()
+    either drifts from the pin, `verify` is green against a different binary
+    than the one a maintainer runs."""
+    script = (ROOT / "scripts" / "install_harness.py").read_text(encoding="utf-8")
+    assert PINNED_VERSION in script
     for doc in (ROOT / "AGENTS.md", ROOT / "docs" / "do-harness.md"):
         text = doc.read_text(encoding="utf-8")
-        assert version in text, (
-            f"{doc.relative_to(ROOT)} does not mention the pinned version {version}"
+        assert PINNED_VERSION in text, (
+            f"{doc.relative_to(ROOT)} does not mention the pinned version {PINNED_VERSION}"
+        )
+        assert "scripts/install_harness.py" in text, (
+            f"{doc.relative_to(ROOT)} does not document the acquisition path CI "
+            "runs, so a maintainer installs something else"
         )
 
 
