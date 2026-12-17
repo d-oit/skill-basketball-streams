@@ -1,16 +1,16 @@
 {
   "candidates": [
     {
-      "league": "PGE Basket Liga",
+      "league": "EuroLeague",
       "teams": [
-        "Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski",
-        "Enea \u0141aciate Astoria Bydgoszcz"
+        "FC Bayern M\u00fcnchen",
+        "Panathinaikos AKTOR Athen"
       ],
-      "start": "2026-12-18T17:00:00Z",
+      "start": "2026-12-18T20:00:00+01:00",
       "state": "VERIFIED",
-      "summary": "PGE Basket Liga: Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski vs Enea \u0141aciate Astoria Bydgoszcz",
-      "game_key": "PGE Basket Liga|Enea \u0141aciate Astoria Bydgoszcz|Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski|2026-12-18T17:00Z",
-      "url": "https://www.youtube.com/watch?v=w1rhjuHZUdw",
+      "summary": "EuroLeague: FC Bayern M\u00fcnchen vs Panathinaikos AKTOR Athen",
+      "game_key": "EuroLeague|FC Bayern M\u00fcnchen|Panathinaikos AKTOR Athen|2026-12-18T19:00Z",
+      "url": "https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -19,25 +19,25 @@
       "direct_links": [
         {
           "source": "",
-          "url": "https://www.youtube.com/watch?v=w1rhjuHZUdw"
+          "url": "https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8"
         }
       ],
-      "source_reference": "https://plk.pl/mecz/223546/tasomix-rosiek-stal-ostrow-wielkopolski-vs-enea-laciate-astoria-bydgoszcz",
-      "access": "Free",
-      "validated_at": "2026-12-16T19:08:41Z",
-      "validation_notes": "Checks 1-7 PASS. plk.pl/terminarz marks this exact fixture with the YouTube broadcast marker, tied to the league's free-YouTube policy at https://plk.pl/aktualnosci/27451/co-musisz-wiedziec-o-nowym-sezonie-pge-basket-ligi. phase0-evidence.json recorded_at 2026-12-16T19:08:45.818715+00:00 shows @basketliga video 'OBEJRZYJ NA \u017bYWO \ud83d\udd25 Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski - Enea \u0141aciate Astoria Bydgoszcz' with scheduled_start 2026-12-18T17:00:00+00:00 and is_live_now false, proving an upcoming YouTube live broadcast on the official channel."
+      "source_reference": "https://www.magenta.tv/sport",
+      "access": "Free (kostenlos & ohne Login)",
+      "validated_at": "2026-12-17T01:37:21Z",
+      "validation_notes": "phase0-evidence.json recorded_at 2026-12-17T01:37:25Z: magenta_arena render of magenta.tv/sport lists under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' the entry 'KID00765-TelekomBasketball4, LIVE: FC Bayern M\u00fcnchen - Panathinaikos AKTOR Athen, Morgen: 18:30 - 21:55' with per-game link https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8 (markers KOSTENLOS x9, OHNE LOGIN x9). EuroLeague Round 18 fixture FC Bayern M\u00fcnchen vs Panathinaikos 2026-12-18 20:00 CET confirmed by the official 2026-27 EuroLeague calendar. Free access + live stream confirmed."
     },
     {
-      "league": "PGE Basket Liga",
+      "league": "LBA Serie A",
       "teams": [
-        "AMW Arka Gdynia",
-        "King Szczecin"
+        "Reyer Venezia",
+        "Olimpia Milano"
       ],
-      "start": "2026-12-19T11:30:00Z",
+      "start": "2026-12-20T16:00:00+01:00",
       "state": "VERIFIED",
-      "summary": "PGE Basket Liga: AMW Arka Gdynia vs King Szczecin",
-      "game_key": "PGE Basket Liga|AMW Arka Gdynia|King Szczecin|2026-12-19T11:30Z",
-      "url": "https://www.youtube.com/watch?v=CS9CWV6FNDc",
+      "summary": "LBA Serie A: Reyer Venezia vs Olimpia Milano",
+      "game_key": "LBA Serie A|Olimpia Milano|Reyer Venezia|2026-12-20T15:00Z",
+      "url": "https://www.youtube.com/watch?v=ZeMmh2zQrFw",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -46,25 +46,25 @@
       "direct_links": [
         {
           "source": "",
-          "url": "https://www.youtube.com/watch?v=CS9CWV6FNDc"
+          "url": "https://www.youtube.com/watch?v=ZeMmh2zQrFw"
         }
       ],
-      "source_reference": "https://plk.pl/mecz/223548/amw-arka-gdynia-vs-king-szczecin",
+      "source_reference": "https://www.youtube.com/@legabasket",
       "access": "Free",
-      "validated_at": "2026-12-16T19:08:41Z",
-      "validation_notes": "Checks 1-7 PASS. plk.pl/terminarz marks this exact fixture with the YouTube broadcast marker, tied to the league's free-YouTube policy at https://plk.pl/aktualnosci/27451/co-musisz-wiedziec-o-nowym-sezonie-pge-basket-ligi. phase0-evidence.json recorded_at 2026-12-16T19:08:45.818715+00:00 shows @basketliga video 'OBEJRZYJ NA \u017bYWO \ud83d\udd25 AMW Arka Gdynia - King Szczecin | 19.12.2026 / 12:30' with scheduled_start 2026-12-19T11:30:00+00:00 and is_live_now false, proving an upcoming YouTube live broadcast on the official channel."
+      "validated_at": "2026-12-17T01:37:21Z",
+      "validation_notes": "phase0-evidence.json recorded_at 2026-12-17T01:37:25Z: @legabasket evidence lists video '\ud83d\udd34 LIVE | Reyer Venezia - Olimpia Milano | 12\u00aa Giornata SerieA SisalClub 26/27' (https://www.youtube.com/watch?v=ZeMmh2zQrFw) with scheduled_start 2026-12-20T14:30:00+00:00. Serie A Round 12 fixture Reyer Venezia vs Olimpia Milano 2026-12-20 16:00 CET confirmed by reyer.it and league calendars. Approved @legabasket channel streams full Serie A games live free; scheduled future live broadcast passes the live-only/future-only gate."
     },
     {
-      "league": "PGE Basket Liga",
+      "league": "EuroLeague",
       "teams": [
-        "Legia Warszawa",
-        "Arriva Lotto Twarde Pierniki Toru\u0144"
+        "Dubai Basketball",
+        "Panathinaikos AKTOR Athen"
       ],
-      "start": "2026-12-19T14:00:00Z",
+      "start": "2026-12-23T17:00:00+01:00",
       "state": "VERIFIED",
-      "summary": "PGE Basket Liga: Legia Warszawa vs Arriva Lotto Twarde Pierniki Toru\u0144",
-      "game_key": "PGE Basket Liga|Arriva Lotto Twarde Pierniki Toru\u0144|Legia Warszawa|2026-12-19T14:00Z",
-      "url": "https://www.youtube.com/watch?v=vYffGNbz1j4",
+      "summary": "EuroLeague: Dubai Basketball vs Panathinaikos AKTOR Athen",
+      "game_key": "EuroLeague|Dubai Basketball|Panathinaikos AKTOR Athen|2026-12-23T16:00Z",
+      "url": "https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -73,67 +73,13 @@
       "direct_links": [
         {
           "source": "",
-          "url": "https://www.youtube.com/watch?v=vYffGNbz1j4"
+          "url": "https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06"
         }
       ],
-      "source_reference": "https://plk.pl/mecz/223544/legia-warszawa-vs-arriva-lotto-twarde-pierniki-torun",
-      "access": "Free",
-      "validated_at": "2026-12-16T19:08:41Z",
-      "validation_notes": "Checks 1-7 PASS. plk.pl/terminarz marks this exact fixture with the YouTube broadcast marker, tied to the league's free-YouTube policy at https://plk.pl/aktualnosci/27451/co-musisz-wiedziec-o-nowym-sezonie-pge-basket-ligi. phase0-evidence.json recorded_at 2026-12-16T19:08:45.818715+00:00 shows @basketliga video 'OBEJRZYJ NA \u017bYWO \ud83d\udd25 Legia Warszawa - Arriva Lotto Twarde Pierniki Toru\u0144 | 19.12.2026 / 15:00' with scheduled_start 2026-12-19T14:00:00+00:00 and is_live_now false, proving an upcoming YouTube live broadcast on the official channel."
-    },
-    {
-      "league": "PGE Basket Liga",
-      "teams": [
-        "Euvic GTK Gliwice",
-        "Anwil W\u0142oc\u0142awek"
-      ],
-      "start": "2026-12-21T17:00:00Z",
-      "state": "VERIFIED",
-      "summary": "PGE Basket Liga: Euvic GTK Gliwice vs Anwil W\u0142oc\u0142awek",
-      "game_key": "PGE Basket Liga|Anwil W\u0142oc\u0142awek|Euvic GTK Gliwice|2026-12-21T17:00Z",
-      "url": "https://www.youtube.com/watch?v=SZi3T0gGgcg",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.youtube.com/watch?v=SZi3T0gGgcg"
-        }
-      ],
-      "source_reference": "https://plk.pl/mecz/223545/euvic-gtk-gliwice-vs-anwil-wloclawek",
-      "access": "Free",
-      "validated_at": "2026-12-16T19:08:41Z",
-      "validation_notes": "Checks 1-7 PASS. plk.pl/terminarz marks this exact fixture with the YouTube broadcast marker, tied to the league's free-YouTube policy at https://plk.pl/aktualnosci/27451/co-musisz-wiedziec-o-nowym-sezonie-pge-basket-ligi. phase0-evidence.json recorded_at 2026-12-16T19:08:45.818715+00:00 shows @basketliga video 'OBEJRZYJ NA \u017bYWO \ud83d\udd25 Euvic GTK Gliwice - Anwil W\u0142oc\u0142awek | 21.12.2026 / 18:00' with scheduled_start 2026-12-21T17:00:00+00:00 and is_live_now false, proving an upcoming YouTube live broadcast on the official channel."
-    },
-    {
-      "league": "Basketball Europe Cup",
-      "teams": [
-        "Trepca",
-        "Gladiators Trier"
-      ],
-      "start": "2026-12-23T17:25:00Z",
-      "state": "VERIFIED",
-      "summary": "Basketball Europe Cup: Trepca vs Gladiators Trier",
-      "game_key": "Basketball Europe Cup|Gladiators Trier|Trepca|2026-12-23T17:25Z",
-      "url": "https://www.sportschau.de/basketball/eurocup/trepca-gegen-gladiators-trier,livestream-basketball-europecup-trier-116.html",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://www.sportschau.de/basketball/eurocup/trepca-gegen-gladiators-trier,livestream-basketball-europecup-trier-116.html"
-        }
-      ],
-      "source_reference": "https://www.sportschau.de/basketball/eurocup/trepca-gegen-gladiators-trier,livestream-basketball-europecup-trier-116.html",
-      "access": "Free",
-      "validated_at": "2026-12-16T19:08:41Z",
-      "validation_notes": "Checks 1-7 PASS. The dedicated Sportschau (free ARD public broadcaster) livestream page for Basketball Europe Cup: Trepca gegen Gladiators Trier was read successfully and contains the video player and live-stream description ('Im Basketball Europe Cup sind die Gladiators Trier beim kosovarischen Klub Trepca zu Gast. Das Spiel im Livestream des SWR.'). Its schedule footer gives 23.12.2026 18:25 Uhr CET (17:25Z), strictly after validation time and inside the 10-day window; no paywall or subscription requirement is present."
+      "source_reference": "https://www.magenta.tv/sport",
+      "access": "Free (kostenlos & ohne Login)",
+      "validated_at": "2026-12-17T01:37:21Z",
+      "validation_notes": "phase0-evidence.json recorded_at 2026-12-17T01:37:25Z: magenta_arena render of magenta.tv/sport lists under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' the entry 'KID00765-TelekomBasketball4, Euroleague - LIVE: Dubai Basketball - Panathinaikos AKTOR Athen, Mi. 23.12.: 15:45 - 18:30' with per-game link https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06. EuroLeague Round 19 fixture Dubai Basketball vs Panathinaikos 2026-12-23 16:00 UTC (17:00 CET) confirmed by the official EuroLeague calendar and dubaibasketball.com. Free access + live stream confirmed."
     }
   ]
 }
