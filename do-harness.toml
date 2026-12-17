@@ -249,6 +249,21 @@ argv = ["python3", "scripts/check_workflow_refs.py", "--root", "."]
 when-changed = [".github/workflows/**", "scripts/check_workflow_refs.py"]
 
 [[sensors]]
+name = "workflow-pins"
+# `workflow-refs` checks that a named file exists; this checks what the step
+# does with what it downloads. `verify.yml` installed the harness with
+# `curl .../main/scripts/install.sh | sh -s -- --version v0.4.7`: `main` is a
+# branch and the pin named only the binary, so the installer that ran first was
+# unpinned and unchecked. A mutable ref, a `| sh` pipeline, or a fetched script
+# with no SHA-256 comparison now fails here and in `validate.yml`.
+argv = ["python3", "scripts/check_workflow_pins.py", "--root", "."]
+when-changed = [
+  ".github/workflows/**",
+  "scripts/check_workflow_pins.py",
+  "scripts/install_harness.py",
+]
+
+[[sensors]]
 name = "page-corpus"
 # The stream-evidence gate is what stands between a rendered page and a calendar
 # write. It is judged against real recorded pages, not invented strings, because
@@ -334,6 +349,7 @@ verification = [
   "retired-sources",
   "invariants-shape",
   "workflow-refs",
+  "workflow-pins",
   "page-corpus",
   "feed-corpus",
   "upsert-plan",
@@ -359,6 +375,7 @@ release = [
   "retired-sources",
   "invariants-shape",
   "workflow-refs",
+  "workflow-pins",
   "page-corpus",
   "feed-corpus",
   "upsert-plan",
