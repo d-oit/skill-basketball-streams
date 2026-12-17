@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 129,
+    "inconclusive": 134,
     "judged": 77,
     "precision": 1.0,
-    "rows": 206,
+    "rows": 211,
     "verified": 77,
     "wrong": 0
   },
@@ -13,14 +13,14 @@
     "duplicates": 0,
     "eligible": 0,
     "fixture_recall": null,
-    "fixtures": 197,
+    "fixtures": 200,
     "free": 0,
     "paid": 0,
-    "rows": 197,
-    "surfaced": 18,
+    "rows": 200,
+    "surfaced": 22,
     "surfaced_free": 0,
-    "unknown_access": 197,
-    "unseen": 179,
+    "unknown_access": 200,
+    "unseen": 178,
     "unseen_keys": [
       "BBL|ALBA BERLIN|BMA365 Bamberg Baskets|2026-10-19T18:00Z",
       "BBL|ALBA BERLIN|EWE Baskets Oldenburg|2026-11-14T19:00Z",
@@ -30,11 +30,13 @@
       "BBL|ALBA BERLIN|RASTA Vechta|2026-12-20T15:30Z",
       "BBL|ALBA BERLIN|SYNTAINICS MBC|2026-12-06T14:00Z",
       "BBL|ALBA BERLIN|Telekom Baskets Bonn|2026-11-01T17:00Z",
+      "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
       "BBL|ALBA BERLIN|ratiopharm ulm|2026-10-25T17:00Z",
       "BBL|ALBA Berlin|EWE Baskets Oldenburg|2026-11-14T19:00Z",
       "BBL|ALBA Berlin|Phoenix Hagen|2026-11-06T19:00Z",
       "BBL|BMA365 Bamberg Baskets|Basketball Löwen Braunschweig|2026-11-21T17:30Z",
       "BBL|BMA365 Bamberg Baskets|EWE Baskets Oldenburg|2026-10-23T18:00Z",
+      "BBL|BMA365 Bamberg Baskets|Fitness First Würzburg Baskets|2026-12-27T17:00Z",
       "BBL|BMA365 Bamberg Baskets|Science City Jena|2026-11-01T14:00Z",
       "BBL|BMA365 Bamberg Baskets|Telekom Baskets Bonn|2026-11-14T17:30Z",
       "BBL|BMA365 Bamberg Baskets|VET-CONCEPT Gladiators Trier|2026-11-07T17:30Z",
@@ -49,9 +51,9 @@
       "BBL|Basketball Löwen Braunschweig|Telekom Baskets Bonn|2026-11-07T19:00Z",
       "BBL|Basketball Löwen Braunschweig|ratiopharm ulm|2026-12-20T17:00Z",
       "BBL|EWE Baskets Oldenburg|MHP RIESEN Ludwigsburg|2026-11-08T15:30Z",
-      "BBL|EWE Baskets Oldenburg|NINERS Chemnitz|2026-12-19T17:30Z",
       "BBL|EWE Baskets Oldenburg|Phoenix Hagen|2026-10-10T18:00Z",
       "BBL|EWE Baskets Oldenburg|SKYLINERS|2026-11-21T19:00Z",
+      "BBL|EWE Baskets Oldenburg|Science City Jena|2026-12-27T15:30Z",
       "BBL|EWE Baskets Oldenburg|Telekom Baskets Bonn|2026-10-16T18:00Z",
       "BBL|EWE Baskets Oldenburg|VET-CONCEPT Gladiators Trier|2026-12-06T14:00Z",
       "BBL|EWE Baskets Oldenburg|ratiopharm ulm|2026-10-31T17:30Z",
@@ -135,7 +137,6 @@
       "Basketball Champions League|BK KVIS Pardubice|Unicaja|2026-11-18T19:30Z",
       "Basketball Champions League|BMA365 Bamberg Baskets|Itelyum Varese|2026-10-27T18:00Z",
       "Basketball Champions League|BMA365 Bamberg Baskets|Itelyum Varese|2026-12-09T19:00Z",
-      "Basketball Champions League|BMA365 Bamberg Baskets|Peristeri Betsson|2026-12-22T17:30Z",
       "Basketball Champions League|BMA365 Bamberg Baskets|UCAM Murcia|2026-10-14T17:00Z",
       "Basketball Champions League|BMA365 Bamberg Baskets|UCAM Murcia|2026-11-11T19:30Z",
       "Basketball Champions League|Bnei Penlink Herzliya|FC Porto|2026-10-21T16:30Z",
@@ -183,7 +184,6 @@
       "Basketball Champions League|Nanterre 92|Sabah BC|2026-10-27T16:00Z",
       "Basketball Champions League|Nanterre 92|Sabah BC|2026-12-09T19:00Z",
       "Basketball Champions League|Nanterre 92|Trabzonspor|2026-10-07T16:00Z",
-      "Basketball Champions League|Nanterre 92|Trabzonspor|2026-12-22T17:00Z",
       "Basketball Champions League|Pallacanestro Reggiana|Unicaja|2026-11-03T19:30Z",
       "Basketball Champions League|Pallacanestro Reggiana|Unicaja|2026-12-15T19:00Z",
       "Basketball Champions League|Pallacanestro Varese|UCAM Murcia|2026-10-07T18:30Z",
@@ -192,7 +192,6 @@
       "Basketball Champions League|RASTA Vechta|Spartak Office Shoes|2026-10-07T18:00Z",
       "Basketball Champions League|RASTA Vechta|Spartak Office Shoes|2026-12-23T19:00Z",
       "Basketball Champions League|Rytas Vilnius|Sabah BC|2026-10-06T16:30Z",
-      "Basketball Champions League|Rytas Vilnius|Sabah BC|2026-12-22T17:00Z",
       "Basketball Champions League|Rytas Vilnius|Trabzonspor|2026-10-28T17:30Z",
       "Basketball Champions League|Rytas Vilnius|Trabzonspor|2026-12-09T17:00Z",
       "Basketball Champions League|SK Slavia Praha ERA NBK|Surne Bilbao|2026-10-14T18:00Z",
@@ -205,14 +204,15 @@
   },
   "recall": {
     "captured": 52,
-    "eligible": 70,
-    "missed": 18,
+    "eligible": 73,
+    "missed": 21,
     "missed_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
       "BBL|BMA365 Bamberg Baskets|Phoenix Hagen|2026-12-19T17:30Z",
       "BBL|BMA365 Bamberg Baskets|SYNTAINICS MBC|2026-10-10T16:30Z",
       "BBL|Basketball Löwen Braunschweig|MHP RIESEN Ludwigsburg|2026-10-11T13:00Z",
+      "BBL|EWE Baskets Oldenburg|NINERS Chemnitz|2026-12-19T17:30Z",
       "BBL|MHP RIESEN Ludwigsburg|Veolia Towers Hamburg|2026-12-18T19:00Z",
       "Basketball Champions League|AEK BC|Salon Vilpas|2026-12-15T17:30Z",
       "Basketball Champions League|Asisa Joventut|Telekom Baskets Bonn|2026-12-16T19:00Z",
@@ -222,25 +222,28 @@
       "Basketball Champions League|Cibona|Legia Warszawa|2026-12-15T19:00Z",
       "Basketball Champions League|Falco-Vulcano Szombathely|Windrose Giants Antwerp|2026-12-16T17:00Z",
       "Basketball Champions League|Galatasaray MCT Technic|SIG Strasbourg|2026-12-15T19:00Z",
+      "Basketball Champions League|Nanterre 92|Trabzonspor|2026-12-22T17:00Z",
+      "Basketball Champions League|Rytas Vilnius|Sabah BC|2026-12-22T17:00Z",
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ],
-    "named_games": 129,
-    "observation_named": 14,
+    "named_games": 133,
+    "observation_named": 17,
     "outcome_only_named": 56,
-    "recall": 0.743,
-    "rows": 64982,
-    "unattributed_urls": 7506,
-    "unique_games": 7635,
-    "unverifiable": 18,
+    "recall": 0.712,
+    "rows": 65973,
+    "unattributed_urls": 7597,
+    "unique_games": 7730,
+    "unverifiable": 21,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
       "BBL|BMA365 Bamberg Baskets|Phoenix Hagen|2026-12-19T17:30Z",
       "BBL|BMA365 Bamberg Baskets|SYNTAINICS MBC|2026-10-10T16:30Z",
       "BBL|Basketball Löwen Braunschweig|MHP RIESEN Ludwigsburg|2026-10-11T13:00Z",
+      "BBL|EWE Baskets Oldenburg|NINERS Chemnitz|2026-12-19T17:30Z",
       "BBL|MHP RIESEN Ludwigsburg|Veolia Towers Hamburg|2026-12-18T19:00Z",
       "Basketball Champions League|AEK BC|Salon Vilpas|2026-12-15T17:30Z",
       "Basketball Champions League|Asisa Joventut|Telekom Baskets Bonn|2026-12-16T19:00Z",
@@ -250,87 +253,21 @@
       "Basketball Champions League|Cibona|Legia Warszawa|2026-12-15T19:00Z",
       "Basketball Champions League|Falco-Vulcano Szombathely|Windrose Giants Antwerp|2026-12-16T17:00Z",
       "Basketball Champions League|Galatasaray MCT Technic|SIG Strasbourg|2026-12-15T19:00Z",
+      "Basketball Champions League|Nanterre 92|Trabzonspor|2026-12-22T17:00Z",
+      "Basketball Champions League|Rytas Vilnius|Sabah BC|2026-12-22T17:00Z",
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-16T20:32Z",
+  "run_id": "2026-12-17T01:36Z",
   "source": {
-    "audit_rows": 206,
-    "candidates_rows": 64982,
-    "fixtures_rows": 197
+    "audit_rows": 211,
+    "candidates_rows": 65973,
+    "fixtures_rows": 200
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 1090,
-      "run_id": "2026-12-13T23:58Z",
-      "unique_games": 1066
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 5,
-      "missed": 5,
-      "recall": 0.0,
-      "rows": 160,
-      "run_id": "2026-12-14T00:01Z",
-      "unique_games": 32
-    },
-    {
-      "audit": {
-        "inconclusive": 7,
-        "judged": 0,
-        "precision": null,
-        "rows": 7,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 9,
-      "run_id": "2026-12-14T00:12Z",
-      "unique_games": 9
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 1050,
-      "run_id": "2026-12-15T05:27Z",
-      "unique_games": 1025
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -500,7 +437,75 @@
       "rows": 3,
       "run_id": "2026-12-16T20:31Z",
       "unique_games": 3
+    },
+    {
+      "audit": {
+        "inconclusive": 5,
+        "judged": 0,
+        "precision": null,
+        "rows": 5,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-16T20:41Z",
+      "unique_games": 0
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 842,
+      "run_id": "2026-12-17T01:32Z",
+      "unique_games": 841
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 4,
+      "missed": 4,
+      "recall": 0.0,
+      "rows": 70,
+      "run_id": "2026-12-17T01:35Z",
+      "unique_games": 42
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 79,
+      "run_id": "league-watch-2026-12-17T01:30Z",
+      "unique_games": 79
     }
   ],
-  "ts": "2026-12-16T20:32:24.582560+00:00"
+  "ts": "2026-12-17T01:36:16.763724+00:00"
 }
