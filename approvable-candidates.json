@@ -1,16 +1,16 @@
 {
   "candidates": [
     {
-      "league": "EuroLeague",
+      "league": "2. Regionalliga Herren Ost",
       "teams": [
-        "FC Bayern M\u00fcnchen",
-        "Panathinaikos AKTOR Athen"
+        "Weddinger Wiesel",
+        "USV Potsdam"
       ],
-      "start": "2026-12-18T20:00:00+01:00",
+      "start": "2026-12-19T19:00:00+01:00",
       "state": "VERIFIED",
-      "summary": "EuroLeague: FC Bayern M\u00fcnchen vs Panathinaikos AKTOR Athen",
-      "game_key": "EuroLeague|FC Bayern M\u00fcnchen|Panathinaikos AKTOR Athen|2026-12-18T19:00Z",
-      "url": "https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8",
+      "summary": "2. Regionalliga Herren Ost: Weddinger Wiesel vs USV Potsdam",
+      "game_key": "2. Regionalliga Herren Ost|USV Potsdam|Weddinger Wiesel|2026-12-19T18:00Z",
+      "url": "https://www.youtube.com/watch?v=eoOnNXRaFEE",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -19,25 +19,25 @@
       "direct_links": [
         {
           "source": "",
-          "url": "https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8"
+          "url": "https://www.youtube.com/watch?v=eoOnNXRaFEE"
         }
       ],
-      "source_reference": "https://www.magenta.tv/sport",
-      "access": "Free (kostenlos & ohne Login)",
-      "validated_at": "2026-12-17T01:37:21Z",
-      "validation_notes": "phase0-evidence.json recorded_at 2026-12-17T01:37:25Z: magenta_arena render of magenta.tv/sport lists under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' the entry 'KID00765-TelekomBasketball4, LIVE: FC Bayern M\u00fcnchen - Panathinaikos AKTOR Athen, Morgen: 18:30 - 21:55' with per-game link https://www.magenta.tv/tv/live-fc-bayern-muenchen-panathinaikos-aktor-athen/033a3be8 (markers KOSTENLOS x9, OHNE LOGIN x9). EuroLeague Round 18 fixture FC Bayern M\u00fcnchen vs Panathinaikos 2026-12-18 20:00 CET confirmed by the official 2026-27 EuroLeague calendar. Free access + live stream confirmed."
+      "source_reference": "https://weddinger-wiesel.de/",
+      "access": "Free",
+      "validated_at": "2026-12-19T17:21:14Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-19T17:21:17.912575+00:00) youtube.channels[tampa2films] video eoOnNXRaFEE 'LIVE: Weddinger Wiesel vs. USV Potsdam | 2. RL Herren Ost | 19/12/26' scheduled_start 2026-12-19T18:00:00+00:00, is_live_now false (upcoming live). weddinger-wiesel.de confirms 'Sa, 19.12. 19:00 Uhr Herren 1 Weddinger Wiesel - USV Potsdam, 2. Regionalliga Herren Ost'. tampa2films is an approved free community channel; the broadcast is public and free."
     },
     {
-      "league": "LBA Serie A",
+      "league": "1. Regionalliga Nord",
       "teams": [
-        "Reyer Venezia",
-        "Olimpia Milano"
+        "Freibeuter 2010",
+        "Oldenburger TB"
       ],
-      "start": "2026-12-20T16:00:00+01:00",
+      "start": "2026-12-20T15:00:00+01:00",
       "state": "VERIFIED",
-      "summary": "LBA Serie A: Reyer Venezia vs Olimpia Milano",
-      "game_key": "LBA Serie A|Olimpia Milano|Reyer Venezia|2026-12-20T15:00Z",
-      "url": "https://www.youtube.com/watch?v=ZeMmh2zQrFw",
+      "summary": "1. Regionalliga Nord: Freibeuter 2010 vs Oldenburger TB",
+      "game_key": "1. Regionalliga Nord|Freibeuter 2010|Oldenburger TB|2026-12-20T14:00Z",
+      "url": "https://www.youtube.com/watch?v=OYa4oa2bOG4",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -46,13 +46,13 @@
       "direct_links": [
         {
           "source": "",
-          "url": "https://www.youtube.com/watch?v=ZeMmh2zQrFw"
+          "url": "https://www.youtube.com/watch?v=OYa4oa2bOG4"
         }
       ],
-      "source_reference": "https://www.youtube.com/@legabasket",
+      "source_reference": "https://www.ndr.de/sport/ergebnisse/basketballmaenner-106~_gameplan-mannschaftbasketball426.html",
       "access": "Free",
-      "validated_at": "2026-12-17T01:37:21Z",
-      "validation_notes": "phase0-evidence.json recorded_at 2026-12-17T01:37:25Z: @legabasket evidence lists video '\ud83d\udd34 LIVE | Reyer Venezia - Olimpia Milano | 12\u00aa Giornata SerieA SisalClub 26/27' (https://www.youtube.com/watch?v=ZeMmh2zQrFw) with scheduled_start 2026-12-20T14:30:00+00:00. Serie A Round 12 fixture Reyer Venezia vs Olimpia Milano 2026-12-20 16:00 CET confirmed by reyer.it and league calendars. Approved @legabasket channel streams full Serie A games live free; scheduled future live broadcast passes the live-only/future-only gate."
+      "validated_at": "2026-12-19T17:21:14Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-19T17:21:17.912575+00:00) youtube.channels[tampa2films] video OYa4oa2bOG4 'LIVE: Freibeuter 2010 vs. Oldenburger TB | 1. Regionalliga Nord | 20/12/26' scheduled_start 2026-12-20T14:00:00+00:00, is_live_now false (upcoming live). NDR Regionalliga Nord schedule confirms '20.12. 15:00 Freibeuter Berlin - BA Oldenburger TB'. tampa2films is an approved free community channel; the broadcast is public and free."
     },
     {
       "league": "EuroLeague",
@@ -76,10 +76,10 @@
           "url": "https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06"
         }
       ],
-      "source_reference": "https://www.magenta.tv/sport",
-      "access": "Free (kostenlos & ohne Login)",
-      "validated_at": "2026-12-17T01:37:21Z",
-      "validation_notes": "phase0-evidence.json recorded_at 2026-12-17T01:37:25Z: magenta_arena render of magenta.tv/sport lists under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' the entry 'KID00765-TelekomBasketball4, Euroleague - LIVE: Dubai Basketball - Panathinaikos AKTOR Athen, Mi. 23.12.: 15:45 - 18:30' with per-game link https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06. EuroLeague Round 19 fixture Dubai Basketball vs Panathinaikos 2026-12-23 16:00 UTC (17:00 CET) confirmed by the official EuroLeague calendar and dubaibasketball.com. Free access + live stream confirmed."
+      "source_reference": "https://www.euroleaguebasketball.net/en/euroleague/game-center/2026-27/dubai-basketball-panathinaikos-aktor-athens/E2026/187",
+      "access": "Free",
+      "validated_at": "2026-12-19T17:21:14Z",
+      "validation_notes": "phase0-evidence.json magenta_arena (rendered_at 2026-12-19T17:21:17.912575+00:00) 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT' lists 'Euroleague - LIVE: Dubai Basketball - Panathinaikos AKTOR Athen, Mi. 23.12.: 15:45 - 18:30' with per-game link https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06 (markers KOSTENLOS x9, OHNE LOGIN x9). EuroLeague official schedule confirms Dubai Basketball vs Panathinaikos AKTOR Athens, Wed 23 Dec 2026 16:00 GMT (17:00 CET), Round 19."
     }
   ]
 }
