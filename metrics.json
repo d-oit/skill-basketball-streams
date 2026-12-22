@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 150,
+    "inconclusive": 153,
     "judged": 77,
     "precision": 1.0,
-    "rows": 227,
+    "rows": 230,
     "verified": 77,
     "wrong": 0
   },
@@ -204,9 +204,9 @@
     ]
   },
   "recall": {
-    "captured": 56,
+    "captured": 57,
     "eligible": 86,
-    "missed": 30,
+    "missed": 29,
     "missed_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
@@ -234,19 +234,18 @@
       "Basketball Champions League|Nanterre 92|Trabzonspor|2026-12-22T17:00Z",
       "Basketball Champions League|Rytas Vilnius|Sabah BC|2026-12-22T17:00Z",
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
-      "EuroLeague|Armani Olimpia Milano|Virtus Bologna|2026-12-30T19:30Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ],
-    "named_games": 147,
+    "named_games": 148,
     "observation_named": 25,
     "outcome_only_named": 61,
-    "recall": 0.651,
-    "rows": 71936,
+    "recall": 0.663,
+    "rows": 71941,
     "unattributed_urls": 8240,
-    "unique_games": 8387,
-    "unverifiable": 30,
+    "unique_games": 8388,
+    "unverifiable": 29,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
@@ -274,53 +273,18 @@
       "Basketball Champions League|Nanterre 92|Trabzonspor|2026-12-22T17:00Z",
       "Basketball Champions League|Rytas Vilnius|Sabah BC|2026-12-22T17:00Z",
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
-      "EuroLeague|Armani Olimpia Milano|Virtus Bologna|2026-12-30T19:30Z",
       "EuroLeague|Besiktas Istanbul|Real Madrid|2026-11-18T17:00Z",
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-22T16:08Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 227,
-    "candidates_rows": 71936,
+    "audit_rows": 230,
+    "candidates_rows": 71941,
     "fixtures_rows": 208
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 2,
-      "missed": 2,
-      "recall": 0.0,
-      "rows": 10,
-      "run_id": "2026-12-21T21:18Z",
-      "unique_games": 8
-    },
-    {
-      "audit": {
-        "inconclusive": 2,
-        "judged": 0,
-        "precision": null,
-        "rows": 2,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-21T21:43Z",
-      "unique_games": 0
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -354,6 +318,40 @@
       "rows": 25,
       "run_id": "2026-12-22T16:07Z",
       "unique_games": 21
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 5,
+      "run_id": "2026-12-22T16:17Z",
+      "unique_games": 5
+    },
+    {
+      "audit": {
+        "inconclusive": 3,
+        "judged": 0,
+        "precision": null,
+        "rows": 3,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-22T16:18Z",
+      "unique_games": 0
     },
     {
       "audit": {
@@ -526,5 +524,5 @@
       "unique_games": 16
     }
   ],
-  "ts": "2026-12-22T16:08:17.488100+00:00"
+  "ts": "2026-12-22T16:18:14.285625+00:00"
 }

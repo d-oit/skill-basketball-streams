@@ -1,33 +1,6 @@
 {
   "candidates": [
     {
-      "league": "easyCredit BBL",
-      "teams": [
-        "Basketball L\u00f6wen Braunschweig",
-        "ratiopharm ulm"
-      ],
-      "start": "2026-12-20T18:00:00+01:00",
-      "state": "VERIFIED",
-      "summary": "easyCredit BBL: Basketball L\u00f6wen Braunschweig host ratiopharm ulm, free on Dyn Sport Mix via Pluto TV.",
-      "game_key": "easyCredit BBL|Basketball L\u00f6wen Braunschweig|ratiopharm ulm|2026-12-20T17:00Z",
-      "url": "https://www.dyn.sport/deinsender/dyn-sport-mix",
-      "backend": "",
-      "evidence": {
-        "live_confirmed": true,
-        "free_confirmed": true
-      },
-      "direct_links": [
-        {
-          "source": "",
-          "url": "https://pluto.tv/gsa/live-tv/6866525c8a412a0e95c438b4"
-        }
-      ],
-      "source_reference": "https://www.dyn.sport/deinsender/dyn-sport-mix",
-      "access": "Free",
-      "validated_at": "2026-12-20T14:48:22Z",
-      "validation_notes": "dyn.sport 'DYN Free Spiele' lists 'So. 20.12.2026, 18:00 Uhr easyCredit BBL: Basketball L\u00f6wen Braunschweig \u2013 ratiopharm ulm'; indexed free Pluto TV channel used as direct link per config/sources.json. Already on calendar (svc32qote7j95hskctiffnd9ng, VERIFIED)."
-    },
-    {
       "league": "EuroLeague",
       "teams": [
         "Dubai Basketball",
@@ -35,7 +8,7 @@
       ],
       "start": "2026-12-23T17:00:00+01:00",
       "state": "VERIFIED",
-      "summary": "EuroLeague Round 19: Dubai Basketball host Panathinaikos AKTOR Athen, free live stream on Magenta Sport (no login).",
+      "summary": "EuroLeague: Dubai Basketball vs Panathinaikos AKTOR Athen",
       "game_key": "EuroLeague|Dubai Basketball|Panathinaikos AKTOR Athen|2026-12-23T16:00Z",
       "url": "https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06",
       "backend": "",
@@ -49,10 +22,10 @@
           "url": "https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06"
         }
       ],
-      "source_reference": "https://www.euroleaguebasketball.net/en/euroleague/game-center/2026-27/dubai-basketball-panathinaikos-aktor-athens/E2026/187",
-      "access": "Free",
-      "validated_at": "2026-12-20T14:48:22Z",
-      "validation_notes": "Magenta arena free block lists 'Dubai Basketball - Panathinaikos AKTOR Athen' (Euroleague) as KOSTENLOS & OHNE LOGIN; game-center confirms 2026-12-23 16:00 UTC (17:00 CET). Phase-0 evidence recorded 2026-12-20T14:48:26Z. Already on calendar (p40k03683lrkl2e1q7a7qm8o44, VERIFIED)."
+      "source_reference": "https://www.magenta.tv/sport",
+      "access": "Free (KOSTENLOS & OHNE LOGIN)",
+      "validated_at": "2026-12-22T16:10:14Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-22T16:10:18.498378+00:00) renders https://www.magenta.tv/sport with markers KOSTENLOS=9 / OHNE LOGIN=9 and lists 'KID00765-TelekomBasketball4, Euroleague - LIVE: Dubai Basketball - Panathinaikos AKTOR Athen, Morgen: 15:45 - 18:00' under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT', per-game link https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06. Official EuroLeague Round 19 fixture 2026-12-23 16:00 UTC = 17:00 CET. Check 6/7 via same-run arena render. Already on calendar event p40k03683lrkl2e1q7a7qm8o44."
     },
     {
       "league": "FIBA Europe Cup",
@@ -62,7 +35,7 @@
       ],
       "start": "2026-12-23T18:30:00+01:00",
       "state": "VERIFIED",
-      "summary": "FIBA Europe Cup: KB Trepca host VET-CONCEPT Gladiators Trier, free livestream by SWR on sportschau.de.",
+      "summary": "FIBA Europe Cup: KB Trepca vs VET-CONCEPT Gladiators Trier",
       "game_key": "FIBA Europe Cup|KB Trepca|VET-CONCEPT Gladiators Trier|2026-12-23T17:30Z",
       "url": "https://www.sportschau.de/basketball/eurocup/trepca-gegen-gladiators-trier,livestream-basketball-europecup-trier-116.html",
       "backend": "",
@@ -78,8 +51,8 @@
       ],
       "source_reference": "https://www.sportschau.de/basketball/eurocup/trepca-gegen-gladiators-trier,livestream-basketball-europecup-trier-116.html",
       "access": "Free",
-      "validated_at": "2026-12-20T14:48:22Z",
-      "validation_notes": "sportschau.de page shows title 'Basketball Europe Cup: Trepca gegen Gladiators Trier', 'Livestream', SWR commentary and slot 'Sportschau, Das Erste, 23.12.2026 18:25 Uhr'; tip-off 18:30 CET. Already on calendar (vu3t179lc5r28lcsae0rhj1oag, VERIFIED)."
+      "validated_at": "2026-12-22T16:10:14Z",
+      "validation_notes": "sportschau.de 'Die n\u00e4chsten Sportschau-Livestreams' lists 'Basketball Europe Cup Trepca gegen Gladiators Trier' as a Livestream; dedicated page states 'Im Basketball Europe Cup sind die Gladiators Trier beim kosovarischen Klub Trepca zu Gast. Das Spiel im Livestream des SWR.' and slot '23.12.2026 18:25 Uhr' (tip-off 18:30 CET). Free public broadcaster, no login or paywall. Already on calendar event e0prepj3use9kop82jvomaq6qc."
     },
     {
       "league": "easyCredit BBL",
@@ -89,9 +62,9 @@
       ],
       "start": "2026-12-27T18:00:00+01:00",
       "state": "VERIFIED",
-      "summary": "easyCredit BBL: BMA365 Bamberg Baskets host Fitness First W\u00fcrzburg Baskets, free on Dyn Sport Mix via Pluto TV.",
+      "summary": "easyCredit BBL: BMA365 Bamberg Baskets vs Fitness First W\u00fcrzburg Baskets",
       "game_key": "easyCredit BBL|BMA365 Bamberg Baskets|Fitness First W\u00fcrzburg Baskets|2026-12-27T17:00Z",
-      "url": "https://www.dyn.sport/deinsender/dyn-sport-mix",
+      "url": "https://pluto.tv/gsa/live-tv/6866525c8a412a0e95c438b4",
       "backend": "",
       "evidence": {
         "live_confirmed": true,
@@ -103,10 +76,10 @@
           "url": "https://pluto.tv/gsa/live-tv/6866525c8a412a0e95c438b4"
         }
       ],
-      "source_reference": "https://www.dyn.sport/deinsender/dyn-sport-mix",
+      "source_reference": "https://www.dyn.sport/deinsender/dyn-sport-mix/",
       "access": "Free",
-      "validated_at": "2026-12-20T14:48:22Z",
-      "validation_notes": "dyn.sport 'DYN Free Spiele' lists 'So. 27.12.2026, 18:00 Uhr easyCredit BBL: BMA365 Bamberg Baskets \u2013 Fitness First W\u00fcrzburg Baskets'; indexed free Pluto TV channel used as direct link per config/sources.json."
+      "validated_at": "2026-12-22T16:10:14Z",
+      "validation_notes": "dyn.sport/deinsender/dyn-sport-mix 'Basketball bei Dyn Sport Mix' free-games list names 'So. 27.12.2026, 18:00 Uhr \u00b7 easyCredit BBLBMA365 Bamberg Baskets \u2013 Fitness First W\u00fcrzburg Baskets' and states 'Live bei Dyn und bei allen Dyn Sport Mix Partnern'; Dyn Sport Mix is kostenfrei/ohne Abo and carried on Pluto TV. Direct link is the indexed Dyn Sport Mix channel (6866525c8a412a0e95c438b4, config/sources.json). Already on calendar event kqcqf1rf6f8pl11u2een6vt6a8."
     },
     {
       "league": "EuroLeague",
@@ -116,7 +89,7 @@
       ],
       "start": "2026-12-30T20:30:00+01:00",
       "state": "VERIFIED",
-      "summary": "EuroLeague Round 20: Virtus Bologna host Armani Olimpia Milano, free live stream on Magenta Sport (no login).",
+      "summary": "EuroLeague: Virtus Bologna vs Armani Olimpia Milano",
       "game_key": "EuroLeague|Armani Olimpia Milano|Virtus Bologna|2026-12-30T19:30Z",
       "url": "https://www.magenta.tv/tv/live-virtus-bologna-armani-olimpia-mailand/033d87f0",
       "backend": "",
@@ -130,10 +103,37 @@
           "url": "https://www.magenta.tv/tv/live-virtus-bologna-armani-olimpia-mailand/033d87f0"
         }
       ],
-      "source_reference": "https://www.euroleaguebasketball.net/euroleague/game-center/2026-27/virtus-bologna-armani-olimpia-milan/E2026/199",
+      "source_reference": "https://www.euroleaguebasketball.net/en/euroleague/game-center/2026-27/virtus-bologna-armani-olimpia-milan/E2026/199/",
+      "access": "Free (KOSTENLOS & OHNE LOGIN)",
+      "validated_at": "2026-12-22T16:10:14Z",
+      "validation_notes": "phase0-evidence.json (recorded_at 2026-12-22T16:10:18.498378+00:00) renders https://www.magenta.tv/sport with markers KOSTENLOS=9 / OHNE LOGIN=9 and lists 'KID00765-TelekomBasketball4, LIVE: Virtus Bologna - Armani Olimpia Mailand, Mi. 30.12.: 19:15 - 22:30' under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT', per-game link https://www.magenta.tv/tv/live-virtus-bologna-armani-olimpia-mailand/033d87f0. Official EuroLeague game center confirms Round 20, Wed 30 Dec 2026, tip-off 19:30 UTC = 20:30 CET. Check 6/7 via same-run arena render."
+    },
+    {
+      "league": "easyCredit BBL",
+      "teams": [
+        "ALBA Berlin",
+        "ROSTOCK SEAWOLVES"
+      ],
+      "start": "2026-12-31T14:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "easyCredit BBL: ALBA Berlin vs ROSTOCK SEAWOLVES",
+      "game_key": "easyCredit BBL|ALBA Berlin|ROSTOCK SEAWOLVES|2026-12-31T13:00Z",
+      "url": "https://pluto.tv/gsa/live-tv/6866525c8a412a0e95c438b4",
+      "backend": "",
+      "evidence": {
+        "live_confirmed": true,
+        "free_confirmed": true
+      },
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://pluto.tv/gsa/live-tv/6866525c8a412a0e95c438b4"
+        }
+      ],
+      "source_reference": "https://www.dyn.sport/deinsender/dyn-sport-mix/",
       "access": "Free",
-      "validated_at": "2026-12-20T14:48:22Z",
-      "validation_notes": "Magenta arena free block lists 'Virtus Bologna - Armani Olimpia Mailand' as KOSTENLOS & OHNE LOGIN; EuroLeague game-center and virtus.it confirm 2026-12-30 20:30 CET (19:30 UTC)."
+      "validated_at": "2026-12-22T16:10:14Z",
+      "validation_notes": "dyn.sport/deinsender/dyn-sport-mix 'Basketball bei Dyn Sport Mix' free-games list names 'Do. 31.12.2026, 14:00 Uhr \u00b7 easyCredit BBLALBA BERLIN \u2013 ROSTOCK SEAWOLVES' and states 'Live bei Dyn und bei allen Dyn Sport Mix Partnern'; Dyn Sport Mix is kostenfrei/ohne Abo and carried on Pluto TV. Direct link is the indexed Dyn Sport Mix channel (6866525c8a412a0e95c438b4, config/sources.json)."
     }
   ]
 }
