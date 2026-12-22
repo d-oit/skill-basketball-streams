@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 148,
+    "inconclusive": 150,
     "judged": 77,
     "precision": 1.0,
-    "rows": 225,
+    "rows": 227,
     "verified": 77,
     "wrong": 0
   },
@@ -243,9 +243,9 @@
     "observation_named": 25,
     "outcome_only_named": 61,
     "recall": 0.651,
-    "rows": 71230,
-    "unattributed_urls": 8180,
-    "unique_games": 8327,
+    "rows": 71936,
+    "unattributed_urls": 8240,
+    "unique_games": 8387,
     "unverifiable": 30,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
@@ -280,64 +280,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-21T21:19Z",
+  "run_id": "2026-12-22T16:08Z",
   "source": {
-    "audit_rows": 225,
-    "candidates_rows": 71230,
+    "audit_rows": 227,
+    "candidates_rows": 71936,
     "fixtures_rows": 208
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 6,
-      "missed": 6,
-      "recall": 0.0,
-      "rows": 34,
-      "run_id": "2026-12-21T18:06Z",
-      "unique_games": 14
-    },
-    {
-      "audit": {
-        "inconclusive": 2,
-        "judged": 0,
-        "precision": null,
-        "rows": 2,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-21T18:30Z",
-      "unique_games": 0
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 682,
-      "run_id": "2026-12-21T21:15Z",
-      "unique_games": 682
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -354,6 +303,57 @@
       "rows": 10,
       "run_id": "2026-12-21T21:18Z",
       "unique_games": 8
+    },
+    {
+      "audit": {
+        "inconclusive": 2,
+        "judged": 0,
+        "precision": null,
+        "rows": 2,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-21T21:43Z",
+      "unique_games": 0
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 681,
+      "run_id": "2026-12-22T16:01Z",
+      "unique_games": 681
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 2,
+      "missed": 2,
+      "recall": 0.0,
+      "rows": 25,
+      "run_id": "2026-12-22T16:07Z",
+      "unique_games": 21
     },
     {
       "audit": {
@@ -526,5 +526,5 @@
       "unique_games": 16
     }
   ],
-  "ts": "2026-12-21T21:19:16.627516+00:00"
+  "ts": "2026-12-22T16:08:17.488100+00:00"
 }
