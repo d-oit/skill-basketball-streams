@@ -310,8 +310,9 @@ Dyn splits the same way Magenta does, and — like the BCL — the free decision
 ### Duplicate Handling
 
 If a stream is found from multiple sources (e.g., both Sportschau and MagentaSport cover the same game):
+- Check for a similar calendar entry before creating: same club pair and compatible league within ±30 min **or** on the same calendar day, or an existing entry whose title/description names both clubs
 - Create ONE calendar event with BOTH stream links in the description
-- Check for calendar duplicates before creating
+- Two candidates for one game in the same run collapse to one `create` row; the duplicate is `skip`
 
 **Tip times are pinned to the fixture feed, not the agent's reading.** The
 agent reads tip times off announcement pages and drifts (2026-11-13: 13:50
@@ -324,13 +325,14 @@ keeps the agent's drifted time, or a snap that still duplicates, is a FAIL.
 Ambiguity pins nothing: zero fixtures (DBB games have no feed source) or two
 leaves the agent's own time standing.
 
-**Same-day backstop for settled games.** Past the 30-minute window but same
-pairing, same competition, same date against a `VERIFIED` (or `WRONG`) event is
-a drifted re-reading, not a second game — basketball has no same-day
-double-headers — so the planner skips and names the collision instead of
-creating a visible duplicate. `UNVERIFIED` entries are exempt: blocking their
-promotion path would trade a possible duplicate for a certain dropped
-confirmation.
+**Same-day backstop for similar entries.** Past the 30-minute window, the same
+pairing and competition on the same calendar date is a drifted re-reading of
+one game, not a second game. A `VERIFIED` or `WRONG` entry is skipped; an
+`UNVERIFIED` entry is updated or promoted in place, never duplicated beside it.
+Two candidates naming one game in one run collapse into one `create` row (with
+all stream links) plus a `skip` row. The planner reads the stored title and
+description when an older entry has no `Teams:` line, and
+`scripts/calendar_io.py apply --existing` repeats the check before any create.
 
 **League labels match on tokens, not word order.** Two sources spell the same
 competition differently ("FIBA Women's EuroBasket 2027 Qualifiers" vs

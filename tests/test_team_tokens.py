@@ -99,6 +99,18 @@ class TestFolding:
         assert team_matches("Würzburg Baskets", "Wuerzburg") is True
         assert team_matches("Straße", "Strasse") is True
 
+    def test_translated_city_spellings_fold(self):
+        """A similar club name from an English source is the same club."""
+        assert team_matches("FC Bayern Muenchen", "Bayern Munich") is True
+        assert team_matches("FC Bayern München", "Bayern Munich") is True
+        assert team_matches("FC Bayern", "Bayern Munich") is True
+        assert team_matches("Bayern Munich", "FC Barcelona") is False
+
+    def test_club_prefix_tokens_carry_no_identity(self):
+        assert team_matches("FC Barcelona", "Barcelona") is True
+        assert team_matches("FC Bayern", "Bayern") is True
+        assert team_tokens("FC") == frozenset()
+
     def test_a_letter_with_no_ascii_equivalent_does_not_split_a_name(self):
         """`Køge` must not become `{k, ge}`: that is how `Kāhu` became
         `{k, hu}` and stopped matching the page that named it."""

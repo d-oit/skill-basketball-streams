@@ -12,7 +12,7 @@ compatibility: Requires internet access (webSearch + openUrl HTTP probe + an opt
 
 > **CRITICAL**: A previous incident created calendar events with broken YouTube links. Every event MUST pass all 7 checks — URL tested with `openUrl`, page content read, live stream verified, source reference recorded. See `references/validation-workflow.md` for the canonical 7-check pipeline and `references/lessons-learned.md` for the incident post-mortem.
 >
-> **Never create the same or similar calendar entry twice.** Before ANY `GOOGLECALENDAR_CREATE_EVENT` call, run `GOOGLECALENDAR_EVENTS_LIST` over the **whole** window `today 00:00 … today+10d 23:59` and match in memory (±30-min slot, team pair, compatible league — short and long club names are the same club, `ALBA` = `ALBA Berlin`). An event that already holds exactly what this run would send (title, times, description, colour) gets **no request at all** — `unchanged`, not `create`. Details: Step 5 and rule 18 below.
+> **Never create the same or similar calendar entry twice.** Before ANY `GOOGLECALENDAR_CREATE_EVENT` call, run `GOOGLECALENDAR_EVENTS_LIST` over the **whole** window `today 00:00 … today+10d 23:59`, then match in memory: same club pair and compatible league within ±30 min **or** on the same day, or an existing title/description naming both clubs when `Teams:` is missing. One game gets one event with all stream links; short/long names and translated cities are the same club (`ALBA` = `ALBA Berlin`, `Bayern Munich` = `FC Bayern Muenchen`). An event already holding exactly what this run would send gets **no request at all** — `unchanged`, not `create`. Details: Step 5 and rule 18.
 > **Four hard gates that are easy to get wrong:** (0) **dedupe before write** — list existing events first, and never re-create an event that already exists (Step 5); (1) `magenta.tv` is a JS-rendered, bot-blocked SPA — a 200 with no readable body is NOT a working stream (`references/magenta-tv.md`); (2) a YouTube hit must be a real live broadcast whose start datetime is **greater than now** — never a VOD, replay or ended stream (`references/youtube-live-search.md`); (3) Basketball Champions League games are free **per game, not per source** — always check the site plus `@BasketballCL` and the BCL Facebook page.
 
 ## Purpose
@@ -114,7 +114,7 @@ For each surviving stream: league, teams, ISO 8601 date/time in CET, direct link
 
 ### Step 5 — Check Google Calendar for Duplicates
 
-**Dedupe before any write.** Call `GOOGLECALENDAR_EVENTS_LIST` on calendarId from `config/calendar.json` (or `BASKETBALL_CALENDAR_ID` env var) over the **whole window** `today 00:00 … today+10d 23:59`, then match in memory: same ±30-min slot **and** the team pair **and** a compatible league. Short and long club names are the same club (`ALBA` = `ALBA Berlin`, `Telekom Baskets Bonn` = `Bonn`); `scripts/upsert_events.py` implements this planner and prints `create`/`update`/`unchanged`/`skip` rows **without touching the calendar**. `unchanged` means the matched event already holds exactly what this run would send — title, times, description and colour all compare equal — so send **no request at all**; `skip` means do not touch it. Any real difference, or a state change, is an `update`.
+**Dedupe before any write.** Call `GOOGLECALENDAR_EVENTS_LIST` on calendarId from `config/calendar.json` (or `BASKETBALL_CALENDAR_ID` env var) over the **whole window** `today 00:00 … today+10d 23:59`, then compare every candidate with **every** existing entry in memory — never by exact title or one time probe. An entry already exists when (a) both clubs and the compatible league match within ±30 minutes; (b) both clubs and the compatible league match on the same calendar day, even at a different time (drifted tip time); or (c) the stored title or description names both clubs when the stored side has no `Teams:` line — read both `summary` and `description`. Short and long names are the same club (`ALBA` = `ALBA Berlin`, `Bayern Munich` = `FC Bayern Muenchen`), team order does not matter, and league labels match when their words are reordered or one names the other (`BBL` = `easyCredit BBL`). Both clubs must match, so two games sharing one club are not duplicates. If two candidates this run name the same game, keep ONE create row with all stream links and skip the other. `scripts/upsert_events.py` implements this planner without touching the calendar; `unchanged` means exactly what this run would send is already stored (send nothing), `skip` means do not touch it, and a matched `VERIFIED`/`WRONG` entry is never created again while a matched `UNVERIFIED` entry is updated or promoted in place. Any real difference or state change is an `update`.
 
 ### Step 6 — Create or Update Event (Only If No Duplicate AND All 7 Checks Passed)
 
@@ -175,7 +175,7 @@ Refused rather than repaired, so get them right: exactly two teams; a `start` th
 15. **Social media is evidence, not a source** — official social accounts may satisfy Check 1; they are never stored as the `directLink`.
 16. **Quarantine, never delete** — a failed revalidation removes the dead link and records the reason in `Validation Notes`; calendar events are never deleted on a link failure, and new sources are promoted only when a live calendar write proved them free and live (see `scripts/approve_source.py`).
 17. **Verification-state rule** — every event carries `VERIFIED`/`UNVERIFIED`/`WRONG`; title prefix and colour come from `scripts/verification.py`, never from ad-hoc formatting.
-18. **Dedupe-before-write rule** — `GOOGLECALENDAR_EVENTS_LIST` over the full window runs *before* any write, and a `VERIFIED` event is never modified by a later run.
+18. **Dedupe-before-write rule** — `GOOGLECALENDAR_EVENTS_LIST` over the full window runs *before* any write; a similar entry (same club pair and compatible league within ±30 min or on the same day, or named in its title/description) means no second create: `VERIFIED`/`WRONG` is never modified, `UNVERIFIED` is updated/promoted in place, and duplicate candidates within one run collapse to one create with all links.
 19. **Audit-only demotion** — only `scripts/audit_events.py` may set `WRONG`, and it relabels; it never deletes an event.
 
 ## Output Format
@@ -240,7 +240,7 @@ All scripts are stdlib-only on Python 3.8+ and share the same exit codes: `0` PA
 - [ ] Let an uncertain game keep the league colour (Tomato/Sage) instead of the amber caution colour.
 - [ ] Marked a game `WRONG` because a scraper failed or evidence was missing, instead of `INCONCLUSIVE`.
 - [ ] Promoted a `WRONG` event back to `VERIFIED`, or deleted an event instead of relabelling it.
-- [ ] Wrote to the calendar before listing existing events for the whole window.
+- [ ] Wrote to the calendar before listing existing events for the whole window, or created a second event for a similar game already on the calendar or already planned in this run.
 - [ ] Deleted a calendar event because a link failed revalidation instead of quarantining the link.
 
 ## References

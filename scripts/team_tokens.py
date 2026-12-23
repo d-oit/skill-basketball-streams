@@ -18,8 +18,11 @@ Rules, deliberately loose in one direction only:
   This was a real miss: `Kāhu` tokenised to `{k, hu}`, so the recorded live page
   naming `Tauranga Whai v Northern Kāhu` could not be attributed to that game.
 * `GENERIC_TEAM_TOKENS` is tiny and contains only words that carry no club
-  identity. Dropping a *city* token would merge genuinely different teams, so
-  nothing like it is in the list.
+  identity (`FC`, `BC`, `Basketball`). Dropping a *city* token would merge
+  genuinely different teams, so nothing like it is in the list.
+* `TEAM_TOKEN_ALIASES` folds common translated city spellings ("Bayern Munich"
+  = "FC Bayern Muenchen") to one token, so the same club found through an
+  English and a German source is one game, not two calendar entries.
 * Matching is set equality or nesting, never overlap: `ALBA` ⊂ `ALBA Berlin`,
   but `Berlin` ⊄ `ALBA Berlin` is **not** claimed — a bare city name does match
   the full club name, which is the same looseness that lets one source write the
@@ -35,8 +38,24 @@ import unicodedata
 # merge genuinely different teams.
 GENERIC_TEAM_TOKENS = frozenset(
     {"basketball", "baskets", "basket", "bc", "bb", "club", "sport", "sports",
-     "ev", "e", "v"}
+     "ev", "e", "v", "fc", "sc", "ac", "cf"}
 )
+
+# Common translated city spellings. Both sides fold to the German digraph form
+# already produced by `_digraph_tokens` (Muenchen, Koeln, Nuernberg), so
+# "Bayern Munich" matches "FC Bayern Muenchen" and "FC Bayern München".
+TEAM_TOKEN_ALIASES = {
+    "munich": "muenchen",
+    "cologne": "koeln",
+    "nuremberg": "nuernberg",
+    "athens": "athen",
+    "pireas": "piraeus",
+    "vienna": "wien",
+    "belgrade": "beograd",
+    "moscow": "moskau",
+    "warsaw": "warszawa",
+    "milan": "milano",
+}
 
 # `ü` is written `ue` by some sources and `München`/`Muenchen` must match. Applied
 # before decomposition, because NFKD deliberately leaves `ß` alone.
@@ -68,10 +87,17 @@ def _tokenise(text: str) -> frozenset:
     return frozenset(TOKEN_RE.findall(text))
 
 
+def _fold_tokens(text: str) -> frozenset:
+    return frozenset(
+        TEAM_TOKEN_ALIASES.get(token, token)
+        for token in _tokenise(text)
+        if token not in GENERIC_TEAM_TOKENS
+    )
+
+
 def team_tokens(name: object) -> frozenset:
     """The identity-bearing tokens of a club name, diacritics folded."""
-    text = _strip_marks(str(name or ""))
-    return frozenset(token for token in _tokenise(text) if token not in GENERIC_TEAM_TOKENS)
+    return _fold_tokens(_strip_marks(str(name or "")))
 
 
 def _digraph_tokens(name: object) -> frozenset:
@@ -79,8 +105,7 @@ def _digraph_tokens(name: object) -> frozenset:
     text = str(name or "")
     for umlaut, digraph in GERMAN_DIGRAPHS:
         text = text.replace(umlaut, digraph).replace(umlaut.upper(), digraph.upper())
-    text = _strip_marks(text)
-    return frozenset(token for token in _tokenise(text) if token not in GENERIC_TEAM_TOKENS)
+    return _fold_tokens(_strip_marks(text))
 
 
 def _sets_match(left: frozenset, right: frozenset) -> bool:

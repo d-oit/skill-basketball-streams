@@ -147,9 +147,13 @@ const existing = await GOOGLECALENDAR_EVENTS_LIST({
   orderBy: 'startTime',
   showDeleted: false,
 });
+const planned = [];
 for (const game of validatedGames) {
-  const dup = matchInMemory(game, existing.items);  // ±30 min AND team pair AND league
+  // Similar entry: ±30 min OR same calendar day, AND both clubs,
+  // AND compatible league; read title/description when Teams: is absent.
+  const dup = matchInMemory(game, existing.items) || matchInMemory(game, planned);
   if (dup) { logSkipped(game, dup.id); continue; }
+  planned.push(game);  // one create per game; put all stream links in it
 
   // 6. Create event. Two arguments are not optional here: without them the tool
   //    adds a Google Meet link and the connected user as an attendee. `colorId`

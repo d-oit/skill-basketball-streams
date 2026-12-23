@@ -187,16 +187,26 @@ times, description and colour already equal what the run would send is
 
 ### Duplicate Criteria
 
-A duplicate exists only when **all three** agree:
+A similar entry already exists when **all three** agree:
 
-- the slot overlaps within ±30 minutes, **and**
+- the slot overlaps within ±30 minutes **or** the start falls on the same
+  calendar day (a drifted tip time — basketball has no same-day double-headers), **and**
 - the team pair matches — a short and a long club name are the same club
-  (`ALBA` = `ALBA Berlin`, `Telekom Baskets Bonn` = `Bonn`), **and**
-- the leagues are compatible (either name contains the other).
+  (`ALBA` = `ALBA Berlin`, `Telekom Baskets Bonn` = `Bonn`), translated city
+  spellings are the same club (`Bayern Munich` = `FC Bayern Muenchen`), and a
+  stored entry with no `Teams:` line must name both clubs in its
+  `summary`/`description`, **and**
+- the leagues are compatible (their tokens are equal or one set contains the
+  other: `BBL` = `easyCredit BBL`, and word order does not matter).
 
 **Both** teams must match. On a double-header day two different games can share
 one club, so a single overlapping name is not enough. Team order does not matter
-(`A vs B` and `B vs A` are the same game).
+(`A vs B` and `B vs A` are the same game). Two candidates for one game in the
+same run collapse to one `create` row carrying all stream links; the duplicate
+candidate is `skip`. A matched `UNVERIFIED` entry is updated or promoted in
+place — never duplicated — while `VERIFIED` and `WRONG` entries are skipped.
+The apply-time second net (`calendar_io.py apply --existing`) repeats the same
+similar-entry check before any create request.
 
 **Note:** the `fullText` parameter should use team/league keywords
 (e.g., `"{{team1}} {{team2}}"`) rather than a blank string to properly detect
@@ -219,7 +229,8 @@ exists under the criteria above — plus the outcome ids `duplicateDetected`,
 
 That last-but-one row is deliberate: a `WRONG` label records a conclusion that
 the broadcast was not free or never live. Silently overwriting it with a new
-unverified claim would erase the only record of that conclusion.
+unverified claim would erase the only record of that conclusion. A same-day
+similar pairing outside the ±30-minute window follows the same state rules.
 
 ## Time Handling
 

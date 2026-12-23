@@ -847,23 +847,28 @@ def _create_is_duplicate(row: dict, existing: list[dict]) -> bool:
     row to `skip` before any HTTP, in dry-run and live alike, so the decision
     is visible in the counters rather than as a second event.
 
-    Reuses `upsert_events.events_match` (lazy import: that module imports this
-    one at top level, so a top-level import here would be circular) with a
-    `game_key` exact-match fallback if the import ever fails. A plan row
-    carries the planner's `league`/`teams`/`start`/`game_key` fields, which is
-    exactly the candidate shape `events_match` reads.
+    Reuses `upsert_events.events_match` and `same_day_collision` (lazy import:
+    that module imports this one at top level, so a top-level import here would
+    be circular) with a `game_key` exact-match fallback if the import ever
+    fails. A plan row carries the planner's `league`/`teams`/`start`/`game_key`
+    fields, which is exactly the candidate shape both functions read. The
+    same-day check catches a stale plan whose create is a similar game at a
+    drifted time: the pair, competition and date already exist, so it must not
+    become a second event.
     """
     try:
-        from upsert_events import events_match  # lazy: avoids a circular import
+        from upsert_events import events_match, same_day_collision  # lazy
     except ImportError:
         key = str(row.get("game_key") or "")
         return bool(key) and any(
             isinstance(item, dict) and str(item.get("game_key") or "") == key
             for item in existing
         )
-    return any(
+    if any(
         isinstance(item, dict) and events_match(item, row) for item in existing
-    )
+    ):
+        return True
+    return same_day_collision(existing, row) is not None
 
 
 def apply_plan(

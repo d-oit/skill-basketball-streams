@@ -192,6 +192,19 @@ class TestEventsMatch:
             _candidate(teams=["ALBA Berlin", "Bonn"]),
         )
 
+    def test_a_translated_city_spelling_still_matches_the_same_club(self):
+        """A similar entry: "Bayern Munich" is "FC Bayern Muenchen".
+
+        Two sources naming one club in two languages must not create two
+        calendar entries for the same game.
+        """
+        assert events_match(
+            _existing(teams=["ALBA Berlin", "FC Bayern Muenchen"]),
+            _candidate(teams=["ALBA", "Bayern Munich"]),
+        )
+        assert _team_matches("FC Bayern München", "Bayern Munich")
+        assert _team_matches("Telekom Baskets Bonn", "Bonn")
+
     def test_an_exact_game_key_matches_even_when_the_sources_spell_clubs_differently(self):
         """The stored identity outranks the ±30-minute/teams heuristic.
 
@@ -1087,13 +1100,60 @@ class TestSameDayGuard:
         plan = plan_upsert([self._dbb_stored()], [other])
         assert plan[0]["action"] == ACTION_CREATE
 
-    def test_an_unverified_entry_keeps_its_promotion_path(self):
-        # Blocking UNVERIFIED collisions would trade a possible duplicate for
-        # a certain dropped confirmation, so the guard leaves them alone.
-        plan = plan_upsert(
-            [self._dbb_stored(state="UNVERIFIED")], [self._dbb_candidate()]
+    def test_an_unverified_collision_is_promoted_in_place_not_duplicated(self):
+        """A similar UNVERIFIED entry is the same game, not a second one.
+
+        Creating beside it left two events for one fixture (and kept the old
+        unconfirmed one). Matching it keeps the promotion path and avoids the
+        duplicate: the existing event is updated to VERIFIED.
+        """
+        stored = self._dbb_stored(state="UNVERIFIED")
+        plan = plan_upsert([stored], [self._dbb_candidate()])
+        assert plan[0]["action"] == ACTION_UPDATE
+        assert plan[0]["event_id"] == "evt-dbb"
+        assert plan[0]["state"] == "VERIFIED"
+        assert not plan[0]["title"].startswith("[")
+
+    def test_an_unverified_collision_at_a_drifted_time_is_not_created_again(self):
+        stored = self._dbb_stored(state="UNVERIFIED")
+        candidate = self._dbb_candidate(state="UNVERIFIED")
+        plan = plan_upsert([stored], [candidate])
+        assert plan[0]["action"] != ACTION_CREATE
+        assert plan[0]["event_id"] == "evt-dbb"
+
+    def test_a_second_candidate_for_a_planned_create_does_not_create_twice(self):
+        """Two sources naming one game in one run produce one create row.
+
+        The second candidate is a similar entry that does not exist on the
+        calendar yet — it only exists in this plan. Its stream link is merged
+        into the first create, and it gets a skip row instead of a create.
+        """
+        first = _candidate(
+            start="2026-09-16T19:00:00+02:00",
+            directLink="https://stream.example/live/first",
         )
-        assert plan[0]["action"] == ACTION_CREATE
+        second = _candidate(
+            start="2026-09-16T20:10:00+02:00",
+            teams=["ALBA", "Bayern Munich"],
+            directLink="https://stream.example/live/second",
+        )
+        plan = plan_upsert([], [first, second])
+        assert [row["action"] for row in plan] == [ACTION_CREATE, ACTION_SKIP]
+        urls = [entry["url"] for entry in plan[0]["direct_links"]]
+        assert urls == [
+            "https://stream.example/live/first",
+            "https://stream.example/live/second",
+        ]
+        assert "already planned" in plan[1]["reason"]
+
+    def test_a_verified_second_candidate_promotes_the_planned_create(self):
+        first = _candidate(state="UNVERIFIED")
+        second = _candidate(state="VERIFIED", start="2026-09-16T19:10:00+02:00")
+        plan = plan_upsert([], [first, second])
+        assert [row["action"] for row in plan] == [ACTION_CREATE, ACTION_SKIP]
+        assert plan[0]["state"] == "VERIFIED"
+        assert plan[0]["title"] == "BBL: ALBA Berlin vs FC Bayern Muenchen"
+        assert plan[0]["color_id"] == "6"
 
     def test_a_teamless_stored_entry_must_name_the_clubs(self):
         naming = _teams_less(
