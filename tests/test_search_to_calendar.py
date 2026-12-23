@@ -157,6 +157,50 @@ class TestApplyTimeSecondNet:
         assert result["failed"] == []
         assert result["actions"] == []
 
+    def test_stale_create_for_a_similar_same_day_entry_sends_nothing(self, monkeypatch):
+        """A drifted re-reading is already on the calendar, 70 minutes away.
+
+        The ±30-minute matcher alone misses it; the same-day pairing check is
+        the second net that stops a stale plan creating a visible duplicate.
+        """
+        from scripts import calendar_io
+
+        calls: list = []
+
+        def _boom(*args, **kwargs):
+            calls.append((args, kwargs))
+            raise AssertionError("a similar existing event must block the create")
+
+        monkeypatch.setattr(calendar_io, "_execute_tool", _boom)
+        stored = [
+            {
+                "event_id": "evt-1",
+                "league": "BBL",
+                "teams": ["ALBA Berlin", "FC Bayern Muenchen"],
+                "start": "2026-09-16T17:00:00Z",
+                "state": "UNVERIFIED",
+                "summary": "BBL: ALBA Berlin vs FC Bayern Muenchen",
+            }
+        ]
+        stale_plan = [
+            {
+                "action": "create",
+                "game_key": "BBL|ALBA|Bayern Munich|2026-09-16T15:50Z",
+                "league": "BBL",
+                "teams": ["ALBA", "Bayern Munich"],
+                "start": "2026-09-16T17:50:00+02:00",
+                "state": "UNVERIFIED",
+                "title": "[UNVERIFIED] BBL: ALBA vs Bayern Munich",
+                "color_id": "5",
+            }
+        ]
+        result = calendar_io.apply_plan(
+            stale_plan, calendar_id="cal", live=True, existing=stored
+        )
+        assert calls == []
+        assert result["created"] == 0
+        assert result["skipped"] == 1
+
     def test_genuinely_new_create_still_writes(self, monkeypatch):
         from scripts import calendar_io
 

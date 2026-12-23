@@ -417,10 +417,9 @@ def same_day_collision(existing_events: list[dict], candidate: dict) -> dict | N
     all but certainly (basketball has no same-day double-headers), so the
     planner skips and names the collision instead of creating.
 
-    Only VERIFIED and WRONG entries guard, checked by the caller: an
-    UNVERIFIED entry is still being worked and a later run may promote it, so
-    blocking that path would trade a possible duplicate for a certain dropped
-    confirmation.
+    The caller decides what each state means: a settled (VERIFIED or WRONG)
+    entry is skipped, while an UNVERIFIED entry is the same game and is updated
+    or promoted in place instead of duplicated beside it.
     """
     candidate_teams = _teams_of(candidate)
     right = parse_dt(candidate.get("start") or candidate.get("startTime"))
@@ -445,6 +444,44 @@ def same_day_collision(existing_events: list[dict], candidate: dict) -> dict | N
             continue
         return event
     return None
+
+
+def _merge_pending_create(
+    pending: dict, candidate: dict, new_state: str, league_color: str
+) -> None:
+    """Fold a second similar candidate into the create row already planned.
+
+    One run can surface the same game twice (a broadcaster and a league
+    channel, or a re-reading at a drifted time). Only one event may be created,
+    so the second candidate's stream links are merged into the first row and
+    the second candidate gets a `skip` row. A confirmed second reading also
+    promotes the pending row to `VERIFIED` so the event is written with the
+    strongest state this run observed.
+    """
+    second = _event_fields(candidate, str(pending.get("league") or ""))
+    links = list(pending.get("direct_links") or [])
+    seen = {(entry.get("source", ""), entry.get("url", "")) for entry in links}
+    for entry in second.get("direct_links") or []:
+        key = (entry.get("source", ""), entry.get("url", ""))
+        if key not in seen:
+            seen.add(key)
+            links.append(entry)
+    if links:
+        pending["direct_links"] = links
+    for field in ("source_reference", "access", "validated_at", "validation_notes"):
+        if not pending.get(field) and second.get(field):
+            pending[field] = second[field]
+    if (
+        normalise_state(pending.get("state"), default=STATE_UNVERIFIED)
+        != STATE_VERIFIED
+        and new_state == STATE_VERIFIED
+    ):
+        pending["state"] = STATE_VERIFIED
+        pending["title"] = title_for(STATE_VERIFIED, str(pending.get("title") or ""))
+        pending["color_id"] = color_for(
+            STATE_VERIFIED,
+            str(pending.get("league_color_id") or league_color),
+        )
 
 
 def load_verdicts(path: Path) -> dict[str, dict]:
@@ -613,6 +650,9 @@ def plan_upsert(
         note = anchor_notes.get(id(row_candidate), "")
         return f" ({note})" if note else ""
     plan: list[dict] = []
+    # Create rows already planned in this run: a second candidate for the same
+    # game must not add a second create before the first event even exists.
+    pending_creates: list[dict] = []
     for candidate in candidates:
         if not isinstance(candidate, dict):
             continue
@@ -656,40 +696,72 @@ def plan_upsert(
 
         if match is None:
             collision = same_day_collision(existing_events, candidate)
-            if collision is not None and normalise_state(
-                collision.get("state"), default=STATE_UNVERIFIED
-            ) in (STATE_VERIFIED, STATE_WRONG):
+            if collision is not None:
+                collision_state = normalise_state(
+                    collision.get("state"), default=STATE_UNVERIFIED
+                )
+                if collision_state in (STATE_VERIFIED, STATE_WRONG):
+                    plan.append(
+                        {
+                            "action": ACTION_SKIP,
+                            "reason": (
+                                "same-day pairing already on the calendar "
+                                f"({collision.get('start') or collision.get('startTime') or '?'}, "
+                                f"{collision.get('event_id') or collision.get('id') or 'no id'}) "
+                                "— a drifted re-reading, not a second game"
+                                + _anchored_note(candidate)
+                            ),
+                            "game_key": key,
+                            "event_id": "",
+                            "state": new_state,
+                            "title": "",
+                            "color_id": "",
+                        }
+                    )
+                    continue
+                # An UNVERIFIED similar entry is the same game being worked,
+                # not a second game: update/promote it in place. Creating a
+                # new event would leave two entries for one fixture.
+                match = collision
+
+        if match is None:
+            pending = next(
+                (row for row in pending_creates if events_match(row, candidate)),
+                None,
+            )
+            if pending is None:
+                pending = same_day_collision(pending_creates, candidate)
+            if pending is not None:
+                _merge_pending_create(pending, candidate, new_state, league_color)
                 plan.append(
                     {
                         "action": ACTION_SKIP,
                         "reason": (
-                            "same-day pairing already on the calendar "
-                            f"({collision.get('start') or collision.get('startTime') or '?'}, "
-                            f"{collision.get('event_id') or collision.get('id') or 'no id'}) "
-                            "— a drifted re-reading, not a second game"
+                            "same game already planned as a create this run "
+                            f"({pending.get('game_key') or '?'})"
                             + _anchored_note(candidate)
                         ),
                         "game_key": key,
                         "event_id": "",
-                        "state": new_state,
+                        "state": pending.get("state") or new_state,
                         "title": "",
                         "color_id": "",
                     }
                 )
                 continue
-            plan.append(
-                {
-                    "action": ACTION_CREATE,
-                    "reason": "no existing event for this slot"
-                    + _anchored_note(candidate),
-                    "game_key": key,
-                    "event_id": "",
-                    "state": new_state,
-                    "title": title,
-                    "color_id": color,
-                    **_event_fields(candidate, league),
-                }
-            )
+            row = {
+                "action": ACTION_CREATE,
+                "reason": "no existing event for this slot"
+                + _anchored_note(candidate),
+                "game_key": key,
+                "event_id": "",
+                "state": new_state,
+                "title": title,
+                "color_id": color,
+                **_event_fields(candidate, league),
+            }
+            plan.append(row)
+            pending_creates.append(row)
             continue
 
         existing_state = normalise_state(

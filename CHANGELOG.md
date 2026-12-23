@@ -1,5 +1,19 @@
 ## [Unreleased]
 
+### Fixed
+
+- **Similar calendar entries are never created twice.** Before any create, the
+  planner now treats a same-day same-pairing same-competition entry outside the
+  ±30-minute slot as the same game: `VERIFIED`/`WRONG` is skipped and
+  `UNVERIFIED` is updated or promoted in place instead of duplicated beside it.
+  A second candidate naming a game already planned as a create in the same run
+  is `skip`ped, with its stream link merged into the first create row. The
+  apply-time duplicate guard repeats the same-day similarity check, club-name
+  matching folds translated city spellings (`Bayern Munich` = `FC Bayern
+  Muenchen`) and club prefixes such as `FC`, and `SKILL.md`/references tell the
+  agent to read existing titles and descriptions for similar entries, not only
+  exact times and `Teams:` lines.
+
 ## [1.15.0] - 2026-12-16
 
 ### Added
