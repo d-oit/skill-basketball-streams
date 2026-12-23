@@ -137,16 +137,46 @@ class TestClassify:
             )
         ) is None
 
-    def test_inprogress_inconclusive_is_still_an_overclaim(self):
-        """Tip-off has passed: free access could and should have been confirmed."""
+    def test_finished_broadcast_inconclusive_is_still_an_overclaim(self):
+        """The broadcast is over and free access is still unproven: that is the
+        overclaim class. A row whose reason says the broadcast has not finished
+        yet is not — see the in-play test below."""
+        assert classify(
+            _verdict(
+                verdict="INCONCLUSIVE",
+                prior_state="VERIFIED",
+                reason="live confirmed but free access still unproven",
+                game_key="BBL|X|Y|2026-10-24T18:00Z",
+                ts="2026-10-24T19:00:00+00:00",
+            )
+        ) == CLASS_OVERCLAIM
+
+    def test_inprogress_unfinished_broadcast_is_not_a_misjudgement(self):
+        """Issue #132: the audit ran ten minutes after tip-off and returned
+        `INCONCLUSIVE — broadcast has not finished yet`, before it reads any
+        evidence. That row is the correct outcome for a running game, not an
+        overclaim; synthesising from it filed case 67 for an event whose
+        evidence already confirmed free access and a live stream."""
+        assert classify(
+            _verdict(
+                verdict="INCONCLUSIVE",
+                prior_state="VERIFIED",
+                game_key="EuroLeague|Dubai Basketball|Panathinaikos AKTOR Athens|2026-12-23T16:00Z",
+                ts="2026-12-23T16:10:02.575534+00:00",
+                reason="broadcast has not finished yet",
+            )
+        ) is None
+
+    def test_not_started_broadcast_is_not_a_misjudgement(self):
         assert classify(
             _verdict(
                 verdict="INCONCLUSIVE",
                 prior_state="VERIFIED",
                 game_key="BBL|X|Y|2026-10-24T18:00Z",
-                ts="2026-10-24T19:00:00+00:00",
+                ts="2026-10-24T17:00:00+00:00",
+                reason="broadcast has not started yet",
             )
-        ) == CLASS_OVERCLAIM
+        ) is None
 
     def test_missing_timestamps_keep_the_current_behaviour(self):
         """A data gap is not evidence of pre-game: without both moments the
@@ -453,6 +483,34 @@ class TestCli:
         result = _run(["--verdicts", str(clean), "--evals", str(target)])
         assert result.returncode == 1
         assert "no actionable misjudgements" in result.stderr
+
+    def test_unfinished_broadcast_row_produces_no_case(self, tmp_path):
+        """Issue #132 replayed through the CLI: the row that synthesised case
+        67 now exits 1 with no actionable misjudgements and writes nothing."""
+        target = self._copy_evals(tmp_path)
+        before = target.read_text(encoding="utf-8")
+        audit = tmp_path / "audit.jsonl"
+        audit.write_text(
+            json.dumps(
+                {
+                    "ts": "2026-12-23T16:10:02.575534+00:00",
+                    "run_id": "2026-12-23T16:10Z",
+                    "event_id": "ndab5v6b5h3vspnda7085viibc",
+                    "game_key": "EuroLeague|Dubai Basketball|Panathinaikos AKTOR Athens|2026-12-23T16:00Z",
+                    "prior_state": "VERIFIED",
+                    "verdict": "INCONCLUSIVE",
+                    "reason": "broadcast has not finished yet",
+                    "actionable": False,
+                    "new_state": "VERIFIED",
+                }
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+        result = _run(["--verdicts", str(audit), "--evals", str(target)])
+        assert result.returncode == 1
+        assert "no actionable misjudgements" in result.stderr
+        assert target.read_text(encoding="utf-8") == before
 
     def test_missing_verdicts_flag_is_a_usage_error(self, tmp_path):
         target = self._copy_evals(tmp_path)
