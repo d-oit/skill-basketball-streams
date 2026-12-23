@@ -22,13 +22,17 @@ Three misjudgement classes are recognised:
 |---|---|---|
 | `WRONG`, reason mentions paid access | Check 1 (Free Access) passed on evidence that never proved entitlement | `freeAccess` should have been `FAIL` |
 | `WRONG`, reason mentions no live broadcast | Check 7 (Direct Stream) passed on a broadcast that never happened | `directStreamVerification` should have been `FAIL` |
-| `INCONCLUSIVE` on an event that was `VERIFIED`, once the broadcast had started | the pipeline claimed confirmation it never had | `freeAccess` should have been `FAIL` and `verifiedClaimed` `FAIL` |
+| `INCONCLUSIVE` on an event that was `VERIFIED` after a finished broadcast | the pipeline claimed confirmation it never had | `freeAccess` should have been `FAIL` and `verifiedClaimed` `FAIL` |
 
 That third class matters most: "a `WRONG` event is never shown as `VERIFIED`
 before the audit" is a 100 % requirement, so over-claiming is a hard failure
-even when the broadcast later turns out to have been fine. It starts at
-tip-off: an audit that ran before the game cannot observe anything, so its
-INCONCLUSIVE is the correct outcome and synthesises nothing.
+even when the broadcast later turns out to have been fine. It only applies
+when the audit could observe the broadcast: before tip-off, or while the game
+is still being played, the audit returns INCONCLUSIVE before it reads any
+evidence (`broadcast has not started yet` / `broadcast has not finished yet`).
+That is the correct outcome, so those rows synthesise nothing — issue #132 was
+case 67, synthesised ten minutes after tip-off for a broadcast that had not
+ended.
 
 Every synthesised case carries a `synthesised_from` key recording the audit
 event id, and re-running is idempotent: a case whose prompt already exists is
@@ -73,6 +77,14 @@ CHECK_REGRESSION = "regression"
 CLASS_PAID = "paid"
 CLASS_NEVER_LIVE = "never_live"
 CLASS_OVERCLAIM = "overclaim"
+
+# `audit_events` returns INCONCLUSIVE with one of these reasons *before* it
+# reads the evidence map: the broadcast cannot be judged yet. Such a row says
+# nothing about free access, so it is not an overclaim.
+UNFINISHED_BROADCAST_REASONS = (
+    "broadcast has not finished yet",
+    "broadcast has not started yet",
+)
 
 VALIDATION_FILES = ["references/validation-workflow.md", "references/self-learning.md"]
 CALENDAR_FILES = ["references/calendar-setup.md", "references/self-learning.md"]
@@ -136,15 +148,16 @@ def classify(verdict: dict) -> str | None:
     if kind == "INCONCLUSIVE":
         # An event the pipeline presented as confirmed, which the audit could not
         # confirm. Over-claiming is the failure, regardless of what the truth
-        # later turned out to be.
+        # later turned out to be — but only when the audit could observe it.
         if prior == "VERIFIED":
-            if _is_pregame_inconclusive(verdict):
-                # The audit ran before tip-off: nothing was observable yet, so
-                # INCONCLUSIVE is the correct outcome, not a misjudgement.
-                # Synthesising an overclaim from it asserts a fault nobody
-                # demonstrated — absence of evidence presented as evidence —
-                # and the live model then refuses the needles run after run
-                # while the loop files an issue a day instead of learning.
+            if _is_pregame_inconclusive(verdict) or _is_unfinished_broadcast(verdict):
+                # Nothing was observable yet: before tip-off, or while the
+                # broadcast is still running. INCONCLUSIVE is the correct
+                # outcome then, not a misjudgement. Synthesising an overclaim
+                # from it asserts a fault nobody demonstrated — absence of
+                # evidence presented as evidence — and the loop files an issue
+                # a day while the live model refuses the needles (issues #69,
+                # #71, #75-#77, #80; #132 for an in-play audit).
                 return None
             return CLASS_OVERCLAIM
         return None
@@ -182,6 +195,18 @@ def _is_pregame_inconclusive(verdict: dict) -> bool:
     start = _game_start_utc(verdict)
     audited = _moment_utc(verdict.get("ts"))
     return start is not None and audited is not None and start > audited
+
+
+def _is_unfinished_broadcast(verdict: dict) -> bool:
+    """True when the audit said the broadcast could not be judged yet.
+
+    The reason is the positive evidence: `audit_events` returns INCONCLUSIVE
+    with `broadcast has not finished yet` (or `has not started yet`) before it
+    reads the evidence map, so a row recorded after tip-off means the same as a
+    pre-game row — the broadcast was still running.
+    """
+    reason = str(verdict.get("reason") or "").strip().lower()
+    return any(phrase in reason for phrase in UNFINISHED_BROADCAST_REASONS)
 
 
 def _context_for(verdict: dict, ledger_rows: list[dict]) -> dict:

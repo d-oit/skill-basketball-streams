@@ -271,6 +271,17 @@ class TestTheWorkflowWiring:
     def test_the_gate_grades_the_new_cases_transcript(self):
         assert "--transcripts .tmp/new-transcripts.json" in self.WORKFLOW
 
+    def test_the_synth_step_keeps_the_stated_eval_counts_in_sync(self):
+        """Issue #132: the branch added case 67 while PRODUCT.md still said 66,
+        so pytest failed on the product-contract sensor and no PR opened. The
+        count must move with the case that changes it."""
+        assert "python3 scripts/sync_eval_counts.py --root ." in self.WORKFLOW
+        assert (
+            self.WORKFLOW.index("Synthesise the eval case(s)")
+            < self.WORKFLOW.index("Keep the stated eval counts in sync")
+            < self.WORKFLOW.index("Push the branch")
+        )
+
     def test_the_scoped_grading_says_so_at_the_call_site(self):
         """`--allow-partial` is the concession that lets a 3-case capture be
         graded against a 36-case eval set. It must stay visible in the workflow."""
@@ -290,6 +301,11 @@ class TestTheWorkflowWiring:
         assert (
             "--transcripts tests/fixtures/runtime_transcripts.json"
             not in self.WORKFLOW
+        )
+
+    def test_the_count_sync_precedes_the_gate(self):
+        assert self.WORKFLOW.index("Keep the stated eval counts in sync") < (
+            self.WORKFLOW.index("Gate — the repo's own graders")
         )
 
     def test_advisory_proposals_reach_the_run_summary(self):
