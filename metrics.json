@@ -248,9 +248,9 @@
     "observation_named": 27,
     "outcome_only_named": 59,
     "recall": 0.64,
-    "rows": 72677,
-    "unattributed_urls": 8338,
-    "unique_games": 8490,
+    "rows": 73393,
+    "unattributed_urls": 8396,
+    "unique_games": 8548,
     "unverifiable": 31,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
@@ -286,10 +286,10 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "",
+  "run_id": "2026-12-23T15:59Z",
   "source": {
     "audit_rows": 232,
-    "candidates_rows": 72677,
+    "candidates_rows": 73393,
     "fixtures_rows": 214
   },
   "trend": [
@@ -306,26 +306,26 @@
       "eligible": 0,
       "missed": 0,
       "recall": null,
-      "rows": 2,
-      "run_id": "2026-12-23T00:50Z",
-      "unique_games": 2
+      "rows": 682,
+      "run_id": "2026-12-23T15:55Z",
+      "unique_games": 682
     },
     {
       "audit": {
-        "inconclusive": 2,
+        "inconclusive": 0,
         "judged": 0,
         "precision": null,
-        "rows": 2,
+        "rows": 0,
         "verified": 0,
         "wrong": 0
       },
       "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-23T00:51Z",
-      "unique_games": 0
+      "eligible": 1,
+      "missed": 1,
+      "recall": 0.0,
+      "rows": 34,
+      "run_id": "2026-12-23T15:58Z",
+      "unique_games": 32
     },
     {
       "audit": {
@@ -532,5 +532,5 @@
       "unique_games": 16
     }
   ],
-  "ts": "2026-12-23T00:51:15.597074+00:00"
+  "ts": "2026-12-23T15:59:18.214919+00:00"
 }
