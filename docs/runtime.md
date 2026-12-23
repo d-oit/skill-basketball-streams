@@ -447,7 +447,10 @@ step reads that one value (`steps.mode.outputs.dry_run`). The precedence, fail-c
 
 The resolved mode and its reason are printed in the job summary, because
 "no events were created" means something quite different in dry-run than it does with
-writes permitted.
+writes permitted. Each runtime run also adds a read-only similar-entry audit to the job
+summary from the existing `.tmp/existing.json` snapshot (or names a missing snapshot);
+that report step uses `audit_calendar.py --events` and has no calendar credential or
+write path.
 
 > **Not an inline `${{ }}`.** This used to be `DRY_RUN: ${{ inputs.dry_run || 'true' }}` in
 the agent step and again in the apply step. On a `schedule` event `inputs` is an empty

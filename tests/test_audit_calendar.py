@@ -23,6 +23,7 @@ from scripts.audit_calendar import (
     load_events,
     main,
     normalise_event,
+    render_markdown,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -486,3 +487,85 @@ class TestCli:
         result = _run(["--events", "/does/not/exist.json", "--now", NOW])
         assert result.returncode == 2
         assert "file not found" in result.stderr
+
+
+class TestMarkdownReport:
+    def _payload(self, rows: list[dict]) -> dict:
+        return build_audit(
+            rows, now=datetime(2026, 12, 23, 12, tzinfo=timezone.utc)
+        )
+
+    def test_lists_groups_with_state_time_links_and_read_only_notice(self):
+        rows = [
+            _api_event(id="a"),
+            _api_event(
+                id="b",
+                summary="[UNVERIFIED] BBL: ALBA Berlin vs FC Bayern Muenchen",
+                start={"dateTime": "2026-12-24T19:15:00+01:00"},
+                description=(
+                    "League: BBL\nTeams: ALBA Berlin vs FC Bayern Muenchen\n\n"
+                    "FREE STREAM LINKS:\n- https://stream.example/b\n"
+                ),
+            ),
+        ]
+        markdown = render_markdown(self._payload(rows))
+        assert "## Similar existing calendar entries (read-only audit)" in markdown
+        assert "**1** similar group(s)" in markdown
+        assert "### Group 1 — 2 similar entries" in markdown
+        assert "States: VERIFIED, UNVERIFIED" in markdown
+        assert "2026-12-24T19:15:00+01:00" in markdown
+        assert "https://stream.example/alba-bayern" in markdown
+        assert "https://stream.example/b" in markdown
+        assert "ALBA Berlin vs FC Bayern Muenchen" in markdown
+        assert "`b`" in markdown
+        assert "No calendar entries were changed." in markdown
+
+    def test_zero_groups_are_explicit(self):
+        markdown = render_markdown(self._payload([_api_event()]))
+        assert "**0** similar group(s)" in markdown
+        assert "No similar existing entries found." in markdown
+        assert "No calendar entries were changed." in markdown
+
+    def test_markdown_cli_keeps_stdout_for_markdown_and_out_for_json(self, tmp_path):
+        events = tmp_path / "events.json"
+        events.write_text(
+            json.dumps(
+                {
+                    "events": [
+                        _api_event(id="a"),
+                        _api_event(
+                            id="b",
+                            start={"dateTime": "2026-12-24T19:10:00+01:00"},
+                        ),
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        out = tmp_path / "audit.json"
+        result = _run(
+            [
+                "--events",
+                str(events),
+                "--now",
+                NOW,
+                "--out",
+                str(out),
+                "--markdown",
+            ]
+        )
+        assert result.returncode == 0, result.stderr
+        assert result.stdout.startswith("## Similar existing calendar entries")
+        assert "### Group 1" in result.stdout
+        assert "wrote" in result.stderr
+        payload = json.loads(out.read_text(encoding="utf-8"))
+        assert payload["groups_found"] == 1
+        assert payload["read_only"] is True
+
+    def test_json_and_markdown_are_mutually_exclusive(self, tmp_path):
+        events = tmp_path / "events.json"
+        events.write_text(json.dumps({"events": []}), encoding="utf-8")
+        result = _run(
+            ["--events", str(events), "--now", NOW, "--json", "--markdown"]
+        )
+        assert result.returncode == 2

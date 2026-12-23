@@ -116,7 +116,7 @@ scripts/
   ├── event_ledger.py                 Records what was written (events.jsonl + evidence.json) — Phase 3's inputs, which nothing used to produce.
   ├── evidence.py                     The {live_confirmed, free_confirmed, paid} contract, with no defaults: a missing key is INCONCLUSIVE, never WRONG.
   ├── audit_events.py                 Post-hoc verdicts + promotion sweep; --out appends audit.jsonl. Judges the latest row per event_id.
-  ├── audit_calendar.py               Read-only audit of similar existing entries in the next 10 days: state, time, linked streams.
+  ├── audit_calendar.py               Read-only audit of similar existing entries in the next 10 days: state, time, linked streams; daily runtime prints its groups in the job summary.
   ├── extract_candidates.py           Transcript → candidates for the planner. Refuses a proposable WRONG state; carries the evidence flags.
   ├── calendar_io.py                  The only module that reads/writes the calendar, via Composio tool execution. list recovers state from the title; apply needs --live; --out records the applied ids.
   ├── write_mode.py                   Decides ONCE whether a run may write (event + dry_run input + ENABLE_CALENDAR_WRITES), fail-closed, in tested Python.
@@ -162,7 +162,8 @@ tests/
   ├── test_verification.py            State model: prefix idempotency, colour precedence, fail-safe parsing.
   ├── test_upsert_events.py           Dedupe matching, the replace-if-unverified table, zero-duplicate re-run.
   ├── test_audit_events.py            Verdicts, terminal WRONG, idempotent sweep, latest-row-per-event, audit.jsonl writer.
-  ├── test_audit_calendar.py          Read-only grouping of similar entries: state, window filtering, stream links, list-only live path.
+  ├── test_audit_calendar.py          Read-only grouping of similar entries: state, window filtering, stream links, list-only live path, Markdown report.
+  ├── test_audit_calendar_wiring.py   Daily runtime report pins: snapshot-only audit, job summary output, no calendar writes.
   ├── test_event_ledger.py            The writer, the refusals, and the ROUND TRIP: what the ledger writes, audit_events.sweep judges.
   ├── test_evidence.py                The evidence contract, and specifically the absence of a default: unknowable ≠ false.
   ├── test_run_ledger_wiring.py       The runtime → audit artifact handoff: one name, ordered not gated, no new permission.
