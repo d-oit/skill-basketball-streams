@@ -1322,6 +1322,28 @@ jobs:
             --run-id "$(date -u +%Y-%m-%dT%H:%MZ)" \
             --json > .tmp/outcomes-summary.json
 
+      # Read-only: this step audits the snapshot `calendar_io list` already
+      # fetched and never calls the calendar itself. It has no Composio
+      # credential and no write path, so it cannot change a calendar entry.
+      # It runs even after a failed apply so the report still lists similar
+      # existing entries, and a missing snapshot is named rather than silent.
+      - name: Report similar existing calendar entries (read-only)
+        if: always()
+        run: |
+          if [ ! -f .tmp/existing.json ]; then
+            {
+              echo "## Similar existing calendar entries (read-only audit)"
+              echo ""
+              echo "No calendar snapshot this run, so the similar-entry audit did not run."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::notice::No calendar snapshot this run, so the read-only similar-entry audit did not run."
+            exit 0
+          fi
+          python3 scripts/audit_calendar.py \
+            --events .tmp/existing.json \
+            --out .tmp/calendar-audit.json \
+            --markdown >> "$GITHUB_STEP_SUMMARY"
+
       - name: Ledger summary
         if: always()
         run: |

@@ -7,7 +7,10 @@
   list-only calendar path, keeps entries in the same 10-day forward window as
   the planner, and groups similar entries with each entry's state, start/end
   time and parsed stream links. It has no calendar write path; `--json` and
-  `--out` produce a machine-readable report.
+  `--out` produce a machine-readable report. `--markdown` renders a job-summary
+  section, and the daily runtime appends it from the existing `.tmp/existing.json`
+  snapshot, listing similar groups on each run (or naming a missing snapshot)
+  without adding a calendar call, credential or write path to that report step.
 
 ### Fixed
 

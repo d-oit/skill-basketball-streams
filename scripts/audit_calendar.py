@@ -11,11 +11,14 @@ no calendar write path at all. A live read uses `EVENTS_LIST` only; pass
 For each event the report carries its state, start/end time and parsed stream
 links. Each group also carries the union of its events' states, times and
 links so a reader can compare two entries without opening them one by one.
+`--markdown` prints the job-summary section the daily runtime appends from its
+existing snapshot; `--json` and `--markdown` are mutually exclusive.
 
 Usage:
     python3 scripts/calendar_io.py list --out .tmp/events.json
     python3 scripts/audit_calendar.py --events .tmp/events.json --now 2026-12-23T12:00:00Z
     python3 scripts/audit_calendar.py --events .tmp/events.json --json
+    python3 scripts/audit_calendar.py --events .tmp/events.json --markdown
     python3 scripts/audit_calendar.py --now 2026-12-23T12:00:00Z --out .tmp/similar.json
 
 Exit codes:
@@ -330,6 +333,60 @@ def _calendar_window_events(
     return events, None, 0
 
 
+def _one_line(value: object) -> str:
+    return " ".join(str(value or "").split())
+
+
+def render_markdown(payload: dict) -> str:
+    """GitHub job-summary section for one audit payload."""
+    lines = [
+        "## Similar existing calendar entries (read-only audit)",
+        "",
+        (
+            f"Read-only audit at `{payload.get('generated_at', '')}`: "
+            f"**{payload.get('groups_found', 0)}** similar group(s) from "
+            f"**{payload.get('events_in_window', 0)}** event(s) in "
+            f"`[{payload.get('time_min', '')}, {payload.get('time_max', '')})`. "
+            "No calendar entries were changed."
+        ),
+    ]
+    groups = payload.get("groups") or []
+    if not groups:
+        lines += ["", "No similar existing entries found."]
+        return "\n".join(lines) + "\n"
+    for group in groups:
+        events = group.get("events") or []
+        lines += [
+            "",
+            f"### Group {group.get('group_id', '?')} — {len(events)} similar entries",
+            "",
+            f"- States: {', '.join(group.get('states') or []) or 'none'}",
+        ]
+        links = [
+            str(link.get("url") or "").strip()
+            for link in group.get("stream_links") or []
+            if str(link.get("url") or "").strip()
+        ]
+        lines.append(f"- Stream links: {', '.join(links) if links else 'none'}")
+        lines.append("")
+        for event in events:
+            event_links = [
+                str(link.get("url") or "").strip()
+                for link in event.get("stream_links") or []
+                if str(link.get("url") or "").strip()
+            ]
+            summary = _one_line(event.get("summary")) or "(no summary)"
+            state = _one_line(event.get("state")) or STATE_VERIFIED
+            start = _one_line(event.get("start")) or "unknown time"
+            event_id = _one_line(event.get("event_id")) or "unknown"
+            link_text = ", ".join(event_links) if event_links else "none"
+            lines.append(
+                f"- **{state}** at `{start}` — {summary} "
+                f"(`{event_id}`; stream links: {link_text})"
+            )
+    return "\n".join(lines) + "\n"
+
+
 def _print_human(payload: dict) -> None:
     for group in payload["groups"]:
         print(
@@ -379,10 +436,12 @@ def main(argv: list[str] | None = None) -> int:
         help="forward window in days (default: 10 from config/calendar.json)",
     )
     parser.add_argument("--out", type=Path, help="write the JSON report here")
-    parser.add_argument(
-        "--dry-run", action="store_true", help="do not write --out"
+    parser.add_argument("--dry-run", action="store_true", help="do not write --out")
+    output = parser.add_mutually_exclusive_group()
+    output.add_argument("--json", action="store_true", help="print the report as JSON")
+    output.add_argument(
+        "--markdown", action="store_true", help="print a job-summary Markdown section"
     )
-    parser.add_argument("--json", action="store_true", help="print the report as JSON")
     args = parser.parse_args(argv)
 
     if args.days < 1:
@@ -415,6 +474,8 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.json:
         print(json.dumps(payload, indent=2))
+    elif args.markdown:
+        print(render_markdown(payload), end="")
     else:
         _print_human(payload)
     return 0
