@@ -1,5 +1,14 @@
 ## [Unreleased]
 
+### Added
+
+- **Read-only audit for similar existing calendar entries.**
+  `scripts/audit_calendar.py` reads a `calendar_io list` export or calls the
+  list-only calendar path, keeps entries in the same 10-day forward window as
+  the planner, and groups similar entries with each entry's state, start/end
+  time and parsed stream links. It has no calendar write path; `--json` and
+  `--out` produce a machine-readable report.
+
 ### Fixed
 
 - **Similar calendar entries are never created twice.** Before any create, the

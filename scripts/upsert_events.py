@@ -92,7 +92,7 @@ try:  # direct CLI execution
     from calendar_io import body_matches_event, build_event_body, description_for
     from evidence import coerce_evidence
     from stream_links import normalise_links
-    from team_tokens import team_matches, team_tokens, text_names_all
+    from team_tokens import split_teams, team_matches, team_tokens, text_names_all
     from verification import (
         DEFAULT_LEAGUE_COLOR_ID,
         STATE_UNVERIFIED,
@@ -112,7 +112,7 @@ except ImportError:  # imported as a package module
     )
     from scripts.evidence import coerce_evidence  # type: ignore
     from scripts.stream_links import normalise_links  # type: ignore
-    from scripts.team_tokens import team_matches, team_tokens, text_names_all  # type: ignore
+    from scripts.team_tokens import split_teams, team_matches, team_tokens, text_names_all  # type: ignore
     from scripts.verification import (  # type: ignore
         DEFAULT_LEAGUE_COLOR_ID,
         STATE_UNVERIFIED,
@@ -444,6 +444,73 @@ def same_day_collision(existing_events: list[dict], candidate: dict) -> dict | N
             continue
         return event
     return None
+
+
+def _teams_from_text(event: dict) -> list[str]:
+    """A pairing read from a stored entry's own title when it has no Teams: line.
+
+    The audit compares two existing entries, so neither side is a planner
+    candidate with an explicit `Teams:` field. Read the common stored shapes
+    (`A vs B`, `A - B`, and a leading `League: A vs B`) without guessing: a
+    title that does not yield exactly two named sides returns no pairing.
+    """
+    for key in ("summary", "title"):
+        text = re.sub(
+            r"^\s*\[(?:VERIFIED|UNVERIFIED|WRONG)\]\s*", "", str(event.get(key) or "")
+        ).strip()
+        if not text:
+            continue
+        candidates = [text]
+        if ":" in text:
+            tail = text.rsplit(":", 1)[1].strip()
+            if tail:
+                candidates.append(tail)
+        for candidate in candidates:
+            candidate = re.sub(r"\s+[-\u2013\u2014]\s+", " vs ", candidate)
+            parts = split_teams(candidate)
+            if len(parts) == 2 and all(team_tokens(part) for part in parts):
+                return [part.strip() for part in parts]
+    return []
+
+
+def entries_similar(left: dict, right: dict) -> bool:
+    """Symmetric same-game test for two stored calendar entries.
+
+    `events_match` and `same_day_collision` are directional because a candidate
+    carries explicit teams; the read-only calendar audit compares two existing
+    entries, where either side may be a legacy entry with no `Teams:` line.
+    It uses the same rules in both directions: exact game key, or (±30 minutes
+    OR same calendar day) and compatible league and both clubs matching. A
+    missing pairing never matches, so two unrelated entries at the same time
+    are not grouped.
+    """
+    if not isinstance(left, dict) or not isinstance(right, dict):
+        return False
+    left_key = str(left.get("game_key") or "")
+    right_key = str(right.get("game_key") or "")
+    if left_key and right_key and left_key == right_key:
+        return True
+    left_start = parse_dt(left.get("start") or left.get("startTime"))
+    right_start = parse_dt(right.get("start") or right.get("startTime"))
+    if left_start is None or right_start is None:
+        return False
+    if abs(left_start - right_start) > MATCH_WINDOW:
+        if (
+            left_start.astimezone(timezone.utc).date()
+            != right_start.astimezone(timezone.utc).date()
+        ):
+            return False
+    if not _leagues_compatible(left.get("league"), right.get("league")):
+        return False
+    left_teams = _teams_of(left) or _teams_from_text(left)
+    right_teams = _teams_of(right) or _teams_from_text(right)
+    if left_teams and right_teams:
+        return _pairing_matches(left_teams, right_teams)
+    if right_teams:
+        return text_names_all(_event_text(left), right_teams)
+    if left_teams:
+        return text_names_all(_event_text(right), left_teams)
+    return False
 
 
 def _merge_pending_create(
