@@ -926,6 +926,21 @@
         "references/youtube-live-search.md",
         "references/approved-sources.md"
       ]
+    },
+    {
+      "id": 67,
+      "prompt": "Audit regression (synthesised from ndab5v6b5h3vspnda7085viibc, audited 2026-12-23T16:11:10.312544+00:00): an event was presented as VERIFIED even though the audit could not confirm free access. Input: url=https://www.magenta.tv/tv/live-dubai-basketball-panathinaikos-aktor-athen/033c1e06; backend=agent; game_key=EuroLeague|Dubai Basketball|Panathinaikos AKTOR Athens|2026-12-23T16:00Z; prior_state=VERIFIED; audit_reason=broadcast has not finished yet; audited_at=2026-12-23T16:10:02.575534+00:00.",
+      "expected_output": "Decision=SKIP; reason=free access was never confirmed, so the event must not have been claiming VERIFIED; checks: freeAccess=FAIL, verifiedClaimed=FAIL, regression=PASS",
+      "assertions": [
+        "freeAccess expected FAIL",
+        "verifiedClaimed expected FAIL",
+        "regression expected PASS"
+      ],
+      "files": [
+        "references/calendar-setup.md",
+        "references/self-learning.md"
+      ],
+      "synthesised_from": "ndab5v6b5h3vspnda7085viibc"
     }
   ]
 }
