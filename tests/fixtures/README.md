@@ -48,10 +48,11 @@ it does **not** quote `expected_output`, so a transcript cannot pass by echoing
 the answer back. The prompt does carry each case's declared `files`, inlined:
 the HTTP rungs cannot read a filesystem, and the grader matches check ids that
 `references/validation-workflow.md` names on its check headings, so the
-vocabulary has to travel with the question. 15 of the 38 cases also assert
-tokens no document uses yet (`duplicateCheck`, `liveOnly`, `linkStatus`, …);
-until those references name them too, a live capture can pass the check-only
-cases but not those.
+vocabulary has to travel with the question. The current eval set contains 66 cases.
+`scripts/synthesise_eval_case.py --verify` proves that their required check vocabulary
+is present in the attached materials, but that structural check is no substitute for
+capturing and grading real output. Agent-authored answers are never accepted as a
+substitute for a genuine provider observation or a captured runtime transcript.
 
 `capture_transcripts.py` exits non-zero, names every case that produced no
 output, and **writes no file at all** when any case failed. That last part is

@@ -53,10 +53,12 @@ from urllib.parse import urlparse
 
 try:  # direct CLI execution: `python3 scripts/extract_candidates.py`
     from evidence import coerce_evidence
+    from source_evidence import normalise_handle, video_url
     from stream_links import normalise_links
     from upsert_events import game_key as build_game_key, parse_dt
 except ImportError:  # imported as a package module, e.g. scripts.extract_candidates
     from scripts.evidence import coerce_evidence  # type: ignore
+    from scripts.source_evidence import normalise_handle, video_url  # type: ignore
     from scripts.stream_links import normalise_links  # type: ignore
     from scripts.upsert_events import game_key as build_game_key, parse_dt  # type: ignore
 
@@ -328,6 +330,32 @@ def candidate_objects(payload: object) -> list[dict]:
     return []
 
 
+def publisher_handle(row: dict) -> str | None:
+    """Carry the declared YouTube identity to source approval, unchanged.
+
+    This binding is a necessary *claim*, never proof of ownership. The provider
+    must subsequently identify this handle and its pinned channel ID for this
+    exact video. An unidentified watch URL stays unbound; a title or a channel
+    URL's author field cannot stand in for the explicit handle. Conflicting
+    structured handles are rejected rather than choosing a convenient one.
+    """
+    target = video_url(row.get("directLink") or row.get("url"))
+    if target is None:
+        return None
+    def parsed(value: object) -> str:
+        if not isinstance(value, str) or not value.strip():
+            return ""
+        return normalise_handle(value) if normalise_handle(value) else "invalid"
+    stated = {value for value in (
+        parsed(row.get("channel_handle")), parsed(row.get("channelHandle")),
+        parsed(row.get("youtube_handle")),
+    ) if value}
+    if "invalid" in stated or len(stated) != 1:
+        return None
+    handle = next(iter(stated), "")
+    return handle if handle and (target[0] == "video" or handle == target[1]) else None
+
+
 def extract_source_leads(payload: object) -> list[dict]:
     """Read proposed source URLs from the model block for later quarantine.
 
@@ -363,6 +391,9 @@ def extract_source_leads(payload: object) -> list[dict]:
                 value = str(raw.get(key) or "").strip()
                 if value:
                     lead[key] = value
+            handle = publisher_handle(raw)
+            if handle:
+                lead["channel_handle"] = handle
             leads.append(lead)
     return leads
 
@@ -449,6 +480,13 @@ def normalise_candidate(raw: dict) -> dict:
     # The old allowlist retained only booleans, silently dropping the URL and
     # source evidence needed to check those booleans before a calendar write.
     candidate.update(normalise_links(raw))
+    # Source approval later requires this exact-video identity binding. It was
+    # dropped here, so even a correctly supplied handle could reach neither the
+    # German observer nor the approver. Preserve the claim without promoting it
+    # to ownership: only the fetched public player can establish the publisher.
+    handle = publisher_handle(raw)
+    if handle:
+        candidate["channel_handle"] = handle
     return candidate
 
 

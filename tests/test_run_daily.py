@@ -491,6 +491,8 @@ class TestYouTubeTabBackend:
             "https://www.youtube.com/watch?v=bbb222bbb22",
         ]
         assert first == second
+        assert all(row["channel_handle"] == "enbleague" for row in first)
+        assert all(row["channel_id"] == "UCx" for row in first)
         # One query batch, many queries: the tab/RSS fetch ran a single time.
         assert calls == ["max_watch=0"]
 
@@ -1248,6 +1250,7 @@ class TestExpandYoutubeLeads:
         assert len(rows) == 1
         assert rows[0]["backend"] == "youtube-expand"
         assert rows[0]["url"] == "https://www.youtube.com/watch?v=abcdefghijk"
+        assert rows[0]["channel_handle"] == "new-club"
 
     def test_a_failed_discovery_is_no_rows_not_a_red_run(self):
         import scripts.run_daily as run_daily

@@ -22,6 +22,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 EXIT_COUNTRY_URL = "https://ipinfo.io/country"
+EXIT_COUNTRY_URLS = (EXIT_COUNTRY_URL, "https://ipapi.co/country/")
 TIMEOUT_SECONDS = 30
 
 
@@ -60,8 +61,13 @@ def _curl(url: str, socks: str) -> tuple[int | None, str, str | None]:
         "--socks5-hostname", socks,
         "-o", "-", "-w", "\n%{http_code}", url,
     ]
+    if url in EXIT_COUNTRY_URLS:
+        # Country confirmation needs two letters, not an unbounded response.
+        # Keep this bound even for geo_probe's ordinary reachability-only mode;
+        # source_evidence applies its much larger, separate provider-page cap.
+        cmd[1:1] = ["--max-filesize", "256"]
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, timeout=TIMEOUT_SECONDS + 10, check=False)
+        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=TIMEOUT_SECONDS + 10, check=False)
     except (OSError, subprocess.SubprocessError) as exc:
         return None, "", str(exc)
     if proc.returncode != 0:
@@ -70,16 +76,37 @@ def _curl(url: str, socks: str) -> tuple[int | None, str, str | None]:
     return int(code) if code.isdigit() else None, body, None
 
 
-def probe(url: str, socks: str) -> dict:
+def probe(url: str, socks: str, *, inspect_body=None, fetch=None) -> dict:
+    """Probe reachability; never interpret the page as playback approval.
+
+    The optional callback lets an admission check inspect the *same* page that
+    came through the verified German exit. A callback returning a truthy value
+    never changes reachability; that distinction is why a caller cannot turn an
+    ordinary HTTP 200 on a paid landing page into free-stream evidence.
+
+    Country services can themselves refuse a Tor exit. Both must be unavailable
+    or invalid before this becomes `no_german_exit`; a single unavailable
+    third-party service is not evidence that this was not a German exit.
+    """
     now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    exit_status, exit_body, exit_error = _curl(EXIT_COUNTRY_URL, socks)
-    exit_country = exit_body.strip() if exit_status == 200 else None
+    fetch = _curl if fetch is None else fetch
+    exit_country: str | None = None
+    exit_errors: list[str] = []
+    for country_url in EXIT_COUNTRY_URLS:
+        exit_status, exit_body, exit_error = fetch(country_url, socks)
+        candidate = exit_body.strip().upper() if exit_status == 200 else ""
+        if len(candidate) == 2 and candidate.isalpha():
+            exit_country = candidate
+            break
+        exit_errors.append(f"{country_url}: {exit_error or exit_status}")
     status: int | None = None
     error: str | None = None
-    if exit_error or exit_status != 200:
-        error = f"exit check failed: {exit_error or exit_status}"
+    if exit_country is None:
+        error = f"exit check failed: {'; '.join(exit_errors)}"
     else:
-        status, _, fetch_error = _curl(url, socks)
+        status, body, fetch_error = fetch(url, socks)
+        if inspect_body is not None and status is not None:
+            inspect_body(body, status, fetch_error)
         if fetch_error:
             error = f"stream fetch failed: {fetch_error}"
     return {

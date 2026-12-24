@@ -1,0 +1,46 @@
+{
+  "observable": "bounded-replay",
+  "scope": {
+    "scope_id": "fiba-youtube",
+    "protocol": "youtube",
+    "enabled": true,
+    "stage": "future-stage",
+    "source_name": "FIBA",
+    "channel_id": "UCtInrnU3QbWqFGsdKT1GZtg",
+    "channel_handle": "fiba",
+    "competition": "FIBA Europe Cup",
+    "probe_url": "https://www.youtube.com/watch?v=fq9XNCcT_TQ"
+  },
+  "checked_at": "2026-12-24T09:47:55.243603+00:00",
+  "record": {
+    "status": "unavailable",
+    "scope_id": "fiba-youtube",
+    "region": "DE",
+    "url": "https://www.youtube.com/watch?v=fq9XNCcT_TQ",
+    "reason": "provider-playback-restriction",
+    "public_projection": true,
+    "publisher": "",
+    "playable": false,
+    "has_player": false,
+    "stream_live": false,
+    "evidence": {
+      "url": "https://www.youtube.com/watch?v=fq9XNCcT_TQ",
+      "http_code": 200,
+      "fetched_at": "2026-12-24T09:47:55.243603+00:00",
+      "observable_country": "DE",
+      "exit": {
+        "endpoint": "https://ipinfo.io/country",
+        "country": "DE",
+        "checked_at": "2026-12-24T09:47:55.243603+00:00"
+      },
+      "body_sha256": "156e20ad0d102683e0f1ccc20a1f55ca8f1be0891e318fb816e1aadcac844deb",
+      "raw_response_sha256": "cd9a1b4e7c2a9d19ef80e34a5884768ddb93e0a42ef66cbd94b9612120af8eb1",
+      "raw_response_bytes": 909707,
+      "public_metadata_only": true
+    },
+    "fixture_kind": "sanitized-recorded-response",
+    "note": "Observed through the confirmed German exit; unavailable exact video is not a channel-wide exclusion or source approval."
+  },
+  "response": "ytInitialPlayerResponse = {\"videoDetails\": {}, \"playabilityStatus\": {\"status\": \"ERROR\", \"reason\": \"Dieses Video ist nicht verfügbar\"}, \"streamingData\": {}};</script>",
+  "expected": "unavailable"
+}

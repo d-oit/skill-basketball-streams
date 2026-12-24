@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "$comment": "Independently assigned publisher scopes for regional observation only, not an allow-list. A positive observation cannot waive any live-stream gate. Candidate-specific recorded evidence is required for registry promotion; disabled scopes are research inputs only.",
+  "scopes": [
+    {
+      "scope_id": "fiba-youtube",
+      "protocol": "youtube",
+      "enabled": true,
+      "stage": "future-stage",
+      "source_name": "FIBA",
+      "channel_id": "UCtInrnU3QbWqFGsdKT1GZtg",
+      "channel_handle": "fiba",
+      "competition": "FIBA Europe Cup",
+      "probe_url": "https://www.youtube.com/watch?v=fq9XNCcT_TQ"
+    },
+    {
+      "scope_id": "dbbl-basketball",
+      "protocol": "youtube",
+      "enabled": false,
+      "reason_disabled": "The documented offering is Re-live, not an affirmed free live source. Region never manufactures live status; any future review needs specific game and scheduling evidence.",
+      "source_name": "DBBL YouTube",
+      "channel_id": "UC7loohQBA9w0eDVeJ2I1cfw",
+      "channel_handle": "dbblbasketball",
+      "competition": "2. Damen Basketball Bundesliga",
+      "probe_url": "https://www.youtube.com/watch?v=soqVFsI03JI"
+    }
+  ]
+}

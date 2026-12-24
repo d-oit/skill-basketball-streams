@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "fixture_scope": {
+    "scope_id": "replay-publisher",
+    "protocol": "youtube",
+    "enabled": true,
+    "source_name": "Synthetic replay publisher (not a real source)",
+    "channel_handle": "replaypublisher",
+    "channel_id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+    "probe_url": "https://www.youtube.com/watch?v=abcdefghijk",
+    "region": "DE"
+  },
+  "records": [
+    {
+      "status": "ok",
+      "scope_id": "replay-publisher",
+      "region": "DE",
+      "url": "https://www.youtube.com/watch?v=abcdefghijk",
+      "reason": "public-youtube-player",
+      "public_projection": true,
+      "publisher": "UCaaaaaaaaaaaaaaaaaaaaaa",
+      "playable": true,
+      "has_player": true,
+      "stream_live": false,
+      "evidence": {
+        "url": "https://www.youtube.com/watch?v=abcdefghijk",
+        "http_code": 200,
+        "fetched_at": "2026-10-20T10:00:00+00:00",
+        "observable_country": "DE",
+        "exit": {
+          "endpoint": "https://ipinfo.io/country",
+          "country": "DE",
+          "checked_at": "2026-10-20T10:00:00+00:00"
+        },
+        "body_sha256": "94f3dc99be0022fe73626541a92c513485ab86721ef70cfe74472241b7ba4c34",
+        "raw_response_sha256": "94f3dc99be0022fe73626541a92c513485ab86721ef70cfe74472241b7ba4c34",
+        "raw_response_bytes": 410,
+        "public_metadata_only": true
+      },
+      "fixture_kind": "synthetic",
+      "note": "Synthetic replay of a new channel, not a real publisher or admission evidence.",
+      "public_response": "ytInitialPlayerResponse = {\"videoDetails\": {\"videoId\": \"abcdefghijk\", \"channelId\": \"UCaaaaaaaaaaaaaaaaaaaaaa\", \"title\": \"Synthetic replay only\", \"isLiveContent\": true, \"isLive\": true}, \"playabilityStatus\": {\"status\": \"OK\"}, \"streamingData\": {\"formats\": [{}]}, \"microformat\": {\"playerMicroformatRenderer\": {\"availableCountries\": [\"DE\"], \"ownerProfileUrl\": \"https://www.youtube.com/@replaypublisher\"}}};</script>"
+    }
+  ]
+}
