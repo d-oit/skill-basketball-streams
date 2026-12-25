@@ -70,6 +70,18 @@ def test_positive_replay_passes(catalogue):
     assert result["reason"] == "public-youtube-player"
 
 
+def test_package_imports_do_not_require_scripts_on_sys_path():
+    result = subprocess.run(
+        [sys.executable, "-I", "-c",
+         "import sys; sys.path.insert(0, sys.argv[1]); "
+         "import scripts.extract_candidates as extraction; "
+         "import scripts.source_evidence as evidence; "
+         "assert extraction.video_url is evidence.video_url", str(ROOT)],
+        capture_output=True, text=True,
+    )
+    assert result.returncode == 0, result.stderr
+
+
 def test_recording_requires_germany_url_and_protocol(source_config):
     scopes = evidence.load_scopes(source_config)
     chosen = evidence.chosen(scopes, "official-channel")
@@ -78,6 +90,14 @@ def test_recording_requires_germany_url_and_protocol(source_config):
     tmp_scope.write_text(json.dumps({"scopes": [dict(scope(), protocol="unknown")]}), encoding="utf-8")
     with pytest.raises(ValueError, match="unsupported regional protocol"):
         evidence.load_scopes(broken)
+
+
+def test_invalid_scope_probe_url_names_scope(source_config):
+    source_config.write_text(json.dumps({"scopes": [dict(
+        scope(), probe_url="https://example.com/watch?v=abcdefghijk",
+    )]}), encoding="utf-8")
+    with pytest.raises(ValueError, match="public YouTube observation URL required: official-channel"):
+        evidence.load_scopes(source_config)
 
 
 def test_different_region_is_not_evidence(catalogue):

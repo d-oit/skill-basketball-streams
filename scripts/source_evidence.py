@@ -17,8 +17,12 @@ import sys
 import time
 from urllib.parse import parse_qs, unquote, urlsplit
 
-import geo_probe
-from source_probes import public_metadata, public_projection
+try:
+    import geo_probe
+    from source_probes import player_response, public_metadata, public_projection
+except ImportError:  # package import
+    import scripts.geo_probe as geo_probe
+    from scripts.source_probes import player_response, public_metadata, public_projection  # type: ignore[no-redef]
 
 ROOT = Path(__file__).resolve().parent.parent
 SCOPES_PATH = ROOT / "config/source-scopes.json"
@@ -148,8 +152,10 @@ def load_scopes(path: Path | str = SCOPES_PATH) -> dict:
             raise ValueError(f"invalid channel handle: {key}")
         if not isinstance(channel, str) or not re.fullmatch(r"UC[A-Za-z0-9_-]{22}", channel):
             raise ValueError(f"pinned channel ID required: {key}")
-        if canonical_url(scope.get("probe_url")) is None:
-            raise ValueError(f"public YouTube observation URL required: {key}")
+        try:
+            canonical_url(scope.get("probe_url"))
+        except ValueError as error:
+            raise ValueError(f"public YouTube observation URL required: {key}") from error
         if handle in handles or channel in channels:
             raise ValueError(f"duplicate channel identity: {key}")
         handles.add(handle)
@@ -331,7 +337,6 @@ def assert_data(value: dict, scope: dict, body: str | None, *,
     if expected == "ok" and observed["publisher"] != scope["channel_id"]:
         return failure("mismatch", "channel-publisher-mismatch")
     target = video_url(url)
-    from source_probes import player_response
     player = player_response(body).get("videoDetails", {})
     if not isinstance(player, dict):
         player = {}
