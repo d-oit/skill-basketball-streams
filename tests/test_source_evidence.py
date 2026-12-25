@@ -71,12 +71,16 @@ def test_positive_replay_passes(catalogue):
 
 
 def test_package_imports_do_not_require_scripts_on_sys_path():
+    command = (
+        "import sys; sys.path.insert(0, sys.argv[1]); "
+        "import scripts.extract_candidates as extraction; "
+        "import scripts.source_evidence as evidence; "
+        "assert evidence.geo_probe.__name__ == 'scripts.geo_probe'; "
+        "assert evidence.player_response.__module__ == 'scripts.source_probes'; "
+        "assert extraction.video_url is evidence.video_url"
+    )
     result = subprocess.run(
-        [sys.executable, "-I", "-c",
-         "import sys; sys.path.insert(0, sys.argv[1]); "
-         "import scripts.extract_candidates as extraction; "
-         "import scripts.source_evidence as evidence; "
-         "assert extraction.video_url is evidence.video_url", str(ROOT)],
+        [sys.executable, "-I", "-c", command, str(ROOT)],
         capture_output=True, text=True,
     )
     assert result.returncode == 0, result.stderr

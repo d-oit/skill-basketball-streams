@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timedelta, timezone
 import hashlib
+from importlib import import_module
 import json
 from pathlib import Path
 import re
@@ -17,12 +18,13 @@ import sys
 import time
 from urllib.parse import parse_qs, unquote, urlsplit
 
-try:
-    import geo_probe
-    from source_probes import player_response, public_metadata, public_projection
-except ImportError:  # package import
-    import scripts.geo_probe as geo_probe
-    from scripts.source_probes import player_response, public_metadata, public_projection  # type: ignore[no-redef]
+# Direct CLI execution adds scripts/ to sys.path; package imports add the root.
+_module_prefix = "scripts." if __package__ else ""
+geo_probe = import_module(f"{_module_prefix}geo_probe")
+_probes = import_module(f"{_module_prefix}source_probes")
+player_response = _probes.player_response
+public_metadata = _probes.public_metadata
+public_projection = _probes.public_projection
 
 ROOT = Path(__file__).resolve().parent.parent
 SCOPES_PATH = ROOT / "config/source-scopes.json"
