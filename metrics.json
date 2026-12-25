@@ -1,10 +1,10 @@
 {
   "audit": {
-    "inconclusive": 157,
-    "judged": 77,
+    "inconclusive": 158,
+    "judged": 78,
     "precision": 1.0,
-    "rows": 234,
-    "verified": 77,
+    "rows": 236,
+    "verified": 78,
     "wrong": 0
   },
   "derived": true,
@@ -13,14 +13,14 @@
     "duplicates": 0,
     "eligible": 0,
     "fixture_recall": null,
-    "fixtures": 217,
+    "fixtures": 218,
     "free": 0,
     "paid": 0,
-    "rows": 217,
+    "rows": 218,
     "surfaced": 34,
     "surfaced_free": 0,
-    "unknown_access": 217,
-    "unseen": 183,
+    "unknown_access": 218,
+    "unseen": 184,
     "unseen_keys": [
       "BBL|ALBA BERLIN|BMA365 Bamberg Baskets|2026-10-19T18:00Z",
       "BBL|ALBA BERLIN|EWE Baskets Oldenburg|2026-11-14T19:00Z",
@@ -64,6 +64,7 @@
       "BBL|EWE Baskets Oldenburg|ratiopharm ulm|2026-10-31T17:30Z",
       "BBL|FC Bayern Basketball|Fitness First Würzburg Baskets|2026-12-12T19:00Z",
       "BBL|FC Bayern Basketball|MHP RIESEN Ludwigsburg|2026-12-28T19:00Z",
+      "BBL|FC Bayern Basketball|VET-CONCEPT Gladiators Trier|2027-01-04T19:00Z",
       "BBL|FC Bayern Basketball|ratiopharm ulm|2027-01-02T14:00Z",
       "BBL|FC Bayern München Basketball|Fitness First Würzburg Baskets|2026-11-08T17:00Z",
       "BBL|FC Bayern München Basketball|Fitness First Würzburg Baskets|2026-12-12T19:00Z",
@@ -251,9 +252,9 @@
     "observation_named": 30,
     "outcome_only_named": 59,
     "recall": 0.618,
-    "rows": 74284,
-    "unattributed_urls": 8553,
-    "unique_games": 8708,
+    "rows": 75137,
+    "unattributed_urls": 8598,
+    "unique_games": 8753,
     "unverifiable": 34,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
@@ -292,30 +293,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-24T15:52Z",
+  "run_id": "2026-12-25T12:29Z",
   "source": {
-    "audit_rows": 234,
-    "candidates_rows": 74284,
-    "fixtures_rows": 217
+    "audit_rows": 236,
+    "candidates_rows": 75137,
+    "fixtures_rows": 218
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 79,
-      "run_id": "league-watch-2026-12-17T01:30Z",
-      "unique_games": 79
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -536,7 +520,24 @@
       "rows": 2,
       "run_id": "league-watch-2026-12-24T00:36Z",
       "unique_games": 2
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 5,
+      "run_id": "league-watch-2026-12-24T19:03Z",
+      "unique_games": 5
     }
   ],
-  "ts": "2026-12-24T15:52:26.859239+00:00"
+  "ts": "2026-12-25T12:29:21.502550+00:00"
 }
