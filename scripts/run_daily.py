@@ -710,7 +710,9 @@ def _render_once(url: str, wait_ms: int = 6000) -> tuple[str, str]:
     return text, error
 
 
-EVIDENCE_WATCH_PER_HANDLE = 6
+# Upcoming/live `/streams` entries are enriched first, so twelve covers a full
+# league round (`@basketliga` had 11 upcoming at 2026-12-25) plus RSS fallback.
+EVIDENCE_WATCH_PER_HANDLE = 12
 ARENA_TEXT_CAP = 20000
 
 

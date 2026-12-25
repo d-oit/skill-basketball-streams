@@ -34,6 +34,9 @@ class TestFormatsThatAreNeverAGame:
             "Pressekonferenz vor dem Pokal-Achtelfinale",
             "Medienkonferenz vor dem Spiel",
             "Press Conference: ALBA Berlin vs Bayern",
+            # Observed on `@basketliga` on 2026-12-25, title verbatim.
+            "Konferencja prasowa: PGE Start Lublin - Górnik Zamek Książ Wałbrzych",
+            "Konferencje prasowe przed 15. kolejką",
             # Draws and ceremonies, which the DBBL channel publishes between games.
             "Auslosung DBBL Pokal Viertelfinale",
             "Draw ceremony: EuroLeague quarter-finals",
@@ -77,6 +80,8 @@ class TestRealGamesPass:
             "Regionalliga Nord: Berlin Dreams vs Eisbären Bremerhaven 2",
             "Halbfinale: ratiopharm ulm vs NINERS Chemnitz",
             "Finale: Panathinaikos vs Olympiakos",
+            # Observed on `@basketliga` on 2026-12-25, title verbatim.
+            "OBEJRZYJ NA ŻYWO 🔥 Enea Łaciate Astoria Bydgoszcz - Dziki Warszawa",
         ],
     )
     def test_the_game_is_not_rejected(self, title):

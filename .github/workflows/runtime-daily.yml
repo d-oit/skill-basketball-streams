@@ -836,6 +836,13 @@ jobs:
       # or bootstrap is recorded as unavailable, never as a geo block, and it does
       # not stop the run. The verdict is written to the job summary.
       - name: Run the skill
+        id: skill
+        # A timeout must not discard a usable answer: when the agent already
+        # printed its complete fenced JSON block, the steps below can still
+        # extract, plan and write. Without this, one slow model turn skipped
+        # every write step (runs 2026-12-21 and 2026-12-24). A run with no valid
+        # block still fails red at the candidate-extraction step.
+        continue-on-error: true
         env:
           # Read from the resolver above, so the credential the model was chosen
           # for is actually present here. `GOOGLE_API_KEY` is the Gemini alias
@@ -933,16 +940,18 @@ jobs:
           #
           # Bounded by `timeout` regardless: an unbounded step produces a
           # 45-minute cancellation saying only "Phase 1/2" — not which step, and
-          # not that it was waiting. The run needs ~8 minutes, so 20 is generous
-          # and still an answer.
-          timeout --signal=TERM --kill-after=30s 1200 \
+          # not that it was waiting. The run needs ~8 minutes; two slow
+          # free-model runs hit the old 20-minute bound, so 25 minutes leaves
+          # headroom and is still an answer. A timeout after a complete fenced
+          # block is salvaged by the write steps below (see `continue-on-error`).
+          timeout --signal=TERM --kill-after=30s 1500 \
             opencode run --port 4096 \
             --model "$LLM_MODEL" --format json \
             "Execute Steps 1-7 for today (Europe/Berlin). DRY_RUN=$DRY_RUN. NOW_UTC=$NOW_UTC. Emit the Step 7 table.
 
             Do NOT call bash or any shell command. It is denied, and a denied call ends the run with no answer. Research only with webfetch and websearch; the calendar is written by the workflow, not by you. Get today's date from the Europe/Berlin timezone in the prompt context, not from a shell.
 
-            YouTube discovery must use webfetch on every URL in the attached youtube-live-searches.json. Each URL already has YouTube's Live filter (sp=EgJAAQ%3D%3D). The file also lists per-channel discovery URLs under `channels` (one RSS feed URL plus one `/streams` tab URL per approved handle): webfetch those too, RSS first, because the Live-filter results pages return boilerplate to a non-JS client while the channel tabs and RSS feeds are server-rendered. Validate any upcoming game by webfetching its `watch` page, whose `liveBroadcastDetails` carries the scheduled start. Never use generic websearch results to discover YouTube streams, and never fetch a YouTube results URL without that exact Live filter. New YouTube handles and other unapproved source URLs are quarantined source leads unless already approved.            The attached source-hints.json lists preferred_hosts (hosts that already streamed a VERIFIED calendar game: search them first) and deprioritized_hosts (hosts skipped as not free: do not spend budget there). Hints only change search order; every validation rule below still applies in full. Do not omit source_leads from the final JSON: add it beside candidates and use [] when no new sources were found.
+            YouTube discovery starts from the attached phase0-evidence.json: the runner already read every approved channel's `/streams` tab, RSS feed and watch pages minutes ago, and its youtube.channels entries carry the recorded title, scheduled_start and is_live_now proof. Do NOT webfetch the Live-filter `results` URLs in the attached youtube-live-searches.json (each already carries sp=EgJAAQ%3D%3D): they return boilerplate to a non-JS client. Fetch a channel `rss_url` or `streams_url` from youtube-live-searches.json only when phase0-evidence.json is missing or lists no videos for that handle, and webfetch a `watch` page only for a video that is absent from phase0-evidence.json. Never use generic websearch results to discover YouTube streams, and never fetch a YouTube results URL without that exact Live filter. New YouTube handles and other unapproved source URLs are quarantined source leads unless already approved.            The attached source-hints.json lists preferred_hosts (hosts that already streamed a VERIFIED calendar game: search them first) and deprioritized_hosts (hosts skipped as not free: do not spend budget there). Hints only change search order; every validation rule below still applies in full. Do not omit source_leads from the final JSON: add it beside candidates and use [] when no new sources were found.
 
             Bot-blocked surfaces were pre-read for you: the attached phase0-evidence.json was recorded on the runner minutes before this run (see its recorded_at). Under youtube.channels are the newest videos per approved handle with watch-page scheduled_start/is_live_now proof; under magenta_arena is the patchright-rendered magenta.tv/sport page (free-block markers plus every per-game /tv/ link). webfetch cannot read either surface from your runtime, so START from this file instead of re-fetching it: validate each entry through Checks 1-5 yourself against readable sources (league schedule pages, club and federation announcements), and cite the file's recorded evidence verbatim — URL, title, scheduled start or arena markers plus its recorded_at — in validationNotes as your Check 6/7 proof for exactly those URLs. Do not re-fetch these URLs with webfetch (it returns boilerplate or the SPA shell for them) and do not treat that as a failed Check 6. A URL absent from that file has no recorded proof: validate it the normal way, and never invent stream evidence. `.tmp/` is gitignored, so `glob` will never list this file — that is not absence: the file is attached to this prompt and on disk at `.tmp/phase0-evidence.json`, so read it by that exact path, treat a completed `read` as proof of presence, and never declare it absent afterwards. Only if both the attachment and the exact-path read fail, fall back to webfetch-only discovery exactly as before — and still end with the fenced json block.
 

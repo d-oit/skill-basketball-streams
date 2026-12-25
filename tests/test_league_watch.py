@@ -302,6 +302,18 @@ class TestActionable:
         row = self._row(is_live_now=True)
         assert actionable([row]) == [row]
 
+    def test_a_press_conference_with_a_start_is_not_worth_a_run(self):
+        """`@basketliga` schedules press conferences beside its games.
+
+        They carry a real `scheduled_start` but are never a calendar event;
+        the game-content pre-filter is the same one the runtime gate uses.
+        """
+        row = self._row(
+            title="Konferencja prasowa: PGE Start Lublin - Górnik Zamek Książ Wałbrzych",
+            scheduled_start="2026-12-26T12:00:00+00:00",
+        )
+        assert actionable([row]) == []
+
 
 class TestMergeState:
     def _row(self, video_id: str = "_g5_ahbDul0", **changes) -> dict:

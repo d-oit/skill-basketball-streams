@@ -10,7 +10,8 @@ returned boilerplate while 8 in-window ENBL games were scheduled on
 The channel's own surfaces ARE server-rendered, verified the same day:
 
 * `@handle/streams` tab HTML carries every listed `"videoId":"..."` (30
-  unique IDs for @ENBLeague, plain `urllib` GET, no JS).
+  unique IDs for @ENBLeague, plain `urllib` GET, no JS) and, per lockup, the
+  title and status badge (`Upcoming`, `LIVE`, or a duration for an aired VOD).
 * `feeds/videos.xml?channel_id=...` (RSS) carries videoId + title + published
   for the 15 newest uploads — static XML any client can read.
 * `watch?v=...` pages carry `liveBroadcastDetails` (`isLiveNow` plus an ISO
@@ -137,6 +138,64 @@ def tab_video_ids(html: str) -> list[str]:
     return list(dict.fromkeys(VIDEO_ID_RE.findall(html or "")))
 
 
+LOCKUP_SPLIT = '"lockupViewModel":'
+LOCKUP_VIDEO_RE = re.compile(r"/vi/([\w-]{11})/")
+LOCKUP_TITLE_RE = re.compile(
+    r'"lockupMetadataViewModel"\s*:\s*\{\s*"title"\s*:\s*\{\s*"content"\s*:\s*"((?:[^"\\]|\\.)*)"'
+)
+LOCKUP_BADGE_RE = re.compile(
+    r'"thumbnailBadgeViewModel"\s*:\s*\{\s*"text"\s*:\s*"([^"]*)"'
+)
+
+
+def _tab_status(badge: str) -> str:
+    """`upcoming`, `live`, `aired` (a duration badge), or `unknown`."""
+    label = (badge or "").strip().lower()
+    if label == "upcoming" or label.startswith("scheduled"):
+        return "upcoming"
+    if label == "live" or label.startswith("live "):
+        return "live"
+    if re.fullmatch(r"\d+(?::\d{2}){1,2}", label):
+        return "aired"
+    return "unknown"
+
+
+def tab_entries(html: str) -> list[dict]:
+    """Each `/streams` tab entry: id, title, badge and parsed status.
+
+    The server-rendered tab lists one `lockupViewModel` block per stream. The
+    title lives in `lockupMetadataViewModel`, the status in
+    `thumbnailBadgeViewModel` (`Upcoming` for a scheduled broadcast, `LIVE`
+    for one on air, a duration such as `2:12:23` for an aired VOD). A page
+    without lockup blocks falls back to plain `videoId`s with no metadata.
+    """
+    entries: list[dict] = []
+    seen: set[str] = set()
+    for block in (html or "").split(LOCKUP_SPLIT)[1:]:
+        match = LOCKUP_VIDEO_RE.search(block)
+        if not match or match.group(1) in seen:
+            continue
+        video_id = match.group(1)
+        seen.add(video_id)
+        title = LOCKUP_TITLE_RE.search(block)
+        badge = LOCKUP_BADGE_RE.search(block)
+        badge_text = (badge.group(1) if badge else "").strip()
+        entries.append(
+            {
+                "video_id": video_id,
+                "title": _unescape(title.group(1)) if title else "",
+                "badge": badge_text,
+                "status": _tab_status(badge_text),
+            }
+        )
+    if entries:
+        return entries
+    return [
+        {"video_id": video_id, "title": "", "badge": "", "status": "unknown"}
+        for video_id in tab_video_ids(html or "")
+    ]
+
+
 def rss_entries(xml_text: str) -> list[dict]:
     """`(video_id, title, published)` for each RSS entry, newest first."""
     try:
@@ -216,17 +275,27 @@ def discover(
     *,
     channel_id: str | None = None,
     fetch=None,
-    max_watch: int = 8,
+    max_watch: int = 12,
     now: datetime | None = None,
     report: dict | None = None,
 ) -> dict:
     """One channel's upcoming/live surface: RSS union `/streams` tab.
 
-    RSS-first ordering: placeholders are published days before tip-off, so the
-    newest RSS entries are the closest games. Tab-only IDs (older placeholders
-    that fell out of the 15-item RSS window) follow. Watch-page enrichment is
-    capped — each costs a 1.3 MB fetch — and a failed enrichment keeps the
-    ID with its RSS title rather than dropping the lead.
+    The returned `videos` list keeps RSS-first order, then tab-only IDs. Watch
+    enrichment is *prioritised* rather than first-come, because placeholders
+    sit in the tab behind newest-upload highlights:
+
+    1. `/streams` entries badged `Upcoming` or `LIVE` — the broadcasts a
+       calendar event can come from;
+    2. RSS entries (newest first) — catches a placeholder that reached the
+       feed before the tab, and is the only source when the tab fetch failed;
+    3. tab-only entries with no duration badge.
+
+    Tab entries carrying a duration badge are already aired VODs: they get no
+    watch fetch and stay without `scheduled_start`. Enrichment is capped at
+    `max_watch` successful fetches (each costs a 1.3 MB fetch), and a failed
+    enrichment keeps the ID with its RSS/tab title rather than dropping the
+    lead.
 
     `report`, when given, is filled with which surfaces actually answered
     (`{"rss": bool, "tab": bool, "channel_id": str}`). The return value cannot
@@ -266,21 +335,48 @@ def discover(
             }
         )
 
+    rss: list[dict] = []
     try:
-        for entry in rss_entries(fetch(RSS_URL.format(channel_id=resolved))):
-            _add(entry["video_id"], entry["title"], entry["published"])
+        rss = rss_entries(fetch(RSS_URL.format(channel_id=resolved)))
         surfaces["rss"] = True
     except (urllib.error.URLError, OSError, ValueError):
         pass
+    tab: list[dict] = []
     try:
-        for video_id in tab_video_ids(fetch(STREAMS_URL.format(handle=cleaned))):
-            _add(video_id)
+        tab = tab_entries(fetch(STREAMS_URL.format(handle=cleaned)))
         surfaces["tab"] = True
     except (urllib.error.URLError, OSError, ValueError):
         pass
 
-    enriched = 0
+    rss_ids: set[str] = set()
+    for entry in rss:
+        rss_ids.add(entry["video_id"])
+        _add(entry["video_id"], entry["title"], entry["published"])
+    tab_by_id: dict[str, dict] = {}
+    for entry in tab:
+        tab_by_id.setdefault(entry["video_id"], entry)
+        _add(entry["video_id"], entry["title"])
     for video in videos:
+        entry = tab_by_id.get(video["video_id"])
+        if entry and not video["title"]:
+            video["title"] = entry["title"]
+
+    queue: list[tuple[int, int, dict]] = []
+    for index, video in enumerate(videos):
+        entry = tab_by_id.get(video["video_id"])
+        status = entry["status"] if entry else "unknown"
+        if status in ("upcoming", "live"):
+            queue.append((0, index, video))
+        elif status == "aired":
+            continue
+        elif video["video_id"] in rss_ids:
+            queue.append((1, index, video))
+        else:
+            queue.append((2, index, video))
+    queue.sort(key=lambda item: (item[0], item[1]))
+
+    enriched = 0
+    for _, _, video in queue:
         if enriched >= max(0, max_watch):
             break
         try:
@@ -453,8 +549,8 @@ def main() -> None:
     parser.add_argument(
         "--max-watch",
         type=int,
-        default=8,
-        help="watch-page enrichments per handle (0 = IDs and RSS titles only)",
+        default=12,
+        help="watch-page enrichments per handle, upcoming/live first (0 = IDs and titles only)",
     )
     parser.add_argument("--now", help="ISO-8601 override (for tests)")
     parser.add_argument("--json", action="store_true")

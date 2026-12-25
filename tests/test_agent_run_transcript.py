@@ -290,6 +290,22 @@ class TestTheAgentStepsReportTheirExitCode:
         assert "timeout --signal=TERM" in code, "the skill run must be bounded"
         assert "opencode run" in code
 
+    def test_a_timed_out_skill_run_does_not_skip_the_write_path(self):
+        """One slow model turn must not discard a complete fenced answer.
+
+        Runs 2026-12-21 and 2026-12-24 hit the step timeout after ~20 minutes,
+        and every write step below was skipped even though the agent may
+        already have printed its final block. The step is tolerated at the
+        step level so the write steps still run; a run with no usable block
+        still fails red at "Extract the candidates the agent found".
+        """
+        step = _agent_step()
+        assert "continue-on-error: true" in step
+        assert "id: skill" in step
+        steps = _runtime_steps()
+        extract = _find(steps, "Extract the candidates the agent found")
+        assert "steps.skill.outcome" not in extract
+
 
 class TestTheTranscriptDirectoryExists:
     def test_the_runtime_step_creates_dot_tmp_before_writing(self):

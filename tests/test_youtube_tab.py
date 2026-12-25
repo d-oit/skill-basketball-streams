@@ -22,6 +22,7 @@ from scripts.youtube_tab import (
     discover,
     resolve_channel_id,
     rss_entries,
+    tab_entries,
     tab_video_ids,
     watch_info,
 )
@@ -71,6 +72,29 @@ class TestTabVideoIdsOnTheRecordedTab:
 
     def test_empty_html_is_no_ids(self):
         assert tab_video_ids("") == []
+
+    def test_the_recorded_enbl_tab_entries_carry_titles_and_upcoming_badges(self):
+        entries = tab_entries(_gz("enbl-streams.html.gz"))
+        assert [entry["video_id"] for entry in entries] == tab_video_ids(
+            _gz("enbl-streams.html.gz")
+        )
+        assert len(entries) == 30
+        assert all(entry["status"] == "upcoming" for entry in entries)
+        assert all(entry["badge"] == "Upcoming" for entry in entries)
+        assert "Pully Lausanne Foxes" in entries[0]["title"]
+
+    def test_a_lockup_with_a_duration_badge_is_an_aired_vod(self):
+        assert tab_entries(TAB_LOCKUP_HTML)[0]["status"] == "aired"
+        assert tab_entries(TAB_LOCKUP_HTML)[1]["status"] == "upcoming"
+
+    def test_plain_video_ids_still_parse_without_lockups(self):
+        entries = tab_entries(TAB_HTML)
+        assert [entry["video_id"] for entry in entries] == [
+            "tab00000001",
+            "tab00000002",
+            "rsS00000001",
+        ]
+        assert all(entry["status"] == "unknown" for entry in entries)
 
 
 class TestWatchInfoOnTheRecordedUpcomingGame:
@@ -148,6 +172,17 @@ TAB_HTML = (
     '{"videoId":"tab00000002"} filler {"videoId":"rsS00000001"}'
 )
 
+TAB_LOCKUP_HTML = (
+    '"lockupViewModel":{"contentImage":{"thumbnailViewModel":{"image":{"sources":'
+    '[{"url":"https://i.ytimg.com/vi/tabAired001/hq.jpg"}]},"overlays":[{"thumbnailOverlayBadgeViewModel":'
+    '{"thumbnailBadges":[{"thumbnailBadgeViewModel":{"text":"2:12:23"}}]}}]}},'
+    '"metadata":{"lockupMetadataViewModel":{"title":{"content":"Full game: Club X v Club Y"}}}}} '
+    '"lockupViewModel":{"contentImage":{"thumbnailViewModel":{"image":{"sources":'
+    '[{"url":"https://i.ytimg.com/vi/tabUp000001/hq.jpg"}]},"overlays":[{"thumbnailOverlayBadgeViewModel":'
+    '{"thumbnailBadges":[{"thumbnailBadgeViewModel":{"text":"Upcoming"}}]}}]}},'
+    '"metadata":{"lockupMetadataViewModel":{"title":{"content":"Club E v Club F |Nov 13"}}}}}'
+)
+
 WATCH_UPCOMING = (
     '{"videoDetails":{"videoId":"tab00000002","title":"Club E v Club F |Nov 13"},'
     '"liveBroadcastDetails":{"isLiveNow":false,'
@@ -216,6 +251,68 @@ class TestDiscover:
         by_id = {video["video_id"]: video for video in result["videos"]}
         assert by_id["rsS00000001"]["title"] == "Club A v Club B |Nov 12"
         assert by_id["rsS00000001"]["scheduled_start"] is None
+
+    def test_an_upcoming_tab_entry_is_enriched_before_newest_rss_uploads(self):
+        """The 2026-12-25 defect: RSS highlights consumed every watch fetch.
+
+        `@basketliga` and `@legabasket` list scheduled broadcasts on the
+        `/streams` tab, behind the newest uploads RSS returns first. Enrichment
+        must reach the `Upcoming`-badged entries, not stop at highlights.
+        """
+        fetched: list[str] = []
+        mapping = {
+            "videos.xml": RSS_XML,
+            "/streams": TAB_LOCKUP_HTML,
+            "watch?v=tabUp000001": WATCH_UPCOMING.replace(
+                "tab00000002", "tabUp000001"
+            ),
+        }
+
+        def fetch(url: str) -> str:
+            fetched.append(url)
+            for needle, body in mapping.items():
+                if needle in url:
+                    return body
+            raise AssertionError(f"unexpected fetch: {url}")
+
+        result = discover(
+            "enbleague",
+            channel_id="UC4nW9T_6d6e4DKa4A9_3Ouw",
+            fetch=fetch,
+            max_watch=1,
+        )
+        by_id = {video["video_id"]: video for video in result["videos"]}
+        assert by_id["tabUp000001"]["scheduled_start"] == "2026-11-13T18:00:00+00:00"
+        assert by_id["tabUp000001"]["title"] == "Club E v Club F |Nov 13"
+        assert by_id["rsS00000001"]["scheduled_start"] is None
+        assert [url for url in fetched if "watch?v=" in url] == [
+            "https://www.youtube.com/watch?v=tabUp000001"
+        ]
+
+    def test_an_aired_tab_entry_is_never_fetched_even_with_capacity(self):
+        fetched: list[str] = []
+        mapping = {
+            "videos.xml": RSS_XML,
+            "/streams": TAB_LOCKUP_HTML,
+            "watch?v=": WATCH_UPCOMING,
+        }
+
+        def fetch(url: str) -> str:
+            fetched.append(url)
+            for needle, body in mapping.items():
+                if needle in url:
+                    return body
+            raise AssertionError(f"unexpected fetch: {url}")
+
+        discover(
+            "enbleague",
+            channel_id="UC4nW9T_6d6e4DKa4A9_3Ouw",
+            fetch=fetch,
+            max_watch=12,
+        )
+        watch_ids = [url.rsplit("=", 1)[1] for url in fetched if "watch?v=" in url]
+        assert watch_ids == ["tabUp000001", "rsS00000001", "tab00000001"]
+        assert "tabAired001" not in watch_ids
 
     def test_an_unresolved_handle_discovers_nothing(self):
         def _failing(url: str) -> str:
