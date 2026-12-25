@@ -14,8 +14,11 @@ rejects the placeholder permanently.
 
 So this script is the second (and third) pair of eyes. It polls only the
 channels flagged `"watch": true` in `config/youtube-live-queries.json` —
-`urllib` fetches of RSS, `/streams` and up to `--max-watch` watch pages per
-handle, no search API and no model call — and answers one question:
+`@legabasket`, `@basketliga`, and `@SkySportDE` through the
+`"basketball_nba"` title filter because Sky's channel also carries football and
+other sports. It makes `urllib` fetches of RSS, `/streams` and up to
+`--max-watch` watch pages per handle, no search API and no model call — and
+answers one question:
 
     did anything appear since the state file was last written?
 
@@ -51,6 +54,12 @@ Two design rules, both learned in this repository:
    cancelled, or never appeared, the still-actionable rows of that batch are
    offered again (`retried_rows`), so a failed runtime run does not leave a
    broadcast marked as seen forever.
+5. **A general-sports channel is filtered before it costs anything.**
+   `@SkySportDE` carries football, tennis and other Sky sports beside its free
+   basketball/NBA games. A channel with `"watch_filter": "basketball_nba"`
+   keeps only titles naming basketball, the NBA or an NBA team before watch-page
+   enrichment and before the state/diff, so other sports neither spend the
+   watch-page budget nor dispatch the runtime.
 
 Usage:
     python3 scripts/league_watch.py \\
@@ -89,6 +98,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -128,9 +138,54 @@ _PENDING_FIELDS = (
     "is_live_now",
 )
 
+# Title filter for a watched channel that carries several sports (Sky Sport).
+# It is deliberately narrower than `relevance.py`: Sky carries football, and
+# relevance's club vocabulary includes Bayern, Barcelona, Madrid and Milano,
+# which would let football titles through. Basketball/NBA words and NBA team
+# names are enough for the Sky channel; other sports drop before watch fetches.
+BASKETBALL_NBA_RE = re.compile(
+    r"(?<![a-z0-9])(?:"
+    r"[a-zäöüß]*basketball|basket|hoops|nba|🏀|"
+    r"euro\s*-?\s*league|euro\s*-?\s*cup|fiba|ncaa|easycredit|dbbl|bbl|"
+    r"hawks|celtics|nets|knicks|76ers|sixers|raptors|bulls|cavaliers|cavs|"
+    r"pistons|pacers|bucks|hornets|heat|magic|wizards|nuggets|timberwolves|wolves|"
+    r"thunder|trail\s*-?\s*blazers|blazers|jazz|warriors|clippers|lakers|suns|"
+    r"kings|mavericks|mavs|rockets|grizzlies|pelicans|spurs"
+    r")(?![a-z0-9])",
+    re.IGNORECASE,
+)
+
 
 class LeagueWatchError(RuntimeError):
     """A fault that must not be reported as "nothing new"."""
+
+
+def is_basketball_nba_title(title: object) -> bool:
+    """True when a title names basketball, the NBA or an NBA team.
+
+    Empty text fails open: the watch page may still carry the real title, and
+    dropping an unjudgeable row would lose a game silently.
+    """
+    text = str(title or "").strip()
+    if not text:
+        return True
+    return bool(BASKETBALL_NBA_RE.search(text))
+
+
+WATCH_FILTERS = {"basketball_nba": is_basketball_nba_title}
+
+
+def watch_title_filter(name: object = None):
+    """Resolve a channel's `watch_filter` name to a title predicate, or None."""
+    if name is None or name == "":
+        return None
+    key = str(name).strip()
+    predicate = WATCH_FILTERS.get(key)
+    if predicate is None:
+        raise LeagueWatchError(
+            f"unknown watch_filter {name!r}; known: {', '.join(sorted(WATCH_FILTERS))}"
+        )
+    return predicate
 
 
 def _now(value: str | None) -> datetime:
@@ -154,14 +209,14 @@ def _parse_time(value: object) -> datetime | None:
 
 
 def load_watch_channels(config: Path) -> list[dict]:
-    """The channels flagged `"watch": true`, as `{handle, channel_id}`.
+    """The channels flagged `"watch": true`, with their ids and optional filters.
 
     The flag lives on the channel entry itself rather than in a second list:
     `config/youtube-live-queries.json` is already the one registry of handles and
     channel ids, and a copy would drift (a channel re-added here and forgotten
-    there sits in the watch pass for weeks). An unreadable config, or one that
-    flags nothing, is a configuration fault — a pass that watches no channel
-    would look exactly like a quiet day.
+    there sits in the watch pass for weeks). An optional `watch_filter` names a
+    title predicate for a mixed-sports channel; an unknown name is a config
+    fault, like an unreadable config or one that flags no channel at all.
     """
     try:
         payload = json.loads(config.read_text(encoding="utf-8"))
@@ -177,9 +232,22 @@ def load_watch_channels(config: Path) -> list[dict]:
         handle = str(entry.get("handle") or "").strip().lstrip("@").lower()
         if not handle:
             raise LeagueWatchError(f"{config}: a watched channel has no 'handle'")
-        watched.append(
-            {"handle": handle, "channel_id": str(entry.get("channel_id") or "").strip()}
-        )
+        raw_filter = entry.get("watch_filter")
+        watch_filter = None
+        if raw_filter is not None:
+            if not isinstance(raw_filter, str) or raw_filter.strip() not in WATCH_FILTERS:
+                raise LeagueWatchError(
+                    f"{config}: unknown watch_filter {raw_filter!r} for @{handle}; "
+                    f"known: {', '.join(sorted(WATCH_FILTERS))}"
+                )
+            watch_filter = raw_filter.strip()
+        row = {
+            "handle": handle,
+            "channel_id": str(entry.get("channel_id") or "").strip(),
+        }
+        if watch_filter:
+            row["watch_filter"] = watch_filter
+        watched.append(row)
     if not watched:
         raise LeagueWatchError(
             f"{config} flags no channel with '\"watch\": true' — nothing would be polled"
@@ -196,7 +264,11 @@ def poll(channels: list[dict], *, fetch=None, max_watch: int = DEFAULT_MAX_WATCH
     anything at all.
     """
     report: dict = {"channels": [], "errors": []}
-    for channel in channels:
+    resolved = [
+        (channel, watch_title_filter(channel.get("watch_filter")))
+        for channel in channels
+    ]
+    for channel, title_filter in resolved:
         handle = channel["handle"]
         surfaces: dict = {}
         try:
@@ -205,6 +277,7 @@ def poll(channels: list[dict], *, fetch=None, max_watch: int = DEFAULT_MAX_WATCH
                 channel_id=channel.get("channel_id") or None,
                 fetch=fetch,
                 max_watch=max(0, max_watch),
+                title_filter=title_filter,
                 report=surfaces,
             )
         except Exception as exc:  # noqa: BLE001 - one channel must not end the pass

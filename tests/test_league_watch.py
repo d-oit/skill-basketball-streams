@@ -40,6 +40,7 @@ from scripts.league_watch import (
     actionable,
     diff,
     dispatch_outcome,
+    is_basketball_nba_title,
     ledger_rows,
     load_state,
     load_watch_channels,
@@ -47,6 +48,7 @@ from scripts.league_watch import (
     poll,
     retryable_rows,
     video_rows,
+    watch_title_filter,
 )
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -132,16 +134,48 @@ def _failing_fetch(url: str) -> str:
 
 
 class TestWatchConfig:
-    def test_the_two_league_channels_are_the_watched_set(self):
-        """The flag is on the channel entry, and it is exactly the two from #122.
+    def test_the_league_channels_and_sky_sport_de_are_watched(self):
+        """The flag is on the channel entry, and Sky Sport is filtered to basketball.
 
         `config/youtube-live-queries.json` is the one registry of handles and
         channel ids; a second list would drift. This pins the flag's location as
         much as its contents.
         """
         watched = load_watch_channels(CONFIG)
-        assert [entry["handle"] for entry in watched] == ["legabasket", "basketliga"]
+        assert [entry["handle"] for entry in watched] == [
+            "legabasket",
+            "basketliga",
+            "skysportde",
+        ]
         assert all(entry["channel_id"].startswith("UC") for entry in watched)
+        by_handle = {entry["handle"]: entry for entry in watched}
+        assert by_handle["skysportde"]["watch_filter"] == "basketball_nba"
+        assert by_handle["legabasket"].get("watch_filter") is None
+        assert by_handle["basketliga"].get("watch_filter") is None
+
+    def test_an_unknown_watch_filter_is_a_config_fault(self, tmp_path: Path):
+        config = tmp_path / "config.json"
+        config.write_text(
+            json.dumps(
+                {
+                    "channels": [
+                        {
+                            "handle": "skysportde",
+                            "channel_id": "UCuOwl-VgqBHOzR8hWnonBcA",
+                            "watch": True,
+                            "watch_filter": "football",
+                        }
+                    ]
+                }
+            ),
+            encoding="utf-8",
+        )
+        with pytest.raises(LeagueWatchError, match="unknown watch_filter"):
+            load_watch_channels(config)
+
+    def test_an_unknown_filter_name_is_a_fault_for_the_poll_seam(self):
+        with pytest.raises(LeagueWatchError, match="unknown watch_filter"):
+            watch_title_filter("football")
 
     def test_every_watched_channel_is_an_approved_source(self):
         """A watched channel must be approved, not merely listed.
@@ -177,6 +211,40 @@ class TestWatchConfig:
         assert proc.stdout == ""
 
 
+class TestBasketballNbaFilter:
+    @pytest.mark.parametrize(
+        "title",
+        [
+            "LIVE 🔴 NBA Christmas Game 🏀🎄 San Antonio Spurs @ New York Knicks",
+            "Basketball live: ALBA Berlin vs Bayern München",
+            "LIVE: Lakers vs Celtics",
+            "EasyCredit BBL: ALBA Berlin vs NINERS Chemnitz",
+            "EuroLeague: Real Madrid vs Panathinaikos",
+            "LIVE 🏀 Berlin vs Hamburg",
+        ],
+    )
+    def test_basketball_and_nba_titles_pass(self, title):
+        assert is_basketball_nba_title(title) is True
+
+    @pytest.mark.parametrize(
+        "title",
+        [
+            "LIVE: FC Bayern München vs Borussia Dortmund",
+            "Premier League Konferenz: Arsenal vs Chelsea",
+            "Sky Sport Bundesliga live",
+            "Tennis: Zverev im Halbfinale",
+            "Formel 1 Rennen live",
+            "Handball: Füchse Berlin vs THW Kiel",
+        ],
+    )
+    def test_other_sky_sports_are_filtered(self, title):
+        """Football is the trap: relevance.py knows `bayern`, the Sky filter must not."""
+        assert is_basketball_nba_title(title) is False
+
+    def test_an_empty_title_fails_open(self):
+        assert is_basketball_nba_title("") is True
+
+
 class TestPoll:
     def test_a_healthy_poll_records_the_surfaces_and_enriches_from_watch_pages(self):
         """`surfaces_ok` must reflect what answered, not what was returned."""
@@ -206,6 +274,77 @@ class TestPoll:
         assert report["channels"][0]["videos"] == []
         assert report["channels"][0]["surfaces"] == {"rss": False, "tab": False}
         assert report["surfaces_ok"] is False
+
+    def test_sky_sport_poll_keeps_basketball_and_skips_other_sports_watch_fetches(self):
+        """The filter runs before enrichment, so Sky football costs no watch page."""
+        rss = """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+  <entry>
+    <yt:videoId>football001</yt:videoId>
+    <title>LIVE: FC Bayern München vs Borussia Dortmund</title>
+    <published>2026-12-25T14:00:00+00:00</published>
+  </entry>
+  <entry>
+    <yt:videoId>nbagame0001</yt:videoId>
+    <title>LIVE 🔴 NBA Christmas Game 🏀🎄 San Antonio Spurs @ New York Knicks</title>
+    <published>2026-12-25T13:00:00+00:00</published>
+  </entry>
+</feed>
+"""
+        watch = (
+            '{"videoDetails": {"videoId": "nbagame0001", "title": '
+            '"LIVE 🔴 NBA Christmas Game 🏀🎄 San Antonio Spurs @ New York Knicks"},'
+            ' "liveBroadcastDetails": {"isLiveNow": false,'
+            ' "startTimestamp": "2026-12-25T16:55:00Z"}}'
+        )
+        requested: list[str] = []
+
+        def fetch(url: str) -> str:
+            requested.append(url)
+            if "feeds/videos.xml" in url:
+                return rss
+            if "/streams" in url:
+                return "<html></html>"
+            if "watch?v=nbagame0001" in url:
+                return watch
+            raise AssertionError(f"unexpected fetch: {url}")
+
+        report = poll(
+            [
+                {
+                    "handle": "skysportde",
+                    "channel_id": "UCuOwl-VgqBHOzR8hWnonBcA",
+                    "watch_filter": "basketball_nba",
+                }
+            ],
+            fetch=fetch,
+        )
+        assert report["surfaces_ok"] is True
+        assert [v["video_id"] for v in report["channels"][0]["videos"]] == ["nbagame0001"]
+        assert report["channels"][0]["videos"][0]["scheduled_start"] == "2026-12-25T16:55:00Z"
+        assert not any("football001" in url for url in requested)
+
+    def test_sky_sport_poll_with_only_football_is_a_quiet_day(self):
+        rss = """<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">
+  <entry>
+    <yt:videoId>football001</yt:videoId>
+    <title>Sky Sport Bundesliga live</title>
+  </entry>
+</feed>
+"""
+        report = poll(
+            [
+                {
+                    "handle": "skysportde",
+                    "channel_id": "UCuOwl-VgqBHOzR8hWnonBcA",
+                    "watch_filter": "basketball_nba",
+                }
+            ],
+            fetch=_fetch_map({"feeds/videos.xml": rss, "/streams": "<html></html>"}),
+        )
+        assert report["surfaces_ok"] is True
+        assert report["channels"][0]["videos"] == []
 
     def test_a_channel_that_answers_with_nothing_is_a_quiet_day(self):
         """The other half: an RSS feed with no entries *is* an answer."""
