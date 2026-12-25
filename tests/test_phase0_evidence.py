@@ -235,8 +235,11 @@ class TestPhase0EvidenceWiring:
 
     def test_the_prompt_names_the_gitignore_trap(self):
         workflow = self._workflow()
-        assert "is gitignored, so `glob` will never list this file" in workflow
-        assert "treat a completed `read` as proof of presence" in workflow
+        # The prompt is one double-quoted shell argument, so every backtick in
+        # it is escaped in the YAML; compare the sentence the model reads.
+        prompt = workflow.replace("\\`", "`")
+        assert "is gitignored, so `glob` will never list this file" in prompt
+        assert "treat a completed `read` as proof of presence" in prompt
 
     def test_help_names_the_evidence_mode(self):
         import subprocess
