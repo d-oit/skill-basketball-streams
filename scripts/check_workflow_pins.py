@@ -28,6 +28,12 @@ Rules, deliberately narrow so the signal stays trustworthy:
 * A workflow that fetches a remote script must also check a SHA-256 digest of
   it. Without that line the download is decoration — nothing compares it to a
   reviewed value.
+* A `uses:` reference to an external action must name a 40-hex commit too, for
+  the same reason and by the same rule. `actions/checkout@v4` is a moving
+  reference: whatever major that tag resolves to next week runs with this
+  repository's token, and `v4` on its own also hides which Node.js runtime the
+  job will get. Local (`./…`) and `docker://` references are not upstream code
+  and are left alone.
 
 Usage:
     python3 scripts/check_workflow_pins.py [--root .] [--workflows DIR]
@@ -52,6 +58,9 @@ DIGEST_CHECK = re.compile(r"\b(?:sha256sum|shasum\s+-a\s+256)\b")
 SCRIPT_SUFFIXES = (".sh", ".bash", ".py", ".pl", ".rb")
 COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 TRAILING_PUNCTUATION = ".,;:)]}\\\"'`"
+USES_REF = re.compile(r"\buses:\s*(\S+)")
+# Not upstream code, so not a ref that can move out from under this repository.
+LOCAL_ACTION_PREFIXES = ("./", "../", "docker://")
 
 
 def _strip_comment(line: str) -> str:
@@ -129,6 +138,26 @@ def find_digest_checks(text: str) -> list[int]:
     ]
 
 
+def find_action_tags(text: str) -> list[tuple[int, str]]:
+    """Every action `uses:` whose ref is a tag or branch, with its line number.
+
+    Reads `_strip_comment`, so prose that mentions a tag — the pin table in
+    `verify.yml` does exactly that — is not mistaken for a claim about a step.
+    """
+    found: list[tuple[int, str]] = []
+    for number, line in enumerate(text.splitlines(), 1):
+        match = USES_REF.search(_strip_comment(line))
+        if not match:
+            continue
+        ref = match.group(1).strip("\"'")
+        if ref.startswith(LOCAL_ACTION_PREFIXES) or "@" not in ref:
+            continue
+        _, _, pin = ref.rpartition("@")
+        if not COMMIT_SHA.fullmatch(pin):
+            found.append((number, ref))
+    return found
+
+
 def check_file(path: Path) -> list[str]:
     """Problems in one workflow. Empty list means it is clean."""
     try:
@@ -149,6 +178,11 @@ def check_file(path: Path) -> list[str]:
         problems.append(
             f"{path.name}:{number}: a downloaded script is piped into an "
             "interpreter — download it, check its digest, then run the file"
+        )
+    for number, ref in find_action_tags(text):
+        problems.append(
+            f"{path.name}:{number}: action pinned to mutable ref {ref!r} — a tag "
+            "or branch can move, so pin the 40-hex commit instead"
         )
     if any(_remote_script(url) for _, url in urls) and not find_digest_checks(text):
         problems.append(
@@ -190,15 +224,16 @@ def main() -> None:
             print(f"FAIL: check_workflow_pins: {problem}", file=sys.stderr)
         print(
             "FAIL: check_workflow_pins: a workflow may not fetch a script from a "
-            "branch, tag or `latest`, nor pipe one into a shell. Pin a 40-hex "
-            "commit and check its digest, or install through a committed script "
-            "that carries both",
+            "branch, tag or `latest`, nor pipe one into a shell, nor run an "
+            "action from a tag. Pin a 40-hex commit; for a downloaded script also "
+            "check its digest, or install through a committed script that "
+            "carries both",
             file=sys.stderr,
         )
         sys.exit(1)
     print(
-        f"OK: check_workflow_pins: {checked} workflow(s) run only pinned, "
-        "digest-checked remote scripts"
+        f"OK: check_workflow_pins: {checked} workflow(s) pin every action to a "
+        "commit and run only digest-checked remote scripts"
     )
     sys.exit(0)
 

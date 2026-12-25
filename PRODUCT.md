@@ -123,7 +123,7 @@ retired sensor may still be explained.
 | `tier-resolution` | the tier report resolves the `tier: 0` the runtime writes from `config/sources.json`, fires a promotion and a demotion on production-shaped rows, and refuses to reorder an unapproved domain or a `www.` alias |
 | `metrics` | the metric contract is checked against fixture inputs, offline — including that `fixture_recall` is measured over **free** fixtures only, that an `unknown` fixture lands in neither the numerator nor the denominator, and that no free fixture reads `n/a` rather than `0.0`; and that games named only by their capture outcome are flagged `capture_biased` instead of reading as an improvement |
 | `workflow-refs` | every repo path a workflow names exists |
-| `workflow-pins` | no workflow runs a remote script from a branch, tag or `latest`, pipes one into a shell, or trusts a fetched script without a SHA-256 comparison — and the harness installer is fetched from a commit with a checked digest |
+| `workflow-pins` | no workflow runs a remote script from a branch, tag or `latest`, pipes one into a shell, or trusts a fetched script without a SHA-256 comparison; every external action `uses:` names a 40-hex commit rather than a tag, so neither the code nor the Node.js runtime a job gets can change without a diff here — and the harness installer is fetched from a commit with a checked digest |
 | `page-corpus` | the stream-evidence gate is judged against recorded real pages |
 | `feed-corpus` | the recorded iCalendar bytes are unchanged **and** still readable |
 | `invariants-shape` | `plans/invariants.json` is a bare JSON array |
