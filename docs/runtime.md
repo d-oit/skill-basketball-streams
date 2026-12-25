@@ -475,9 +475,13 @@ Also triggerable via `workflow_dispatch` (with a `dry_run` input) and
 `league-watch.yml` runs at `30 12,16,20 * * *` — 12:30, 16:30 and 20:30 UTC — and
 does one cheap thing: `scripts/league_watch.py` re-polls the channels flagged
 `"watch": true` in `config/youtube-live-queries.json` (`@legabasket`,
-`@basketliga`) and diffs the result against `league-watch-state.json` on the
-`telemetry` branch. RSS plus `/streams` plus up to twelve watch pages per handle
-(`Upcoming`/`LIVE` tab entries first); no search API and no model call.
+`@basketliga`, and `@SkySportDE` through the `basketball_nba` title filter) and
+diffs the result against `league-watch-state.json` on the `telemetry` branch.
+RSS plus `/streams` plus up to twelve watch pages per handle
+(`Upcoming`/`LIVE` tab entries first); no search API and no model call. Sky
+Sport's channel also carries football and other sports; the filter drops those
+titles before watch-page enrichment, so they spend no watch fetch and never
+enter the state or dispatch the runtime.
 
 It exists because those two leagues publish late. Measured 2026-12-10:
 `@legabasket` created the Varese vs Maxima Roma broadcast (tip 11:30 CET) at
