@@ -233,9 +233,32 @@ def test_excluded_domains_are_read_from_the_registry(repo):
         "fanseat.com",
     } <= excluded
     assert "sky sport" not in excluded  # a name, not a host: nothing to match
+    assert "sport.sky.de" not in excluded  # Sky Sport is approved per game
+    assert "skysport.de" not in excluded
     assert "dazn.com" not in excluded  # approved per game, never platform-wide
     assert "sportplus.tv" not in excluded  # checked free, not paid: a real candidate
     assert "staige.tv" not in excluded  # mixed free streams and pay-per-view
+
+
+def test_sky_sport_is_approved_per_game_not_excluded_as_a_platform():
+    """Sky has free games, so reject the game's access, never the brand."""
+    data = _sources(ROOT)
+    sky = [
+        source
+        for source in data["sources"]
+        if source.get("name") == "Sky Sport (free-to-view basketball)"
+    ]
+    assert len(sky) == 1
+    assert sky[0]["free_access"] == "selected"
+    assert set(sky[0]["domains"]) == {"sport.sky.de", "skysport.de"}
+    assert sky[0]["handles"] == ["youtube.com/@SkySportDE"]
+    assert "Sky Sport paid subscription content" in [
+        entry["name"] for entry in data["excluded"]
+    ]
+    hosts, handles, excluded = mod._known(data)
+    assert {"sport.sky.de", "skysport.de"} <= hosts
+    assert "@skysportde" in handles
+    assert "sky.de" not in excluded  # parent of approved sport.sky.de; paid pages fail Check 1
 
 
 def test_youtube_is_approved_by_handle_never_by_host(repo, monkeypatch):

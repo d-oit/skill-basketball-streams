@@ -26,7 +26,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -39,11 +39,13 @@ from scripts.league_watch import (
     LeagueWatchError,
     actionable,
     diff,
+    dispatch_outcome,
     ledger_rows,
     load_state,
     load_watch_channels,
     merge_state,
     poll,
+    retryable_rows,
     video_rows,
 )
 
@@ -76,6 +78,26 @@ def _outputs(proc: subprocess.CompletedProcess) -> dict[str, str]:
         key, _, value = line.partition("=")
         pairs[key] = value
     return pairs
+
+
+def _write_runs(path: Path, runs: list[dict]) -> Path:
+    path.write_text(
+        json.dumps({"total_count": len(runs), "workflow_runs": runs}),
+        encoding="utf-8",
+    )
+    return path
+
+
+def _run_record(**changes) -> dict:
+    row = {
+        "id": 1001,
+        "event": "repository_dispatch",
+        "status": "completed",
+        "conclusion": "success",
+        "created_at": (NOW + timedelta(seconds=30)).isoformat(),
+    }
+    row.update(changes)
+    return row
 
 
 RSS = """<?xml version="1.0" encoding="UTF-8"?>
@@ -450,10 +472,13 @@ class TestCliAgainstTheRecordedPoll:
         assert _outputs(first)["new_rows"] == "1"
         written = len(ledger.read_text(encoding="utf-8").splitlines())
 
-        second = _run(*args)
+        runs = _write_runs(tmp_path / "runs.json", [_run_record()])
+        second = _run(*args, "--runtime-runs", str(runs))
         assert second.returncode == 0, second.stderr
         assert _outputs(second)["new_rows"] == "0"
+        assert _outputs(second)["retried_rows"] == "0"
         assert len(ledger.read_text(encoding="utf-8").splitlines()) == written
+        assert "pending_dispatches" not in json.loads(state.read_text(encoding="utf-8"))
 
     def test_an_upload_without_a_start_is_recorded_but_does_not_dispatch(self, tmp_path: Path):
         """The cost gate at the CLI boundary: `new_rows` gates the dispatch.
@@ -557,6 +582,278 @@ class TestCliAgainstTheRecordedPoll:
         assert not ledger.exists()
 
 
+class TestDispatchOutcome:
+    """Did the runtime run dispatched by the previous pass succeed?"""
+
+    def _batch(self, **changes) -> dict:
+        batch = {"dispatched_at": NOW.isoformat(), "attempts": 1, "rows": {}}
+        batch.update(changes)
+        return batch
+
+    def test_no_pending_batch_needs_no_check(self):
+        assert dispatch_outcome(None, [], now=NOW) == "none"
+
+    def test_a_successful_run_after_the_dispatch_resolves_the_batch(self):
+        assert dispatch_outcome(
+            self._batch(), [_run_record()], now=NOW + timedelta(hours=1)
+        ) == "success"
+
+    def test_a_failed_run_after_the_dispatch_asks_for_a_retry(self):
+        assert dispatch_outcome(
+            self._batch(),
+            [_run_record(conclusion="failure")],
+            now=NOW + timedelta(hours=1),
+        ) == "failed"
+
+    def test_a_cancelled_run_is_a_failure_too(self):
+        assert dispatch_outcome(
+            self._batch(),
+            [_run_record(conclusion="cancelled")],
+            now=NOW + timedelta(hours=1),
+        ) == "failed"
+
+    def test_a_run_still_in_progress_is_not_retried_yet(self):
+        assert dispatch_outcome(
+            self._batch(),
+            [_run_record(status="in_progress", conclusion=None)],
+            now=NOW + timedelta(hours=1),
+        ) == "pending"
+
+    def test_a_run_created_before_the_dispatch_is_not_ours(self):
+        old = _run_record(
+            conclusion="failure", created_at=(NOW - timedelta(minutes=10)).isoformat()
+        )
+        assert dispatch_outcome(
+            self._batch(), [old], now=NOW + timedelta(minutes=5)
+        ) == "pending"
+        assert dispatch_outcome(
+            self._batch(), [old], now=NOW + timedelta(hours=1)
+        ) == "failed"
+
+    def test_a_missing_run_is_given_a_grace_window_then_retried(self):
+        assert dispatch_outcome(
+            self._batch(), [], now=NOW + timedelta(minutes=5)
+        ) == "pending"
+        assert dispatch_outcome(
+            self._batch(), [], now=NOW + timedelta(hours=1)
+        ) == "failed"
+
+    def test_a_scheduled_daily_run_is_not_mistaken_for_the_dispatch(self):
+        daily = _run_record(event="schedule", conclusion="failure")
+        assert dispatch_outcome(
+            self._batch(), [daily], now=NOW + timedelta(minutes=5)
+        ) == "pending"
+
+    def test_one_green_run_resolves_the_batch_even_beside_a_failed_one(self):
+        runs = [
+            _run_record(conclusion="success"),
+            _run_record(
+                id=1002,
+                conclusion="failure",
+                created_at=(NOW + timedelta(minutes=2)).isoformat(),
+            ),
+        ]
+        assert dispatch_outcome(
+            self._batch(), runs, now=NOW + timedelta(hours=1)
+        ) == "success"
+
+
+class TestRetryableRows:
+    """Only rows that can still become an event are offered again."""
+
+    def _row(self, **changes) -> dict:
+        row = {
+            "handle": "legabasket",
+            "video_id": "_g5_ahbDul0",
+            "key": "legabasket/_g5_ahbDul0",
+            "url": "https://www.youtube.com/watch?v=_g5_ahbDul0",
+            "title": "Pallacanestro Varese vs Maxima Roma",
+            "scheduled_start": "2026-12-13T10:30:00+00:00",
+            "is_live_now": False,
+        }
+        row.update(changes)
+        return row
+
+    def _batch(self, rows: list[dict]) -> dict:
+        return {
+            "dispatched_at": NOW.isoformat(),
+            "attempts": 1,
+            "rows": {row["key"]: row for row in rows},
+        }
+
+    def test_a_still_listed_actionable_row_is_retried(self):
+        row = self._row()
+        assert retryable_rows(self._batch([row]), [row], now=NOW) == [row]
+
+    def test_a_row_that_left_the_listing_with_a_future_start_is_still_retried(self):
+        row = self._row()
+        assert retryable_rows(self._batch([row]), [], now=NOW) == [row]
+
+    def test_a_finished_row_that_left_the_listing_is_not_retried(self):
+        row = self._row(scheduled_start="2026-12-10T10:00:00+00:00", is_live_now=False)
+        assert retryable_rows(self._batch([row]), [], now=NOW) == []
+
+    def test_a_live_now_row_past_its_start_is_retried_while_still_live(self):
+        live = self._row(scheduled_start="2026-12-10T15:00:00+00:00", is_live_now=True)
+        assert retryable_rows(self._batch([live]), [live], now=NOW) == [live]
+
+    def test_a_press_conference_is_not_retried(self):
+        row = self._row(
+            title="Konferencja prasowa: PGE Start Lublin - Górnik Zamek Książ Wałbrzych"
+        )
+        assert retryable_rows(self._batch([row]), [row], now=NOW) == []
+
+
+class TestCliRetry:
+    """A failed dispatched run must not mark the broadcast as seen forever."""
+
+    def _first_pass(self, tmp_path: Path):
+        state = tmp_path / "state.json"
+        state.write_text(
+            (FIXTURES / "state-before-afternoon-pass.json").read_text(encoding="utf-8"),
+            encoding="utf-8",
+        )
+        ledger = tmp_path / "candidates.jsonl"
+        runs = _write_runs(tmp_path / "runs.json", [])
+        args = (
+            "--poll-json", str(FIXTURES / "poll-afternoon.json"),
+            "--state", str(state),
+            "--out", str(state),
+            "--ledger", str(ledger),
+            "--now", NOW.isoformat(),
+        )
+        proc = _run(*args, "--runtime-runs", str(runs))
+        assert proc.returncode == 0, proc.stderr
+        assert _outputs(proc)["new_rows"] == "1"
+        return state, ledger, args
+
+    def test_a_failed_dispatch_is_retried_on_the_next_pass(self, tmp_path: Path):
+        state, ledger, args = self._first_pass(tmp_path)
+        updated = json.loads(state.read_text(encoding="utf-8"))
+        assert len(updated["pending_dispatches"]) == 1
+        batch = updated["pending_dispatches"][0]
+        assert batch["attempts"] == 1
+        assert "legabasket/_g5_ahbDul0" in batch["rows"]
+
+        later = NOW + timedelta(hours=1)
+        runs = _write_runs(tmp_path / "runs.json", [_run_record(conclusion="failure")])
+        proc = _run(
+            *args[:-2], "--now", later.isoformat(), "--runtime-runs", str(runs)
+        )
+        assert proc.returncode == 0, proc.stderr
+        outputs = _outputs(proc)
+        assert outputs["new_rows"] == "1"
+        assert outputs["retried_rows"] == "1"
+        assert outputs["observations"] == "0"
+        assert "retried after a failed dispatch" in proc.stderr
+        updated = json.loads(state.read_text(encoding="utf-8"))
+        batch = updated["pending_dispatches"][0]
+        assert batch["attempts"] == 2
+        assert batch["dispatched_at"] == later.isoformat()
+        # The observation is not new: no second ledger row.
+        assert len(ledger.read_text(encoding="utf-8").splitlines()) == 1
+
+    def test_a_successful_run_clears_the_pending_batch(self, tmp_path: Path):
+        state, _, args = self._first_pass(tmp_path)
+        runs = _write_runs(tmp_path / "runs.json", [_run_record(conclusion="success")])
+        proc = _run(
+            *args[:-2],
+            "--now", (NOW + timedelta(hours=1)).isoformat(),
+            "--runtime-runs", str(runs),
+        )
+        assert proc.returncode == 0, proc.stderr
+        outputs = _outputs(proc)
+        assert outputs["new_rows"] == "0"
+        assert outputs["retried_rows"] == "0"
+        assert "pending_dispatches" not in json.loads(state.read_text(encoding="utf-8"))
+
+    def test_an_in_progress_run_keeps_the_batch_pending_without_redispatch(self, tmp_path: Path):
+        state, _, args = self._first_pass(tmp_path)
+        runs = _write_runs(
+            tmp_path / "runs.json",
+            [_run_record(status="in_progress", conclusion=None)],
+        )
+        proc = _run(
+            *args[:-2],
+            "--now", (NOW + timedelta(hours=1)).isoformat(),
+            "--runtime-runs", str(runs),
+        )
+        assert proc.returncode == 0, proc.stderr
+        outputs = _outputs(proc)
+        assert outputs["new_rows"] == "0"
+        assert outputs["retried_rows"] == "0"
+        batch = json.loads(state.read_text(encoding="utf-8"))["pending_dispatches"][0]
+        assert batch["attempts"] == 1
+
+    def test_a_failed_dispatch_with_nothing_left_to_retry_is_dropped(self, tmp_path: Path):
+        state = tmp_path / "state.json"
+        dispatched = NOW - timedelta(hours=2)
+        batch = {
+            "dispatched_at": dispatched.isoformat(),
+            "attempts": 1,
+            "rows": {
+                "legabasket/gone": {
+                    "handle": "legabasket",
+                    "video_id": "gone",
+                    "key": "legabasket/gone",
+                    "url": "https://www.youtube.com/watch?v=gone",
+                    "title": "Pallacanestro Varese vs Maxima Roma",
+                    "scheduled_start": (NOW - timedelta(hours=3)).isoformat(),
+                    "is_live_now": False,
+                }
+            },
+        }
+        state.write_text(
+            json.dumps(
+                {"version": STATE_VERSION, "videos": {}, "pending_dispatches": [batch]}
+            ),
+            encoding="utf-8",
+        )
+        poll_file = tmp_path / "poll.json"
+        poll_file.write_text(
+            json.dumps(
+                {
+                    "surfaces_ok": True,
+                    "errors": [],
+                    "channels": [
+                        {
+                            "handle": "basketliga",
+                            "channel_id": "UCx",
+                            "surfaces": {"rss": True, "tab": True},
+                            "videos": [],
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        runs = _write_runs(
+            tmp_path / "runs.json",
+            [_run_record(conclusion="failure", created_at=(dispatched + timedelta(seconds=30)).isoformat())],
+        )
+        proc = _run(
+            "--poll-json", str(poll_file),
+            "--state", str(state),
+            "--out", str(state),
+            "--now", NOW.isoformat(),
+            "--runtime-runs", str(runs),
+        )
+        assert proc.returncode == 0, proc.stderr
+        assert _outputs(proc)["new_rows"] == "0"
+        assert "pending_dispatches" not in json.loads(state.read_text(encoding="utf-8"))
+
+    def test_a_pending_batch_without_run_data_is_a_fault_not_a_quiet_day(self, tmp_path: Path):
+        state, _, args = self._first_pass(tmp_path)
+        before = state.read_text(encoding="utf-8")
+        proc = _run(
+            *args[:-2], "--now", (NOW + timedelta(hours=1)).isoformat()
+        )
+        assert proc.returncode == 1
+        assert "--runtime-runs" in proc.stderr
+        assert proc.stdout == ""
+        assert state.read_text(encoding="utf-8") == before
+
+
 class TestWorkflowWiring:
     """A reader is not a producer: the dispatch must reach a real listener."""
 
@@ -605,6 +902,25 @@ class TestWorkflowWiring:
         dispatch = next(i for i, name in enumerate(names) if "Dispatch" in name)
         commit = next(i for i, name in enumerate(names) if "Commit telemetry" in name)
         assert dispatch < commit
+
+    def test_the_poll_reads_recent_runtime_runs_for_the_retry_check(self):
+        steps = self._workflow()["jobs"]["league-watch"]["steps"]
+        poll = next(step for step in steps if step.get("id") == "watch")
+        assert "--runtime-runs .tmp/runtime-runs.json" in poll["run"]
+        fetch = next(
+            step
+            for step in steps
+            if "runtime-daily.yml/runs" in str(step.get("run", ""))
+        )
+        assert "event=repository_dispatch" in fetch["run"]
+        assert fetch["env"]["GH_TOKEN"]
+        names = [step.get("name", "") for step in steps]
+        assert names.index(fetch["name"]) < names.index(poll["name"])
+
+    def test_the_watch_job_may_read_workflow_runs(self):
+        workflow = self._workflow()
+        assert workflow["permissions"]["actions"] == "read"
+        assert workflow["jobs"]["league-watch"]["permissions"]["actions"] == "read"
 
     def test_the_pass_is_serialised_against_the_other_telemetry_writers(self):
         """Two pushes to one branch is a non-fast-forward rejection."""

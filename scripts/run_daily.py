@@ -101,6 +101,8 @@ DEFAULT_QUERIES = (
     "ENBL European North Basketball League live",
     "Lega Basket Serie A live stream",
     "DAZN Basketball live kostenlos free",
+    "Sky Sport Basketball live kostenlos",
+    "NBA live kostenlos Sky Sport",
 )
 
 LIVE_URL_HINTS = ("/live", "live-", "/watch?v=", "/tv/live")

@@ -52,12 +52,12 @@ from pathlib import Path
 from urllib.parse import urlparse
 
 try:  # direct CLI execution: `python3 scripts/extract_candidates.py`
-    from evidence import coerce_evidence
+    from evidence import coerce_evidence, coerce_flag
     from source_evidence import normalise_handle, video_url
     from stream_links import normalise_links
     from upsert_events import game_key as build_game_key, parse_dt
 except ImportError:  # imported as a package module, e.g. scripts.extract_candidates
-    from scripts.evidence import coerce_evidence  # type: ignore
+    from scripts.evidence import coerce_evidence, coerce_flag  # type: ignore
     from scripts.source_evidence import normalise_handle, video_url  # type: ignore
     from scripts.stream_links import normalise_links  # type: ignore
     from scripts.upsert_events import game_key as build_game_key, parse_dt  # type: ignore
@@ -487,6 +487,13 @@ def normalise_candidate(raw: dict) -> dict:
     handle = publisher_handle(raw)
     if handle:
         candidate["channel_handle"] = handle
+    # Live-now proof: the agent's Step 7 block sets `is_live_now: true` for a
+    # broadcast that is on air at validation time. The planner uses it to allow
+    # a start that is already in the past, so it must survive extraction like
+    # the evidence flags do. Only an explicit true is carried; an absent, false
+    # or unclear value never becomes a claim.
+    if coerce_flag(raw.get("is_live_now")) is True:
+        candidate["is_live_now"] = True
     return candidate
 
 

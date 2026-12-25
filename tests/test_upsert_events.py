@@ -552,6 +552,65 @@ class TestPlanUpsert:
             assert (plan[0]["title"], plan[0]["color_id"]) == ("", "")
 
 
+class TestLiveNow:
+    """A live-now stream started before the planner runs.
+
+    The YouTube gate already promotes an `isLiveNow=true` broadcast with a past
+    start; the planner used to reject the same candidate with "start is not
+    after now", so a stream discovered while live could never be written.
+    """
+
+    NOW = parse_dt("2026-09-16T17:45:00Z")
+
+    def _live(self, **overrides) -> dict:
+        row = _candidate(
+            start="2026-09-16T17:00:00Z",
+            state="VERIFIED",
+            is_live_now=True,
+        )
+        row.update(overrides)
+        return row
+
+    def test_a_live_now_candidate_with_a_past_start_is_created(self):
+        plan = plan_upsert([], [self._live()], now=self.NOW)
+        assert [row["action"] for row in plan] == [ACTION_CREATE]
+        assert plan[0]["start"] == "2026-09-16T17:00:00Z"
+
+    def test_the_same_past_start_without_the_flag_is_still_skipped(self):
+        candidate = self._live()
+        candidate.pop("is_live_now")
+        plan = plan_upsert([], [candidate], now=self.NOW)
+        assert plan[0]["action"] == ACTION_SKIP
+        assert "not after now" in plan[0]["reason"]
+
+    def test_a_live_now_start_up_to_six_hours_old_is_accepted(self):
+        plan = plan_upsert(
+            [], [self._live(start="2026-09-16T11:45:00Z")], now=self.NOW
+        )
+        assert plan[0]["action"] == ACTION_CREATE
+
+    def test_a_live_now_start_older_than_six_hours_is_skipped(self):
+        plan = plan_upsert(
+            [], [self._live(start="2026-09-16T11:44:00Z")], now=self.NOW
+        )
+        assert plan[0]["action"] == ACTION_SKIP
+        assert "is_live_now" in plan[0]["reason"]
+        assert "6 hours" in plan[0]["reason"]
+
+    def test_live_now_still_needs_the_free_and_live_evidence(self):
+        plan = plan_upsert(
+            [], [self._live(evidence={"free_confirmed": True})], now=self.NOW
+        )
+        assert plan[0]["action"] == ACTION_SKIP
+        assert "live-stream status is not explicitly confirmed" in plan[0]["reason"]
+
+    def test_live_now_with_a_future_start_is_still_a_normal_create(self):
+        plan = plan_upsert(
+            [], [self._live(start="2026-09-16T18:00:00Z")], now=self.NOW
+        )
+        assert plan[0]["action"] == ACTION_CREATE
+
+
 def _verdict(event_id: str = "evt-1", **overrides) -> dict:
     row = {
         "ts": "2026-09-18T08:31:00+00:00",

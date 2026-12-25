@@ -8,7 +8,10 @@ duplicate an event it is about to create.
 
 The planner's runtime entry point also enforces candidate eligibility before
 reconciliation: ProB is excluded; start time must fall strictly after the
-captured `--now` and no later than its ten-day cutoff; and free/live status
+captured `--now` and no later than its ten-day cutoff (a live-now candidate
+marked `is_live_now: true` may start up to six hours before `--now`, so a
+broadcast that went live while the run was in progress can still be written);
+and free/live status
 must be explicitly supported by evidence flags, a direct stream URL, a source
 reference, free-access wording, a validation timestamp and explanatory notes.
 An `UNVERIFIED` state cannot substitute for any of those facts.
@@ -90,7 +93,7 @@ try:  # direct CLI execution
     from audit_events import latest_per_event
     from calendar_config import get_window_days
     from calendar_io import body_matches_event, build_event_body, description_for
-    from evidence import coerce_evidence
+    from evidence import coerce_evidence, coerce_flag
     from stream_links import normalise_links
     from team_tokens import split_teams, team_matches, team_tokens, text_names_all
     from verification import (
@@ -110,7 +113,7 @@ except ImportError:  # imported as a package module
         build_event_body,
         description_for,
     )
-    from scripts.evidence import coerce_evidence  # type: ignore
+    from scripts.evidence import coerce_evidence, coerce_flag  # type: ignore
     from scripts.stream_links import normalise_links  # type: ignore
     from scripts.team_tokens import split_teams, team_matches, team_tokens, text_names_all  # type: ignore
     from scripts.verification import (  # type: ignore
@@ -135,6 +138,9 @@ ACTION_UNCHANGED = "unchanged"
 # The calendar's current access policy excludes all ProB games. This is a hard
 # planner rule so a model-provided `free_confirmed: true` cannot promote one.
 PROB_LABEL_RE = re.compile(r"\bpro[\s-]*b\b", re.IGNORECASE)
+# A live-now stream can have started before the planner runs. The window is
+# bounded so a stale `is_live_now` reading cannot write a finished game.
+LIVE_NOW_MAX_AGE = timedelta(hours=6)
 
 
 def parse_dt(value: object) -> datetime | None:
@@ -642,8 +648,16 @@ def eligibility_reason(
         if now.tzinfo is None
         else now.astimezone(timezone.utc)
     )
+    live_now = coerce_flag(candidate.get("is_live_now")) is True
     if start <= current:
-        return f"candidate start {start.isoformat()} is not after now {current.isoformat()}"
+        if not live_now:
+            return f"candidate start {start.isoformat()} is not after now {current.isoformat()}"
+        if current - start > LIVE_NOW_MAX_AGE:
+            hours = int(LIVE_NOW_MAX_AGE.total_seconds() // 3600)
+            return (
+                f"candidate says is_live_now but start {start.isoformat()} is "
+                f"more than {hours} hours before now {current.isoformat()}"
+            )
     cutoff = current + timedelta(days=window_days)
     if start > cutoff:
         return (

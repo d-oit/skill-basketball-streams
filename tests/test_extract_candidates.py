@@ -19,7 +19,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -197,6 +197,47 @@ class TestAFenceInAToolResult:
         assert "tool" in kinds and "text" in kinds, kinds
         assert any("```json" in chunk for chunk in model_text_chunks(raw))
         assert not any("```json" in chunk for chunk in text_chunks(raw)[:1])
+
+
+class TestLiveNowFlag:
+    """The planner needs `is_live_now` to allow a start that already passed."""
+
+    def _raw(self, **changes) -> dict:
+        row = {
+            "league": "LBA Serie A",
+            "teams": ["Pallacanestro Varese", "Maxima Roma"],
+            "start": "2026-12-13T10:30:00+00:00",
+            "state": "VERIFIED",
+            "url": "https://www.youtube.com/watch?v=_g5_ahbDul0",
+            "directLink": "https://www.youtube.com/watch?v=_g5_ahbDul0",
+            "sourceReference": "https://www.legabasket.it/",
+            "access": "Free",
+            "validationTimestamp": "2026-12-13T12:00:00+00:00",
+            "validationNotes": "phase0-evidence recorded is_live_now=true, start 10:30Z",
+            "evidence": {"free_confirmed": True, "live_confirmed": True},
+            "is_live_now": True,
+        }
+        row.update(changes)
+        return row
+
+    def test_an_explicit_true_is_carried_through_extraction(self):
+        candidate = normalise_candidate(self._raw())
+        assert candidate["is_live_now"] is True
+
+    def test_an_absent_or_unclear_flag_is_not_carried(self):
+        for value in (False, "maybe", None):
+            raw = self._raw()
+            if value is None:
+                raw.pop("is_live_now")
+            else:
+                raw["is_live_now"] = value
+            assert "is_live_now" not in normalise_candidate(raw)
+
+    def test_a_live_now_candidate_with_a_past_start_plans_a_create(self):
+        candidate = normalise_candidate(self._raw())
+        now = datetime(2026, 12, 13, 12, 10, tzinfo=timezone.utc)
+        plan = plan_upsert([], [candidate], now=now)
+        assert [row["action"] for row in plan] == [ACTION_CREATE]
 
 
 class TestTranscriptText:

@@ -38,13 +38,17 @@ For non-YouTube sources, use `webSearch` with `limit: 20`:
 - "ENBL European North Basketball League live"
 - "Lega Basket Serie A live stream"
 - "DAZN Basketball live kostenlos free"
+- "Sky Sport Basketball live kostenlos"
+- "NBA live kostenlos Sky Sport"
 ```
 
 For YouTube, use only the prebuilt Live-filter URLs in
 `config/youtube-live-queries.json`; never use these generic search queries to
 discover YouTube broadcasts. Focus on official domains in approved-sources.md,
 and require current, game-specific free-access evidence for Regionalliga
-streams. ProB is excluded from this calendar as not free of charge.
+streams. ProB is excluded from this calendar as not free of charge. Sky Sport
+is checked per game: a game announced free on `sport.sky.de`, `skysport.de` or
+`@SkySportDE` passes Check 1; a paid Sky/WOW game is rejected.
 
 ## Team Name Variations
 
@@ -60,12 +64,13 @@ streams. ProB is excluded from this calendar as not free of charge.
 - Basketball Champions League
 - FIBA
 - ProA (German second division)
+- NBA
 - ProB is recognized as basketball vocabulary but excluded from this calendar
 
 ## Exclusion Keywords (reject)
 
 - `kostenpflichtig`, `Abo`, `subscription`, `pay-per-view` → Check 1 fail
-- `Sky`, `Prime` (unless Dyn Sport Mix free tier), or a DAZN game not stated free → Check 3 fail
+- Paid Sky/WOW, general Prime (unless Dyn Sport Mix free tier), or a DAZN game with no game-specific free statement → Check 1 fail; the broadcaster name "Sky" alone is neither free nor paid proof
 - `highlights`, `replay`, `zusammenfassung`, `on demand`, `wiederholung` → Check 2 fail
 
 ## Sports Exclusion

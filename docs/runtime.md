@@ -501,7 +501,11 @@ actionable ones and `observations` counts the rest.
 
 Two orderings are deliberate. The state is committed **after** the dispatch, so
 a dispatch that fails leaves the baseline untouched and the next pass retries
-instead of losing the row. And a poll where **no** channel answered on any
+instead of losing the row. A dispatch that was accepted but whose
+`runtime-daily` run then failed (or never appeared) is also retried: the
+committed state keeps the batch in `pending_dispatches`, and the next pass
+reads recent runtime-daily `repository_dispatch` runs and offers the still
+actionable rows again. And a poll where **no** channel answered on any
 surface exits 1: `youtube_tab.discover()` returns `videos == []` for both a
 quiet channel and a dead network, and reporting the second as "nothing new" is
 how a discovery pass turns green and blind (see `youtube_tab.discover(report=)`).
