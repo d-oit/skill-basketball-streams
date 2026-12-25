@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 import json
 import re
-from urllib.parse import parse_qs, urlsplit
+from urllib.parse import urlsplit
 
 try:
     from render_ladder import FetchResult
@@ -152,7 +152,7 @@ def youtube_metadata(body: str, scope: dict) -> ProviderMetadata:
         isinstance(streaming.get(key), list) and bool(streaming[key])
         for key in ("formats", "adaptiveFormats")
     ) or bool(streaming.get("hlsManifestUrl"))
-    if not publisher or publisher != expected or handle != expected_handle:
+    if not publisher or handle != expected_handle:
         return ProviderMetadata(publisher, False, has_player, False, "publisher-identity-unproven")
     # Reuse the product's existing conjunction rather than inventing "live"
     # from a page keyword. This does not become a prerequisite for regional

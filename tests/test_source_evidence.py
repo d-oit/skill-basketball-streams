@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import copy
 from datetime import datetime, timedelta, timezone
-import hashlib
 import json
 from pathlib import Path
 import subprocess
@@ -212,8 +211,7 @@ def test_transport_error_does_not_force_a_source_verdict(monkeypatch):
     assert result["status"] == "inconclusive"
     assert "observed" not in result
 
-    import geo_probe
-    monkeypatch.setattr(geo_probe, "_curl", lambda address, _: (200, "DE", None) if "ipinfo.io" in address else (200, "", None))
+    monkeypatch.setattr(geo_probe, "_curl", lambda address, _: (200, "DE", None) if address in geo_probe.EXIT_COUNTRY_URLS else (200, "", None))
     assert evidence.observe("https://www.youtube.com/watch?v=abcdefghijk", scope(), "127.0.0.1:9050", http=lambda *_: {})["status"] == "inconclusive"
 
 

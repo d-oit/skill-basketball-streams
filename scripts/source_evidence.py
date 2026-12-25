@@ -15,9 +15,9 @@ import re
 import subprocess
 import sys
 import time
-from urllib.parse import parse_qs, unquote, urlsplit, urlunsplit
+from urllib.parse import parse_qs, unquote, urlsplit
 
-from geo_probe import EXIT_COUNTRY_URLS
+import geo_probe
 from source_probes import public_metadata, public_projection
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -248,7 +248,7 @@ def record(url: str, scope: dict, proxy: dict, body: str,
     country = str(proxy.get("country") or "").upper()
     endpoint = proxy.get("endpoint")
     checked_at = _time(proxy.get("checked_at"))
-    if endpoint not in EXIT_COUNTRY_URLS:
+    if endpoint not in geo_probe.EXIT_COUNTRY_URLS:
         raise ValueError("an approved public exit-country service is required")
     projection = public_projection(body, scope)
     if len(projection.encode("utf-8")) > 131_072:
@@ -343,7 +343,7 @@ def assert_data(value: dict, scope: dict, body: str | None, *,
         exit_at = _time(exit_proof["checked_at"])
     except (KeyError, TypeError, ValueError):
         return failure("inconclusive", "invalid-observation-time-or-exit")
-    if exit_proof.get("endpoint") not in EXIT_COUNTRY_URLS:
+    if exit_proof.get("endpoint") not in geo_probe.EXIT_COUNTRY_URLS:
         return failure("inconclusive", "unknown-public-exit-service")
     current = now or _now()
     if fetched > current or exit_at > current or current - fetched > MAX_AGE or current - exit_at > MAX_AGE:
@@ -400,7 +400,6 @@ def observe(url: str, scope: dict, socks: str, *, http=None, budget: float = 100
         return {"status": "inconclusive", "scope_id": scope["scope_id"], "url": url,
                 "region": None, "reason": "German-exit-SOCKS-required", "public_projection": False}
     if http is not None:
-        import geo_probe
         country = None
         endpoint = ""
         for address in geo_probe.EXIT_COUNTRY_URLS:
@@ -446,7 +445,6 @@ def _probe_bounded(url: str, socks: str):
     # geo_probe supplies the same exit confirmation used by existing reachability
     # checks and its country-service fallback. Do not let inspection change its
     # reachability verdict into playability.
-    from geo_probe import probe
     captured = {}
     def inspect(body, status, error):
         captured.update(http_code=status, body=body, reason=error)
@@ -455,7 +453,6 @@ def _probe_bounded(url: str, socks: str):
     # callback receives only the provider inspection, not an empty placeholder.
     # Using probe() directly also retains its bounded curl timeouts.
     # Exit endpoint is identified by the country check below, not by page text.
-    import geo_probe
     fetched = []
     original_curl = geo_probe._curl
 
@@ -465,7 +462,7 @@ def _probe_bounded(url: str, socks: str):
             fetched.append((address, result))
         return result
 
-    result = probe(url, socks, inspect_body=inspect, fetch=tracking)
+    result = geo_probe.probe(url, socks, inspect_body=inspect, fetch=tracking)
     if result["exit_country"] != "DE":
         return None
     endpoint = next((address for address, (code, text, _) in fetched
@@ -818,7 +815,6 @@ def main(argv=None):
                 result = gate(read(args.evidence), chosen(scopes, args.scope), args.url)
             else:
                 observation = observe(args.url, chosen(scopes, args.scope), args.socks or "")
-                result = {key: value for key, value in observation.items() if key != "raw_response"}
                 if args.command == "record":
                     if not args.evidence:
                         raise ValueError("record requires --evidence")
@@ -830,6 +826,7 @@ def main(argv=None):
                 result = {key: value for key, value in observation.items() if key != "public_response"}
         else:
             parser.error("--scope and --url are required for observe, record and gate")
+            return 2  # parser.error exits; make the control flow explicit to static analysis
         print(json.dumps(result, ensure_ascii=False))
         # A bounded observation batch completed even when no observation was
         # playable: an inconclusive result is evidence, not a failed experiment.
