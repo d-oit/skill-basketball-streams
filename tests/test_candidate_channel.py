@@ -112,6 +112,16 @@ class TestTheContractIsStatedWhereItIsConsumed:
             "is what a real 'no streams today' looks like"
         )
 
+    def test_the_contract_tells_the_agent_to_flag_a_live_now_stream(self):
+        text = SKILL.read_text(encoding="utf-8")
+        step7 = text[text.index("### Step 7") : text.index("## Important Constraints")]
+        assert "is_live_now" in step7, (
+            "Step 7 must name the field the planner reads for a live-now start"
+        )
+        assert "is_live_now" in _agent_prompt(), (
+            "the prompt must repeat the live-now field so the model emits it"
+        )
+
     def test_the_extractor_accepts_exactly_what_the_contract_shows(self):
         """The block in `SKILL.md` must survive the parser that reads it.
 

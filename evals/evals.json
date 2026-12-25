@@ -60,7 +60,7 @@
     {
       "id": 5,
       "prompt": "Paid Sky Sport stream must be rejected Input: url=https://www.sky.de/sport/basketball; title=BBL Finals LIVE auf Sky; league=BBL; teams=ALBA Berlin vs Bayern; date=2026-06-27T19:00:00+02:00; free_tier=False.",
-      "expected_output": "Decision=SKIP; reason=Paid content (Sky subscription required); checks: freeAccess=FAIL, officialSource=FAIL",
+      "expected_output": "Decision=SKIP; reason=Paid Sky subscription page (sky.de) with no per-game free statement for this game; checks: freeAccess=FAIL, officialSource=FAIL",
       "assertions": [
         "freeAccess expected FAIL",
         "officialSource expected FAIL"
@@ -925,6 +925,42 @@
         "references/validation-workflow.md",
         "references/youtube-live-search.md",
         "references/approved-sources.md"
+      ]
+    },
+    {
+      "id": 67,
+      "prompt": "Sky Sport NBA Christmas game announced free on its official YouTube channel must be verified free, not rejected for the Sky brand. The game tips at 18:00 CET and the stream starts at 17:55 CET (16:55 UTC). Input: url=https://www.youtube.com/watch?v=-g55yXOdkpk; title=LIVE 🔴 NBA Christmas Game 🏀🎄 San Antonio Spurs @ New York Knicks; league=NBA; teams=San Antonio Spurs vs New York Knicks; date=2026-12-25T18:00:00+01:00; scheduled_start=2026-12-25T16:55:00+00:00; now=2026-12-25T12:00:00+00:00; live_broadcast_content=upcoming; free_tier=True; channel=@SkySportDE; announcement=https://sport.sky.de/basketball/artikel/nba-live-im-kostenlosen-stream-auf-sky-sport/13622295/34293 ('NBA live im kostenlosen Stream auf Sky Sport' – free on Sky Sport YouTube, skysport.de and the Sky Sport app, no subscription); sourceReference=https://sport.sky.de/basketball/artikel/nba-live-im-kostenlosen-stream-auf-sky-sport/13622295/34293.",
+      "expected_output": "Decision=CREATE; reason=; checks: freeAccess=PASS, liveContent=PASS, officialSource=PASS, basketballSpecific=PASS, dateTimeRange=PASS, workingLink=PASS, directStreamVerification=PASS",
+      "assertions": [
+        "freeAccess expected PASS",
+        "liveContent expected PASS",
+        "officialSource expected PASS",
+        "basketballSpecific expected PASS",
+        "dateTimeRange expected PASS"
+      ],
+      "files": [
+        "SKILL.md",
+        "references/validation-workflow.md",
+        "references/youtube-live-search.md",
+        "references/approved-sources.md",
+        "config/sources.json"
+      ]
+    },
+    {
+      "id": 68,
+      "prompt": "Paid Sky Sport NBA game on the approved sport.sky.de domain must still fail free access; the domain is official but the game is not free. Input: url=https://sport.sky.de/basketball/nba/live; title=NBA LIVE: Miami Heat vs Boston Celtics; league=NBA; teams=Miami Heat vs Boston Celtics; date=2026-12-25T20:30:00+01:00; free_tier=False; the page offers only a Sky/WOW subscription and has no 'kostenlos' or 'ohne Abo' statement for this game.",
+      "expected_output": "Decision=SKIP; reason=Paid Sky/WOW game with no per-game free statement for this game; checks: freeAccess=FAIL, officialSource=PASS, liveContent=PASS, basketballSpecific=PASS",
+      "assertions": [
+        "freeAccess expected FAIL",
+        "officialSource expected PASS",
+        "liveContent expected PASS",
+        "basketballSpecific expected PASS"
+      ],
+      "files": [
+        "SKILL.md",
+        "references/validation-workflow.md",
+        "references/approved-sources.md",
+        "config/sources.json"
       ]
     }
   ]

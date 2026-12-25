@@ -370,6 +370,21 @@
       "social": [],
       "free_access": "selected",
       "notes": "Free access is decided PER GAME, never per platform. DAZN offers selected basketball free to view without a subscription (for example Basketball Champions League games via Courtside 1891, which DAZN describes as 'Watch the BCL for free', and selected Super League Basketball games). A dazn.com page is a directLink ONLY when the page itself states that this game is free to watch without a subscription, the page plays the game without login-gated paid content, and the game is basketball. Any DAZN game that needs a paid subscription, a free-trial-only signup or a paid tier is REJECTED, as is any game with no explicit free marker, even if the same competition is free elsewhere. Verified 2026-10-20 against dazn.com help and BCL pages. 2026/27 addition: Super League Basketball (men's Championship, Cup and Play-Offs) states every game is live and on demand free-to-view worldwide. Still require the exact DAZN event page to identify the game and verify it is playable free in Germany; do not generalize this entitlement to other DAZN basketball competitions."
+    },
+    {
+      "tier": 4,
+      "name": "Sky Sport (free-to-view basketball)",
+      "type": "streaming_platform",
+      "domains": [
+        "sport.sky.de",
+        "skysport.de"
+      ],
+      "handles": [
+        "youtube.com/@SkySportDE"
+      ],
+      "social": [],
+      "free_access": "selected",
+      "notes": "Free access is decided PER GAME, never per platform. Sky Sport is a paid broadcaster that also shows selected basketball games free without a subscription. Verified 2026-12-25: the NBA Christmas Game San Antonio Spurs @ New York Knicks (tip-off 18:00 CET, stream from 17:55 CET / 16:55 UTC) was announced free on skysport.de, in the Sky Sport app and on the official Sky Sport Germany YouTube channel @SkySportDE (watch?v=-g55yXOdkpk, channel ID UCuOwl-VgqBHOzR8hWnonBcA); the other NBA Christmas games that night needed a paid Sky/WOW subscription. A Sky Sport URL is a directLink ONLY when an official Sky Sport page, article or stream listing states for that exact game (matching teams and date) that it is free/kostenlos and needs no subscription. Any paid Sky/WOW game, a page that only offers a subscription/package, and any game with no explicit per-game free statement is REJECTED even though the domain or channel is approved."
     }
   ],
   "excluded": [
@@ -378,8 +393,8 @@
       "reason": "official 2026/27 season pass and pay-per-view required"
     },
     {
-      "name": "Sky Sport",
-      "reason": "paid subscription"
+      "name": "Sky Sport paid subscription content",
+      "reason": "paid subscription; Sky Sport is approved per game only on sport.sky.de, skysport.de and @SkySportDE — a game its own page or stream listing does not state is free to watch stays rejected"
     },
     {
       "name": "Sport1+",

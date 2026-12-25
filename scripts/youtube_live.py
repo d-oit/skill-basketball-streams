@@ -132,6 +132,7 @@ DEFAULT_ALLOWED_HANDLES = (
     "euroleaguewomen",
     "dbblbasketball",
     "dynbasketball",
+    "skysportde",
 )
 
 

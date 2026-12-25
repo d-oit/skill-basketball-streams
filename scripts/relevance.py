@@ -63,7 +63,7 @@ import re
 # one failure mode this module must not have.
 BASKETBALL_RE = re.compile(
     r"(?<![a-z0-9])(?:"
-    r"[a-zäöüß]*basketball|basket|hoops|baskerbol|"
+    r"[a-zäöüß]*basketball|basket|hoops|baskerbol|nba|"
     # Germany: the full pyramid, not just the top flight.
     r"bundesliga|easycredit|proa|regionalliga|oberliga|"
     r"2\.\s*bundesliga|dnl|dni|nachwuchsliga|[a-zäöüß]*pokal[a-zäöüß]*|"
@@ -79,6 +79,14 @@ BASKETBALL_RE = re.compile(
     r"macirisehir|milano|venezia|varese|baskonia|asvel|limoges|nantes|nancy|"
     r"partizan|crvena\s*-?\s*zvezda|zalgiris|peristeri|"
     r"bahcesehir|efes|besiktas|fenerbahce|olympiakos|"
+    # NBA team names, so a handle-less watch URL whose title omits "NBA"
+    # ("Lakers vs Celtics", "Spurs @ Knicks") still passes. Some short names
+    # occur in other contexts too; that false positive only spends a Check 4
+    # pass, while a missed game is invisible. Widen, do not narrow.
+    r"hawks|celtics|nets|knicks|76ers|sixers|raptors|bulls|cavaliers|cavs|"
+    r"pistons|pacers|bucks|hornets|heat|magic|wizards|nuggets|timberwolves|wolves|"
+    r"thunder|trail\s*-?\s*blazers|blazers|jazz|warriors|clippers|lakers|suns|"
+    r"kings|mavericks|mavs|rockets|grizzlies|pelicans|spurs|"
     # National federations the skill already approves.
     r"dib|dbb|dbbl|easy\s*-?\s*credit\s*-?\s*bbl"
     r")(?![a-z0-9])",

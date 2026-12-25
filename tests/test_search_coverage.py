@@ -57,6 +57,12 @@ class TestYouTubeQueries:
         lowered = [q.lower() for q in _youtube_config()["queries"]]
         assert not any("prob" in q for q in lowered), "ProB is excluded: not free of charge"
 
+    def test_sky_sport_and_nba_queries_are_asked_for(self):
+        """Sky Sport has free NBA games, so a query must reach them."""
+        lowered = [q.lower() for q in _youtube_config()["queries"]]
+        for topic in ("sky sport", "nba"):
+            assert any(topic in q for q in lowered), f"no YouTube query asks for {topic!r}"
+
     def test_every_query_builds_a_live_filtered_url(self):
         from scripts.youtube_live import build_live_searches, LIVE_SEARCH_SP
 
@@ -138,7 +144,7 @@ class TestCanonicalQueries:
         from scripts.run_daily import DEFAULT_QUERIES
 
         text = (REPO / "references" / "implementation-notes.md").read_text(encoding="utf-8").lower()
-        for topic in ("dyn sport mix free spiele", "sporteurope nbbl", "bbl-pokal", "nationalmannschaft", "enbl", "serie a", "dazn"):
+        for topic in ("dyn sport mix free spiele", "sporteurope nbbl", "bbl-pokal", "nationalmannschaft", "enbl", "serie a", "dazn", "sky sport", "nba"):
             assert topic in text, f"canonical queries never ask for {topic!r}"
         assert len(DEFAULT_QUERIES) >= 15
 

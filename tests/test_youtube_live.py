@@ -54,6 +54,10 @@ class TestApprovedHandles:
         assert from_config, "config/sources.json declares no YouTube handles"
         assert set(from_config) == set(DEFAULT_ALLOWED_HANDLES)
 
+    def test_sky_sport_de_is_approved_per_game(self):
+        assert "skysportde" in load_allowed_handles(REPO_ROOT)
+        assert is_allowed_handle("https://www.youtube.com/@SkySportDE/live")
+
     def test_the_config_is_actually_read_not_merely_fallback(self, tmp_path):
         """The test above cannot fail on its own, so this one carries the weight.
 
@@ -519,8 +523,10 @@ class TestCli:
             "euroleaguewomen",
             "dbblbasketball",
             "dynbasketball",
+            "skysportde",
         }
         assert next(row for row in channels if row["handle"] == "basketliga")["channel_id"] == "UCT3PGkIHb_jd6Nr8dmQGUMQ"
+        assert next(row for row in channels if row["handle"] == "skysportde")["channel_id"] == "UCuOwl-VgqBHOzR8hWnonBcA"
         assert next(row for row in channels if row["handle"] == "dbblbasketball")["channel_id"] == "UC7loohQBA9w0eDVeJ2I1cfw"
         legabasket = next(row for row in channels if row["handle"] == "legabasket")
         assert legabasket["seed_urls"] == [

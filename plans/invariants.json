@@ -36,8 +36,8 @@
     "category": "integrity"
   },
   {
-    "invariant": "Paid broadcasters are rejected even when the domain is otherwise well known",
-    "rationale": "Sky, Prime and Sport1+ are excluded from the approved-source list. DAZN is approved only per game: a DAZN game its page does not state is free to watch is rejected even though dazn.com is an approved domain. Rejecting paid content is the skill's contract, not a preference to be delegated upstream.",
+    "invariant": "Paid games are rejected even when the broadcaster or domain is otherwise well known; a paid broadcaster is approved per game only with a game-specific free statement",
+    "rationale": "Free access is verified per game, never per platform. Sky Sport and DAZN are approved per game: a game their own official page or stream listing states is free to watch (for example the 25.12.2026 NBA Christmas game on @SkySportDE / skysport.de) passes Check 1, while a paid Sky/WOW or DAZN game, general Prime or Sport1+ with no game-specific free statement is rejected. Rejecting paid content is the skill's contract, not a preference to be delegated upstream; blanket-rejecting every stream on a paid broadcaster would drop real free games.",
     "sensor": "pytest",
     "category": "correctness"
   },

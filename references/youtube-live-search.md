@@ -144,7 +144,9 @@ these outcomes names the outcome by its id.
    must be strictly greater than now. Missing or past `scheduled_start` → REJECT.
    `is_live_now` items pass this gate because the broadcast is happening now
    (start ≤ now < end); an `is_live_now` item whose `actual_start` is in the
-   future is an inconsistent payload → REJECT.
+   future is an inconsistent payload → REJECT. The Step 7 candidate must carry
+   `"is_live_now": true` for the final planner to accept that past start (up to
+   six hours old).
 
 Rules 2–4 share one id: they are three ways a candidate fails the live-only
 requirement. Rule 5 is the future-only requirement.
@@ -157,11 +159,13 @@ promotable; `REJECT` is not.
 Only channels in `references/approved-sources.md` Tier 6 / `config/sources.json`:
 
 ```
-youtube.com/@fiba           youtube.com/@basketballbundesliga
-youtube.com/@EuroLeague     youtube.com/@BasketballCL
-youtube.com/user/TheDBBTV   youtube.com/@tampa2films
-youtube.com/@ENBLeague      youtube.com/@legabasket
-youtube.com/@dbblbasketball youtube.com/@dynbasketball
+youtube.com/@fiba            youtube.com/@basketballbundesliga
+youtube.com/@EuroLeague      youtube.com/@BasketballCL
+youtube.com/user/TheDBBTV    youtube.com/@tampa2films
+youtube.com/@ENBLeague       youtube.com/@legabasket
+youtube.com/@basketliga      youtube.com/@EastAsiaSuperLeague
+youtube.com/@EuroLeagueWomen youtube.com/@dbblbasketball
+youtube.com/@dynbasketball   youtube.com/@SkySportDE
 ```
 
 `@ENBLeague` streams every league game live free (schedule at
@@ -175,6 +179,13 @@ own post of 04.12.2026 sends every Pokal game to one or the other, and neither
 carries 1. DBBL league games (those stay paid on Dyn Sport). Their free access
 is per game and announced by the league, never inferred from the channel —
 `@dynbasketball` is otherwise a highlights feed.
+
+`@SkySportDE` is Sky Sport's official channel. Sky Sport is a paid broadcaster
+with selected free games: accept its stream only when an official Sky Sport page
+or stream listing says that exact game is free (e.g. the 2026-12-25 NBA
+Christmas Game Knicks–Spurs on `watch?v=-g55yXOdkpk`, also on `skysport.de`); a
+paid Sky/WOW game is rejected. The channel also carries other sports, so Check 4
+still applies.
 
 A live broadcast on an unlisted channel is a new-source **candidate**
 (`scripts/source_learning.py candidates`) — quarantined, shown in the daily
@@ -193,6 +204,7 @@ NBBL/JBBL and club channels can be reviewed without trusting them early.
 "<club name> live"
 "ENBL live"                   "European North Basketball League live"
 "Lega Basket Serie A live"    "Serie A basket live"
+"Sky Sport live kostenlos"    "NBA live kostenlos"
 ```
 
 The workflow's complete query set is in `config/youtube-live-queries.json`.

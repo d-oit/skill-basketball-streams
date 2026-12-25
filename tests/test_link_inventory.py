@@ -286,15 +286,16 @@ class TestCli:
         assert result.returncode == 1
         payload = json.loads(report.read_text(encoding="utf-8"))
         assert payload["summary"]["INVALID"] == 1
-        # 87 approved entries: the registry grew by the 2026-10-05 European
+        # 90 approved entries: the registry grew by the 2026-10-05 European
         # search and Tier 7 sites, the operator-approved Tampa 2 Films channel,
         # sporteurope.tv added on 2026-10-13, dazn.com added 2026-10-20 as a
         # per-game free-to-view source, the ENBLeague + LBA Serie A channels
         # added 2026-11-11, the PGE Basket Liga channel added 2026-11-13, the
         # EASL and EuroLeague Women channels added 2026-11-14, the 18 Tier 5
         # BBL club sites mirrored from references/approved-sources.md on
-        # 2026-11-27, and courtside1891.basketball plus the Toyota DBBL and Dyn
-        # Basketball channels on 2026-12-08.
+        # 2026-11-27, courtside1891.basketball plus the Toyota DBBL and Dyn
+        # Basketball channels on 2026-12-08, and Sky Sport (sport.sky.de,
+        # skysport.de and @SkySportDE) on 2026-12-25 as a per-game source.
         # The count makes registry changes visible rather than silently
         # changing what is probed.
-        assert payload["summary"]["OK"] == 87
+        assert payload["summary"]["OK"] == 90
