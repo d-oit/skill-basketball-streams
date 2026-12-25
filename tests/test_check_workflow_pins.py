@@ -20,6 +20,7 @@ from pathlib import Path
 
 from scripts.check_workflow_pins import (
     check_file,
+    find_action_tags,
     find_digest_checks,
     find_pipes,
     find_remote_urls,
@@ -124,6 +125,36 @@ class TestFindDigestChecks:
         assert find_digest_checks("curl -o f https://x/y.sh\n") == []
 
 
+class TestFindActionTags:
+    def test_a_tag_is_found_with_its_line(self):
+        text = "steps:\n  - uses: actions/checkout@v4\n"
+        assert find_action_tags(text) == [(2, "actions/checkout@v4")]
+
+    def test_a_branch_is_as_mutable_as_a_tag(self):
+        text = "  - uses: owner/repo/.github/workflows/x.yml@main\n"
+        assert find_action_tags(text) == [
+            (1, "owner/repo/.github/workflows/x.yml@main")
+        ]
+
+    def test_a_commit_pin_is_not_a_tag(self):
+        text = f"  - uses: actions/checkout@{SHA}\n"
+        assert find_action_tags(text) == []
+
+    def test_a_local_action_is_not_upstream_code(self):
+        assert find_action_tags("  - uses: ./local/action\n") == []
+        assert find_action_tags("  - uses: docker://alpine:3.19\n") == []
+
+    def test_prose_about_a_tag_is_not_a_claim(self):
+        text = "# Every `uses:` names a commit; `actions/checkout@v4` does not.\n"
+        assert find_action_tags(text) == []
+
+    def test_this_repos_tag_table_is_a_comment_and_not_a_claim(self):
+        text = (REPO_ROOT / ".github" / "workflows" / "verify.yml").read_text(
+            encoding="utf-8"
+        )
+        assert find_action_tags(text) == []
+
+
 class TestCheckFile:
     def test_the_pre_fix_step_is_rejected_for_all_three_reasons(self, tmp_path):
         workflow = tmp_path / "verify.yml"
@@ -167,6 +198,22 @@ class TestCheckFile:
         )
         assert check_file(workflow) == []
 
+    def test_an_action_pinned_to_a_tag_is_reported(self, tmp_path):
+        workflow = tmp_path / "validate.yml"
+        workflow.write_text(
+            "steps:\n  - uses: actions/setup-python@v5\n", encoding="utf-8"
+        )
+        problems = check_file(workflow)
+        assert len(problems) == 1
+        assert "mutable ref 'actions/setup-python@v5'" in problems[0]
+
+    def test_an_action_pinned_to_a_commit_is_clean(self, tmp_path):
+        workflow = tmp_path / "validate.yml"
+        workflow.write_text(
+            f"steps:\n  - uses: actions/setup-python@{SHA}\n", encoding="utf-8"
+        )
+        assert check_file(workflow) == []
+
 
 class TestCli:
     def test_missing_workflow_directory_is_a_usage_error(self, tmp_path):
@@ -187,6 +234,14 @@ class TestCli:
         assert result.returncode == 1
         assert "verify.yml" in result.stderr
         assert "mutable ref 'main'" in result.stderr
+
+    def test_a_fixture_with_a_tagged_action_fails(self, tmp_path):
+        (tmp_path / "w.yml").write_text(
+            "steps:\n  - uses: actions/checkout@v4\n", encoding="utf-8"
+        )
+        result = _run("--workflows", str(tmp_path))
+        assert result.returncode == 1
+        assert "mutable ref 'actions/checkout@v4'" in result.stderr
 
     def test_this_repo_is_clean(self):
         result = _run("--root", ".")

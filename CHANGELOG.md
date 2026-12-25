@@ -12,6 +12,35 @@
   snapshot, listing similar groups on each run (or naming a missing snapshot)
   without adding a calendar call, credential or write path to that report step.
 
+### Changed
+
+- **Every workflow pins the Node 24 majors of the actions it runs.** The runner
+  force-runs a Node 20 action on Node 24 and annotates each job that does
+  ("Node.js 20 is deprecated"), and every job of the 2026-12-25 run carried that
+  annotation for `actions/checkout@v4`, `actions/setup-python@v5` and
+  `actions/upload-artifact@v4`. So `actions/checkout` (v7.0.1),
+  `actions/setup-python` (v7.1.0), `actions/upload-artifact` (v7.0.2),
+  `actions/download-artifact` (v8.0.2) and `github/codeql-action` (v4.39.7) are
+  now named by full commit in **every** workflow, not by tag — `verify.yml`
+  already required that of itself, and its pin table now lists all five
+  releases for the next update. Each input used here
+  (`python-version`, `cache`, `cache-dependency-path`, `fetch-depth`, `name`,
+  `path`, `if-no-files-found`, `retention-days`, `languages`, `queries`,
+  `category`) exists unchanged in the new majors, and neither breaking change
+  reaches this repository: `setup-python@v7` dropped the `pip-install` input,
+  which is unused, and `download-artifact@v5` changed the extraction path for a
+  single artifact downloaded **by ID**, while both downloads here name their
+  artifact (`name:`). `codeql-action` moves with them because v4.39.7 is also
+  the release that fixes GHSA-r4rr-x8p7-qv2x, a token exposure in `init` that
+  affects custom workflows of exactly this shape.
+
+  The pin is a rule now, not a habit: `check_workflow_pins.py` — already a
+  `validate.yml` step and the `workflow-pins` sensor — also fails a `uses:` that
+  names a tag or a branch, for the same reason it already failed a mutable
+  `raw.githubusercontent.com` ref. Prose about a tag in a comment is not read as
+  a claim, so `verify.yml`'s own pin table stays legal, and `./…` / `docker://`
+  references are left alone because they are not upstream code that can move.
+
 ### Fixed
 
 - **Similar calendar entries are never created twice.** Before any create, the
