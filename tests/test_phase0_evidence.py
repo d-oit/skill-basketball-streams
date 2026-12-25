@@ -234,7 +234,10 @@ class TestPhase0EvidenceWiring:
         )
 
     def test_the_prompt_names_the_gitignore_trap(self):
-        workflow = self._workflow()
+        # The prompt is a double-quoted shell string, so its inline identifiers
+        # are written `\`glob\``; compare the text the agent receives, not the
+        # YAML's escaping.
+        workflow = self._workflow().replace("\\`", "`")
         assert "is gitignored, so `glob` will never list this file" in workflow
         assert "treat a completed `read` as proof of presence" in workflow
 

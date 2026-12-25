@@ -336,3 +336,63 @@ class TestTheTranscriptDirectoryExists:
             "an earlier step now creates or writes `.tmp`; re-check whether the "
             "`mkdir -p .tmp` in `Run the skill` is still the one that matters"
         )
+
+
+def _quoted_prompt(step: str) -> str:
+    """The double-quoted prompt the agent step passes to `opencode run`.
+
+    Walked from the opening quote and honouring backslash escapes, because the
+    prompt itself contains escaped quotes (`\\"candidates\\": []`) and escaped
+    backticks (the fenced ```` ```json ```` block). A naive `"..."` match stops
+    at the first of those and reports a fragment.
+    """
+    script = _script(step)
+    start = script.index('"Execute Steps')
+    end = start + 1
+    while end < len(script):
+        if script[end] == "\\":
+            end += 2
+            continue
+        if script[end] == '"':
+            return script[start : end + 1]
+        end += 1
+    raise AssertionError("the agent prompt is not closed; the step would not parse")
+
+
+class TestTheAgentPromptReachesTheCLIUnchanged:
+    """The prompt is a **double-quoted shell string**, so bash expands it first.
+
+    Measured on run 51810153388 (2026-12-25): every backticked identifier in the
+    prompt was a command substitution, so the CLI received a prompt with the
+    identifiers removed. The step's own log carries the proof —
+
+        line 84: glob: command not found
+        line 84: .tmp/: Is a directory
+        line 84: .tmp/phase0-evidence.json: Permission denied
+
+    (and ~20 lines of `watch(1)` usage, from the `` `watch` `` page instruction).
+    The agent was told to read evidence "on disk at , so read it by that exact
+    path, treat a completed  as proof of presence" — the path and the tool name
+    were gone — and the run then produced a 0-byte transcript for 25 minutes
+    until `timeout` killed it (exit 124), which is why the planner had nothing
+    to write and the calendar stayed unchanged.
+
+    A backtick is the defect, not the escaping style: `` `x` `` must be `` \\`x\\` ``.
+    """
+
+    def test_no_backtick_in_the_prompt_is_left_for_bash_to_run(self):
+        prompt = _quoted_prompt(_agent_step())
+        substitutions = re.findall(r"(?<!\\)`([^`]+)`", prompt)
+        assert substitutions == [], (
+            "bash runs these as commands and removes them from the prompt: "
+            f"{substitutions}; escape them as \\`...\\` "
+            "(extract_candidates.py then sees a corrupted instruction, and the "
+            "run ends with an empty transcript — run 51810153388)"
+        )
+
+    def test_no_unquoted_command_substitution_in_the_prompt(self):
+        prompt = _quoted_prompt(_agent_step())
+        assert not re.search(r"(?<!\\)\$\(", prompt), (
+            "`$(...)` in a double-quoted prompt is a command substitution; the "
+            "agent would receive its output instead of the instruction"
+        )

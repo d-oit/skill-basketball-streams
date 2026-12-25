@@ -43,6 +43,27 @@
 
 ### Fixed
 
+- **The runtime prompt now reaches the agent unchanged.** `Run the skill` passes
+  the prompt as a **double-quoted shell string**, so bash expanded it before the
+  CLI ever saw it: nine inline identifiers were command substitutions, not text.
+  The 2026-12-25 run's own log carries the proof — `line 84: glob: command not
+  found`, `line 84: .tmp/: Is a directory`, `line 84: .tmp/phase0-evidence.json:
+  Permission denied`, plus the `watch(1)` usage screen from the `` `watch` ``
+  page instruction — and the agent was then told to read the evidence "on disk at
+  , so read it by that exact path, treat a completed  as proof of presence", with
+  the path and the tool name gone. Escaped as `` \`…\` `` the prompt arrives
+  intact (verified by replaying the step against a stub CLI), and
+  `tests/test_agent_run_transcript.py` now fails on an unescaped backtick or
+  `$(` in that prompt — this is a silent corruption, so a corrupted prompt has
+  to be caught before a run spends its budget on it.
+
+  The same run is also the reason the calendar saw no new entry for two days:
+  the step hit its 25-minute bound (exit 124) with a **0-byte transcript**,
+  `extract_candidates.py` therefore had nothing to read and failed red, and the
+  plan/apply steps never ran. Nothing writes when the agent answers nothing, so
+  the schedule is unchanged; what changed is that the answer is no longer
+  destroyed on the way in.
+
 - **Similar calendar entries are never created twice.** Before any create, the
   planner now treats a same-day same-pairing same-competition entry outside the
   ±30-minute slot as the same game: `VERIFIED`/`WRONG` is skipped and

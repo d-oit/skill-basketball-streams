@@ -553,7 +553,9 @@ class TestCli:
         )
         assert "--queries-file config/youtube-live-queries.json" in workflow
         assert "--file .tmp/youtube-live-searches.json" in workflow
-        prompt = workflow.lower()
+        # The prompt is a double-quoted shell string, so its inline identifiers
+        # are written `\`results\``; compare the text the agent receives.
+        prompt = workflow.replace("\\`", "`").lower()
         assert (
             "do not webfetch the live-filter `results` urls in the attached "
             "youtube-live-searches.json" in prompt
