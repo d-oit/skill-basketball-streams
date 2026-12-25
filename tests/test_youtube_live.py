@@ -553,7 +553,9 @@ class TestCli:
         )
         assert "--queries-file config/youtube-live-queries.json" in workflow
         assert "--file .tmp/youtube-live-searches.json" in workflow
-        prompt = workflow.lower()
+        # Backticks are escaped in the YAML because the prompt is a
+        # double-quoted shell argument; the string the model reads is unescaped.
+        prompt = workflow.lower().replace("\\`", "`")
         assert (
             "do not webfetch the live-filter `results` urls in the attached "
             "youtube-live-searches.json" in prompt

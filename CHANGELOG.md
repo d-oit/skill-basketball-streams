@@ -43,6 +43,28 @@
 
 ### Fixed
 
+- **The agent prompt reaches the model as written, not as bash rewrote it.**
+  `Run the skill` passes the prompt as one **double-quoted** argument, and
+  inside double quotes a bare backtick is command substitution — so every
+  backticked word in the prompt was executed by the shell first. Measured on run
+  51810153388 (2026-12-25): `line 84: /streams: No such file or directory`,
+  `results: command not found`, `rss_url: command not found`, `streams_url:
+  command not found`, `.tmp/: Is a directory`, `glob: command not found`,
+  `.tmp/phase0-evidence.json: Permission denied`, and a `watch(1)` usage block
+  printed where the prompt said "webfetch a `watch` page". The model was
+  consequently told *"gitignored, so  will never list this file"* — the
+  sentence naming the attached Phase 0 evidence file arrived with its subject
+  deleted, which is exactly the pre-read the prompt spends a paragraph
+  establishing. The backticks are escaped now, as the `` ```json `` fences
+  already were, so `$NOW_UTC` and `$DRY_RUN` still expand while the prose
+  arrives verbatim; `tests/test_runtime_prompt.py` runs the real invocation
+  against a stub `opencode`, fails on an unescaped backtick (verified against
+  the unfixed workflow), and pins that the runtime values are still substituted
+  — a prompt carrying the literal `$NOW_UTC` would stamp every candidate with a
+  string the planner rejects. The same corruption ran silently in the 12:30 job
+  that still passed, because a mutated prompt only costs the run when nothing
+  else salvages the answer.
+
 - **Similar calendar entries are never created twice.** Before any create, the
   planner now treats a same-day same-pairing same-competition entry outside the
   ±30-minute slot as the same game: `VERIFIED`/`WRONG` is skipped and
