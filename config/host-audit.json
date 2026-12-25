@@ -1,7 +1,7 @@
 {
   "$comment": "Measured on the date below by `python3 scripts/host_audit.py record`, one row per host `config/sources.json` approves. `dns: []` means the name does not exist; `status: null` means the host exists but answered no request (blocked, timed out or failed the handshake), which is traffic shaping or site configuration, not evidence about a broadcast. `python3 scripts/host_audit.py check` is the offline gate: it fails when an approved host is unrecorded or recorded dead. Do not hand-edit a row to silence it.",
   "version": "1.0.0",
-  "measured_on": "2026-12-08",
+  "measured_on": "2026-12-25",
   "probe": "TLS + DNS, bare then www, browser User-Agent; see scripts/host_audit.py",
   "hosts": {
     "2basketballbundesliga.de": {
@@ -25,10 +25,10 @@
     },
     "acb.com": {
       "dns": [
-        "143.204.181.14",
-        "143.204.181.46",
-        "143.204.181.9",
-        "143.204.181.90"
+        "3.167.88.103",
+        "3.167.88.110",
+        "3.167.88.68",
+        "3.167.88.96"
       ],
       "tls_ok": true,
       "status": 200,
@@ -90,7 +90,7 @@
       "tls_ok": false,
       "status": null,
       "final": null,
-      "error": "URLError: <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1032)>"
+      "error": "URLError: <urlopen error [SSL: TLSV1_ALERT_INTERNAL_ERROR] tlsv1 alert internal error (_ssl.c:1001)>"
     },
     "basketball-bund.de": {
       "dns": [
@@ -113,7 +113,7 @@
       "tls_ok": true,
       "status": 200,
       "final": "https://basketball.at/",
-      "title": "basketball.at&nbsp;-&nbsp;Diese Website steht zum Verkauf!&nbsp;-&nbsp;Informationen zum Thema basketball."
+      "title": "basketball.at&nbsp;-&nbsp;This website is for sale!&nbsp;-&nbsp;basketball Resources and Information."
     },
     "baskets-jena.de": {
       "dns": [
@@ -159,7 +159,7 @@
       "tls_ok": false,
       "status": null,
       "final": null,
-      "error": "URLError: <urlopen error [SSL: UNEXPECTED_EOF_WHILE_READING] EOF occurred in violation of protocol (_ssl.c:1032)>"
+      "error": "URLError: <urlopen error timed out>"
     },
     "championsleague.basketball": {
       "dns": [
@@ -184,44 +184,44 @@
         "4.180.173.196"
       ],
       "tls_ok": true,
-      "status": 200,
+      "status": 403,
       "final": "https://www.dazn.com/en-US/competition/Competition:bwowjwcssos25g6yp5i7hgl6t",
-      "title": ""
+      "error": "HTTP 403"
     },
     "dazn.com": {
       "dns": [
-        "18.172.112.112",
-        "18.172.112.113",
-        "18.172.112.49",
-        "18.172.112.79",
-        "2600:9000:2761:1800:5:6660:98c0:93a1",
-        "2600:9000:2761:5e00:5:6660:98c0:93a1",
-        "2600:9000:2761:600:5:6660:98c0:93a1",
-        "2600:9000:2761:8200:5:6660:98c0:93a1",
-        "2600:9000:2761:9000:5:6660:98c0:93a1",
-        "2600:9000:2761:a200:5:6660:98c0:93a1",
-        "2600:9000:2761:c400:5:6660:98c0:93a1",
-        "2600:9000:2761:e400:5:6660:98c0:93a1"
+        "2600:9000:27ce:5200:5:6660:98c0:93a1",
+        "2600:9000:27ce:6600:5:6660:98c0:93a1",
+        "2600:9000:27ce:7400:5:6660:98c0:93a1",
+        "2600:9000:27ce:8800:5:6660:98c0:93a1",
+        "2600:9000:27ce:b200:5:6660:98c0:93a1",
+        "2600:9000:27ce:d000:5:6660:98c0:93a1",
+        "2600:9000:27ce:e600:5:6660:98c0:93a1",
+        "2600:9000:27ce:ec00:5:6660:98c0:93a1",
+        "3.167.99.106",
+        "3.167.99.109",
+        "3.167.99.125",
+        "3.167.99.29"
       ],
       "tls_ok": true,
-      "status": 200,
-      "final": "https://www.dazn.com/",
-      "title": ""
+      "status": 403,
+      "final": "https://dazn.com/",
+      "error": "HTTP 403"
     },
     "dyn.sport": {
       "dns": [
-        "2600:9000:275b:1400:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:1600:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:1e00:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:4800:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:8400:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:9400:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:e600:1:dcc3:5bc0:93a1",
-        "2600:9000:275b:ea00:1:dcc3:5bc0:93a1",
-        "3.160.150.10",
-        "3.160.150.102",
-        "3.160.150.119",
-        "3.160.150.96"
+        "2600:9000:26c1:2200:1:dcc3:5bc0:93a1",
+        "2600:9000:26c1:3000:1:dcc3:5bc0:93a1",
+        "2600:9000:26c1:4a00:1:dcc3:5bc0:93a1",
+        "2600:9000:26c1:8400:1:dcc3:5bc0:93a1",
+        "2600:9000:26c1:9000:1:dcc3:5bc0:93a1",
+        "2600:9000:26c1:c400:1:dcc3:5bc0:93a1",
+        "2600:9000:26c1:d200:1:dcc3:5bc0:93a1",
+        "2600:9000:26c1:ea00:1:dcc3:5bc0:93a1",
+        "3.162.103.117",
+        "3.162.103.25",
+        "3.162.103.38",
+        "3.162.103.85"
       ],
       "tls_ok": true,
       "status": 200,
@@ -268,9 +268,9 @@
         "2606:4700:20::ac43:4a6f"
       ],
       "tls_ok": true,
-      "status": 429,
-      "final": "https://www.euroleaguebasketball.net/",
-      "error": "HTTP 429"
+      "status": 200,
+      "final": "https://www.euroleaguebasketball.com/en",
+      "title": "EuroLeague Basketball"
     },
     "ewe-baskets.de": {
       "dns": [
@@ -283,8 +283,8 @@
     },
     "facebook.com": {
       "dns": [
-        "2a03:2880:f333:1:face:b00c:0:25de",
-        "57.144.34.1"
+        "2a03:2880:f31d:1:face:b00c:0:25de",
+        "57.144.74.1"
       ],
       "tls_ok": true,
       "status": 400,
@@ -293,12 +293,9 @@
     },
     "fcbayern.com": {
       "dns": [
-        "23.67.133.188",
-        "2a02:26f0:1700:1a2::1770",
-        "2a02:26f0:1700:1a4::1770",
-        "2a02:26f0:1700:1a6::1770",
-        "2a02:26f0:1700:1ac::1770",
-        "2a02:26f0:1700:1ad::1770"
+        "104.86.80.125",
+        "2600:1408:ec00:1080::1770",
+        "2600:1408:ec00:108e::1770"
       ],
       "tls_ok": false,
       "status": null,
@@ -330,7 +327,7 @@
       "tls_ok": true,
       "status": 200,
       "final": "https://vetconceptgladiators.de/",
-      "title": "VET-CONCEPT Gladiators Trier"
+      "title": "gladiators.shop &ndash; Trierer Ballsportbewegung GmbH"
     },
     "hamburgtowers.de": {
       "dns": [
@@ -362,13 +359,13 @@
     },
     "lnb.fr": {
       "dns": [
-        "15.224.129.50",
-        "15.236.229.160"
+        "15.224.237.120",
+        "15.224.53.250"
       ],
       "tls_ok": true,
-      "status": 200,
-      "final": "https://lnb.fr/fr",
-      "title": "LNB – Betclic Élite, Élite 2, résultats et actualités"
+      "status": 403,
+      "final": "https://lnb.fr/",
+      "error": "HTTP 403"
     },
     "magenta.tv": {
       "dns": [
@@ -377,7 +374,8 @@
       "tls_ok": true,
       "status": 200,
       "final": "https://www.magenta.tv/",
-      "title": ""
+      "title": "",
+      "via": "www.magenta.tv"
     },
     "magentasport.de": {
       "dns": [
@@ -386,7 +384,8 @@
       "tls_ok": true,
       "status": 200,
       "final": "https://www.magentasport.de/",
-      "title": "Live Sport Stream HD | Die ganze Welt des Sports erleben | MagentaSport"
+      "title": "Live Sport Stream HD | Die ganze Welt des Sports erleben | MagentaSport",
+      "via": "www.magentasport.de"
     },
     "mdr.de": {
       "dns": [
@@ -429,7 +428,7 @@
       ],
       "tls_ok": true,
       "status": 200,
-      "final": "https://pluto.tv/gsa/",
+      "final": "https://pluto.tv/",
       "title": "Pluto TV: Kostenlos Filme, Serien &amp; Live-TV online ansehen"
     },
     "rasta-vechta.de": {
@@ -515,6 +514,30 @@
       "final": null,
       "error": "URLError: <urlopen error timed out>"
     },
+    "skysport.de": {
+      "dns": [
+        "23.223.247.210",
+        "23.223.247.222",
+        "2600:1408:c400:27::17da:da87",
+        "2600:1408:c400:27::17da:daa7"
+      ],
+      "tls_ok": true,
+      "status": 403,
+      "final": "https://skysport.de/",
+      "error": "HTTP 403"
+    },
+    "sport.sky.de": {
+      "dns": [
+        "23.223.247.204",
+        "23.223.247.223",
+        "2600:1408:5400:4::170c:904c",
+        "2600:1408:5400:4::170c:9051"
+      ],
+      "tls_ok": true,
+      "status": 403,
+      "final": "https://sport.sky.de/",
+      "error": "HTTP 403"
+    },
     "sporteurope.tv": {
       "dns": [
         "104.18.6.123",
@@ -596,23 +619,31 @@
     },
     "x.com": {
       "dns": [
-        "172.66.0.227"
+        "162.159.140.229"
       ],
       "tls_ok": true,
       "status": 200,
       "final": "https://x.com/",
-      "title": "X. Alles, was gerade los ist / X"
+      "title": "X"
     },
     "youtube.com": {
       "dns": [
-        "142.251.14.136",
-        "142.251.14.190",
-        "142.251.14.91",
-        "142.251.14.93",
-        "2a00:1450:4001:c15::5b",
-        "2a00:1450:4001:c15::5d",
-        "2a00:1450:4001:c15::88",
-        "2a00:1450:4001:c15::be"
+        "142.251.150.4",
+        "142.251.151.4",
+        "142.251.152.4",
+        "142.251.153.4",
+        "142.251.154.4",
+        "142.251.155.4",
+        "142.251.156.4",
+        "142.251.157.4",
+        "2001:4860:4826:400::",
+        "2001:4860:4827:400::",
+        "2001:4860:4828:400::",
+        "2001:4860:4829:400::",
+        "2001:4860:482a:400::",
+        "2001:4860:482b:400::",
+        "2001:4860:482c:400::",
+        "2001:4860:482d:400::"
       ],
       "tls_ok": true,
       "status": 200,
@@ -626,8 +657,8 @@
       ],
       "tls_ok": true,
       "status": 200,
-      "final": "https://zattoo.com/de",
-      "title": "Einfach fernsehen: Live TV mit über 250 TV-Sender | Zattoo"
+      "final": "https://zattoo.com/int",
+      "title": "Zattoo - Streaming Live TV from any device: with over 100 TV channels!"
     },
     "zdf.de": {
       "dns": [

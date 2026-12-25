@@ -277,8 +277,10 @@ banner and `## Constraints` in `SKILL.md`:
 - Basketball Champions League free access is decided per game via the site plus
   `@BasketballCL` and `facebook.com/BasketballCL` — silence is not consent.
 - Social media may validate free access, never provide the `directLink`.
-- Paid broadcasters (Sky / DAZN / Prime / Sport1+) are rejected even when the
-  domain is otherwise well-known.
+- Paid games are rejected even when the broadcaster is well-known; Sky Sport
+  and DAZN are approved per game only, so a free game passes only with a
+  game-specific free statement and a paid Sky/WOW, DAZN, Prime or Sport1+ game
+  is rejected.
 - A source discovered by `source_learning.py candidates` stays quarantined until
   a human promotes it in a PR that also adds an eval case.
 

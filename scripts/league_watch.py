@@ -45,6 +45,12 @@ Two design rules, both learned in this repository:
    is still recorded (state + ledger); it just does not buy a model call. Without
    this split the pass would dispatch a full run per highlight reel, which is the
    expensive way to be thorough.
+4. **A dispatched row stays pending until its runtime run succeeds.** The
+   workflow reads recent `runtime-daily` `repository_dispatch` runs and passes
+   them in (`--runtime-runs`). When the run for the last dispatch failed,
+   cancelled, or never appeared, the still-actionable rows of that batch are
+   offered again (`retried_rows`), so a failed runtime run does not leave a
+   broadcast marked as seen forever.
 
 Usage:
     python3 scripts/league_watch.py \\
@@ -60,7 +66,9 @@ Usage:
 
 Streams:
     stdout  the `GITHUB_OUTPUT` payload and nothing else (`key=value` lines:
-            `new_rows` — new *actionable* rows, the dispatch gate;
+            `new_rows` — actionable rows to dispatch (new rows plus rows retried
+            after a failed dispatch), the dispatch gate;
+            `retried_rows` — how many of those came from a failed dispatch;
             `observations` — new rows of any kind, recorded but not dispatched on;
             `videos` — every video the poll saw; `reason`).
             It is redirected with `>> "$GITHUB_OUTPUT"`, and GitHub's parser
@@ -72,7 +80,8 @@ Exit codes:
     0  PASS — the channels were polled and the comparison produced an answer
        (`new_rows=0` is an answer, not a failure)
     1  FAIL — no watched channel answered on any surface, the config declares no
-       watched channel, or the state file exists but cannot be parsed. All three
+       watched channel, the state file exists but cannot be parsed, or a pending
+       dispatch cannot be checked because `--runtime-runs` is missing. All three
        would otherwise read as "nothing new"
     2  USAGE — bad arguments
 """
@@ -103,6 +112,21 @@ STATE_VERSION = 1
 # auditable next to `youtube-tab`/`exa` rows, so "where did this observation
 # come from?" never needs the job log.
 BACKEND = "league-watch"
+# A dispatched run gets this long to appear before a missing run counts as a
+# failed dispatch. GitHub normally creates the run within seconds.
+DISPATCH_GRACE = timedelta(minutes=15)
+# Slack between the pass timestamp and a run's created_at: the script's "now"
+# is captured before the dispatch API call, and both clocks can round.
+DISPATCH_MATCH_SLACK = timedelta(seconds=120)
+_PENDING_FIELDS = (
+    "handle",
+    "video_id",
+    "key",
+    "url",
+    "title",
+    "scheduled_start",
+    "is_live_now",
+)
 
 
 class LeagueWatchError(RuntimeError):
@@ -117,6 +141,16 @@ def _now(value: str | None) -> datetime:
     if parsed.tzinfo is None:
         parsed = parsed.replace(tzinfo=timezone.utc)
     return parsed.astimezone(timezone.utc)
+
+
+def _parse_time(value: object) -> datetime | None:
+    """An ISO-8601 value as UTC, or None when absent or unparseable."""
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        return _now(value)
+    except ValueError:
+        return None
 
 
 def load_watch_channels(config: Path) -> list[dict]:
@@ -271,6 +305,126 @@ def load_state(path: Path) -> dict:
     if not isinstance(videos, dict):
         raise LeagueWatchError(f"{path} has no 'videos' object")
     return payload
+
+
+def load_runtime_runs(path: Path) -> list[dict]:
+    """Recent `runtime-daily` runs from the GitHub Actions runs API payload.
+
+    The workflow writes the response of
+    `.../actions/workflows/runtime-daily.yml/runs?event=repository_dispatch`
+    here before the poll. Keeping the API call outside this script makes the
+    outcome logic testable with a recorded list.
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        raise LeagueWatchError(f"cannot read {path}: {type(exc).__name__}: {exc}") from exc
+    runs = payload.get("workflow_runs") if isinstance(payload, dict) else payload
+    if not isinstance(runs, list):
+        raise LeagueWatchError(f"{path} has no 'workflow_runs' list")
+    return [run for run in runs if isinstance(run, dict)]
+
+
+def _run_status(run: dict) -> str:
+    status = str(run.get("status") or "").strip().lower()
+    if status:
+        return status
+    return "completed" if run.get("conclusion") is not None else "queued"
+
+
+def dispatch_outcome(
+    batch: dict | None,
+    runs: list[dict] | None,
+    *,
+    now: datetime,
+    grace: timedelta = DISPATCH_GRACE,
+    slack: timedelta = DISPATCH_MATCH_SLACK,
+) -> str:
+    """Whether the runtime run dispatched for ``batch`` succeeded.
+
+    Returns one of:
+      ``none``    — there was no pending batch to check;
+      ``success`` — a matching run completed green, so the rows are handled;
+      ``pending`` — a matching run is queued/in progress, or no run is visible
+                    yet inside the grace window;
+      ``failed``  — every matching run completed non-green, or no matching run
+                    appeared after the grace window, so the batch is retried.
+    """
+    if not batch:
+        return "none"
+    dispatched_at = _parse_time(batch.get("dispatched_at"))
+    if dispatched_at is None:
+        return "failed"
+    horizon = dispatched_at - slack
+    relevant: list[dict] = []
+    for run in runs or []:
+        if not isinstance(run, dict):
+            continue
+        event = run.get("event")
+        if event not in (None, "", "repository_dispatch"):
+            continue
+        created = _parse_time(run.get("created_at"))
+        if created is None or created < horizon:
+            continue
+        relevant.append(run)
+    if any(
+        str(run.get("conclusion") or "").strip().lower() == "success"
+        for run in relevant
+    ):
+        return "success"
+    if any(_run_status(run) != "completed" for run in relevant):
+        return "pending"
+    if relevant:
+        return "failed"
+    if now - dispatched_at < grace:
+        return "pending"
+    return "failed"
+
+
+def _pending_snapshot(row: dict) -> dict:
+    return {field: row.get(field) for field in _PENDING_FIELDS}
+
+
+def retryable_rows(batch: dict | None, rows: list[dict], *, now: datetime) -> list[dict]:
+    """Rows from a failed batch that can still buy a run.
+
+    The current poll is authoritative when it still lists the video. A video
+    that has left the listing is retried only when its recorded start is still
+    in the future: a broadcast that has ended (or is no longer live) is not
+    worth another runtime run.
+    """
+    if not batch or not isinstance(batch.get("rows"), dict):
+        return []
+    by_key = {row["key"]: row for row in rows}
+    retry: list[dict] = []
+    for key, saved in batch["rows"].items():
+        current = by_key.get(key)
+        if current is not None:
+            if actionable([current]):
+                retry.append(current)
+            continue
+        if not isinstance(saved, dict):
+            continue
+        row = _pending_snapshot(saved)
+        row["key"] = str(saved.get("key") or key)
+        row["is_live_now"] = bool(saved.get("is_live_now"))
+        start = _parse_time(row.get("scheduled_start"))
+        if start is not None and start > now and not not_a_game_reason(row.get("title")):
+            retry.append(row)
+    return retry
+
+
+def _unique_rows(*groups: list[dict]) -> list[dict]:
+    seen: set[str] = set()
+    out: list[dict] = []
+    for group in groups:
+        for row in group:
+            key = row.get("key")
+            if key in seen:
+                continue
+            seen.add(key)
+            out.append(row)
+    return out
 
 
 def _materially_new(previous: dict | None, current: dict) -> bool:
@@ -433,6 +587,11 @@ def main() -> None:
         "and replays); same shape the poll produces",
     )
     parser.add_argument(
+        "--runtime-runs",
+        help="JSON file of recent runtime-daily runs (GitHub Actions runs API); "
+        "used to decide whether a previous dispatch failed and must be retried",
+    )
+    parser.add_argument(
         "--max-watch",
         type=int,
         default=DEFAULT_MAX_WATCH,
@@ -473,10 +632,51 @@ def main() -> None:
         state = load_state(Path(args.state)) if args.state else {"videos": {}}
         rows = video_rows(report)
         fresh = diff(state, rows)
-        triaged = actionable(fresh)
+        fresh_triaged = actionable(fresh)
+        pending_raw = state.get("pending_dispatches")
+        pending = (
+            [batch for batch in pending_raw if isinstance(batch, dict)]
+            if isinstance(pending_raw, list)
+            else []
+        )
+        runs: list[dict] | None = None
+        if args.runtime_runs:
+            runs = load_runtime_runs(Path(args.runtime_runs))
+        elif pending:
+            raise LeagueWatchError(
+                "state has a pending dispatch, but no --runtime-runs file was "
+                "given; refusing to guess whether the dispatched runtime run "
+                "succeeded"
+            )
+        kept_pending: list[dict] = []
+        retried: list[dict] = []
+        retry_attempts = 0
+        for batch in pending:
+            outcome = dispatch_outcome(batch, runs, now=moment)
+            if outcome == "success":
+                continue
+            if outcome == "pending":
+                kept_pending.append(batch)
+                continue
+            rows_to_retry = retryable_rows(batch, rows, now=moment)
+            if rows_to_retry:
+                retry_attempts = max(retry_attempts, int(batch.get("attempts") or 1))
+                retried.extend(rows_to_retry)
+        triaged = _unique_rows(fresh_triaged, retried)
+        pending_next = kept_pending
+        if triaged:
+            pending_next = kept_pending + [
+                {
+                    "dispatched_at": moment.isoformat(),
+                    "attempts": retry_attempts + 1 if retry_attempts else 1,
+                    "rows": {row["key"]: _pending_snapshot(row) for row in triaged},
+                }
+            ]
         updated = merge_state(
             state, rows, now=moment, retention_days=args.retention_days
         )
+        if pending_next:
+            updated["pending_dispatches"] = pending_next
     except LeagueWatchError as exc:
         print(f"FAIL: league_watch: {exc}", file=sys.stderr)
         sys.exit(1)
@@ -496,6 +696,7 @@ def main() -> None:
         "recorded_at": moment.isoformat(),
         "run_id": run_id,
         "new_rows": len(triaged),
+        "retried_rows": len(retried),
         "observations": len(fresh),
         "videos": len(rows),
         "ledger_rows": written,
@@ -518,6 +719,13 @@ def main() -> None:
             }
             for row in triaged
         ],
+        "pending_dispatches": [
+            {
+                "dispatched_at": batch.get("dispatched_at"),
+                "attempts": batch.get("attempts"),
+            }
+            for batch in pending_next
+        ],
     }
     if args.report and not args.dry_run:
         report_path = Path(args.report)
@@ -525,13 +733,17 @@ def main() -> None:
         report_path.write_text(json.dumps(detail, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
     channels = len(report.get("channels") or [])
+    retry_note = (
+        f" ({len(retried)} retried after a failed dispatch)" if retried else ""
+    )
     reason = (
-        f"{len(triaged)} new broadcast(s) worth a run, "
+        f"{len(triaged)} broadcast(s) worth a run{retry_note}, "
         f"{len(fresh)} new row(s) seen, across {channels} watched channel(s); "
         f"{len(rows)} video(s) observed"
     )
     # stdout is the payload: exactly the lines `>> $GITHUB_OUTPUT` will consume.
     print(f"new_rows={len(triaged)}")
+    print(f"retried_rows={len(retried)}")
     print(f"observations={len(fresh)}")
     print(f"videos={len(rows)}")
     print(f"reason={_output_safe(reason)}")

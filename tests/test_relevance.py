@@ -14,6 +14,7 @@ that was observed and not one imagined.
 from __future__ import annotations
 
 import json
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -118,10 +119,37 @@ class TestRecognisesRealStreams:
             "FIBA Women’s World Cup Qualifier",
             "easyCredit BBL: ratiopharm Ulm vs ALBA",
             "Vechta vs Braunschweig - Live",
+            "LIVE 🔴 NBA Christmas Game 🏀🎄 San Antonio Spurs @ New York Knicks",
         ],
     )
     def test_real_titles_pass(self, title):
         assert looks_like_basketball(title, "some channel") is True
+
+    @pytest.mark.parametrize(
+        "title",
+        [
+            "Atlanta Hawks vs Boston Celtics",
+            "Brooklyn Nets vs Charlotte Hornets",
+            "Chicago Bulls vs Cleveland Cavaliers",
+            "Dallas Mavericks vs Denver Nuggets",
+            "Detroit Pistons vs Golden State Warriors",
+            "Houston Rockets vs Indiana Pacers",
+            "LA Clippers vs Los Angeles Lakers",
+            "Memphis Grizzlies vs Miami Heat",
+            "Milwaukee Bucks vs Minnesota Timberwolves",
+            "New Orleans Pelicans vs New York Knicks",
+            "Oklahoma City Thunder vs Orlando Magic",
+            "Philadelphia 76ers vs Phoenix Suns",
+            "Portland Trail Blazers vs Sacramento Kings",
+            "San Antonio Spurs vs Toronto Raptors",
+            "Utah Jazz vs Washington Wizards",
+            "Cavs vs Mavs",
+            "Sixers vs Wolves",
+            "Blazers vs Knicks",
+        ],
+    )
+    def test_nba_team_names_work_without_the_nba_token(self, title):
+        assert looks_like_basketball(title, "Sky Sport DE") is True
 
     def test_channel_alone_is_enough(self):
         assert looks_like_basketball("Game 12", "ALBA BERLIN") is True
@@ -199,6 +227,40 @@ class TestWiringIntoClassifyStream:
         )
         # It may still be rejected downstream for other reasons, but not for
         # relevance — which is the property that matters.
+        assert REASON_IRRELEVANT not in reason
+
+    def test_handle_less_watch_url_with_nba_team_names_only_is_scheduled(self):
+        decision, reason = classify_stream(
+            {
+                "url": "https://www.youtube.com/watch?v=-g55yXOdkpk",
+                "title": "San Antonio Spurs @ New York Knicks",
+                "channel": "Sky Sport DE",
+                "live_broadcast_content": "upcoming",
+                "scheduled_start": "2026-12-25T16:55:00+00:00",
+            },
+            now=datetime(2026, 12, 25, 12, 0, tzinfo=timezone.utc),
+        )
+        assert decision == "SCHEDULED"
+        assert REASON_IRRELEVANT not in reason
+
+    def test_sky_sport_nba_watch_url_passes_relevance_and_is_scheduled(self):
+        """Real regression from 2026-12-25: a free Sky Sport NBA game on YouTube.
+
+        The handle-less watch URL is judged by relevance; before `nba` was in
+        the vocabulary, the title and channel "Sky Sport DE" were both refused
+        as not basketball and the game was dropped before any check ran.
+        """
+        decision, reason = classify_stream(
+            {
+                "url": "https://www.youtube.com/watch?v=-g55yXOdkpk",
+                "title": "LIVE 🔴 NBA Christmas Game 🏀🎄 San Antonio Spurs @ New York Knicks",
+                "channel": "Sky Sport DE",
+                "live_broadcast_content": "upcoming",
+                "scheduled_start": "2026-12-25T16:55:00+00:00",
+            },
+            now=datetime(2026, 12, 25, 12, 0, tzinfo=timezone.utc),
+        )
+        assert decision == "SCHEDULED"
         assert REASON_IRRELEVANT not in reason
 
     def test_an_approved_channel_is_never_second_guessed(self):

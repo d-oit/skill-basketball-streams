@@ -13,7 +13,7 @@ name: league-watch
 # played game permanently. The event could never be created.
 #
 # This is the second pair of eyes, and it is deliberately cheap:
-#   * `scripts/league_watch.py` fetches RSS, the `/streams` tab and up to six
+#   * `scripts/league_watch.py` fetches RSS, the `/streams` tab and up to twelve
 #     watch pages per flagged channel — a handful of `urllib` calls, no search
 #     API, no model.
 #   * It compares the poll against the state it keeps on the `telemetry` branch
@@ -38,6 +38,10 @@ name: league-watch
 # Failure ordering matters. The state is committed **after** the dispatch, so a
 # dispatch that fails leaves the baseline where it was and the next pass tries
 # again; the opposite order would mark the row as seen and lose it silently.
+# A dispatch that was accepted but whose runtime run then failed is retried:
+# the committed state keeps the batch in `pending_dispatches`, and the next
+# pass reads the recent runtime-daily dispatch runs (`actions: read` below) and
+# offers the batch again when that run did not succeed.
 
 on:
   schedule:
@@ -46,6 +50,7 @@ on:
 
 permissions:
   contents: write
+  actions: read
 
 jobs:
   league-watch:
@@ -54,6 +59,7 @@ jobs:
     timeout-minutes: 10
     permissions:
       contents: write
+      actions: read
     # The `telemetry` branch has three other writers in `runtime-daily.yml`. One
     # branch, one writer at a time: `queue: max` because the default `queue:
     # single` *cancels* a pending job in the group, and a cancelled watch pass is
@@ -80,6 +86,17 @@ jobs:
           fi
           mkdir -p .tmp/telemetry
 
+      # A dispatch only proves GitHub accepted the event, not that the runtime
+      # succeeded. Read recent runtime-daily dispatch runs so the poll can tell
+      # a green run from a failed one and retry the rows of a failed dispatch.
+      - name: Read recent runtime-daily dispatch runs
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p .tmp
+          gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/runtime-daily.yml/runs?event=repository_dispatch&per_page=30" \
+            > .tmp/runtime-runs.json
+
       # Exit 1 is a real fault, not a quiet day: no watched channel answered on
       # any surface, or the config flags no channel at all. The step is left to
       # fail — a `|| true` here would turn "the fetches all failed" into "nothing
@@ -93,6 +110,7 @@ jobs:
             --out .tmp/telemetry/league-watch-state.json \
             --ledger .tmp/telemetry/candidates.jsonl \
             --report .tmp/league-watch-report.json \
+            --runtime-runs .tmp/runtime-runs.json \
             --now "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
             >> "$GITHUB_OUTPUT"
 
@@ -100,7 +118,7 @@ jobs:
       # expression. Both comparisons are needed: `''` is what an output looks
       # like when the step never ran, and dispatching on it would spend a full
       # run's quota on a wiring mistake.
-      - name: Dispatch the runtime when a channel published something new
+      - name: Dispatch the runtime when a channel published something new or a prior dispatch failed
         if: steps.watch.outputs.new_rows != '0' && steps.watch.outputs.new_rows != ''
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -137,6 +155,7 @@ jobs:
         if: always()
         env:
           NEW_ROWS: ${{ steps.watch.outputs.new_rows }}
+          RETRIED_ROWS: ${{ steps.watch.outputs.retried_rows }}
           OBSERVATIONS: ${{ steps.watch.outputs.observations }}
           REASON: ${{ steps.watch.outputs.reason }}
           # Informational only — never a second decision. The dispatched run
@@ -148,7 +167,8 @@ jobs:
             echo ""
             echo "| Metric | Value |"
             echo "|---|---|"
-            echo "| New broadcasts (dispatched on) | ${NEW_ROWS:-n/a} |"
+            echo "| Broadcasts dispatched on (new + retried) | ${NEW_ROWS:-n/a} |"
+            echo "| Retried after a failed dispatch | ${RETRIED_ROWS:-0} |"
             echo "| New observations (recorded, not dispatched on) | ${OBSERVATIONS:-n/a} |"
             echo "| Result | ${REASON:-the poll did not produce an answer} |"
             echo "| Watched channels | \`config/youtube-live-queries.json\` entries with \`\"watch\": true\` |"

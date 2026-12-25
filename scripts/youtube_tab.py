@@ -75,6 +75,7 @@ CHANNEL_IDS = {
     "basketliga": "UCT3PGkIHb_jd6Nr8dmQGUMQ",
     "euroleaguewomen": "UChsN13M_uLLQQ8lFewoXxzA",
     "eastasiasuperleague": "UCE--r0UnH4KFVBtFVHN5jeA",
+    "skysportde": "UCuOwl-VgqBHOzR8hWnonBcA",
 }
 
 BROWSE_ID_RE = re.compile(r'"browseId":"(UC[\w-]{22})"')

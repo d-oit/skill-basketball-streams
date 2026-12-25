@@ -21,9 +21,10 @@ the same checks.
 - No mention of paywall, subscription, or payment
 - No keywords: "Abo", "kostenpflichtig", "pay-per-view", "subscription"
 - Sporteurope.TV NBBL/JBBL games are covered by the current 2025/26–2026/27 no-paywall agreement
+- Sky Sport: an official Sky Sport page, article or stream listing states that this exact game is free (`kostenlos`, `kostenloser Stream`, `ohne Abo`, `free`) with matching teams and date
 
 **Fail criteria**:
-- Mentions "Sky", "Prime" (unless Dyn Sport Mix free tier), or a DAZN game that is not stated free to watch (DAZN is per game, see the DAZN row of the approved tiers)
+- A Sky/WOW or general Prime stream (Prime: Dyn Sport Mix free tier only) or a DAZN game that is not stated free to watch for that exact game — Sky Sport and DAZN are per game, never per platform, so a paid game fails even though the domain is approved
 - Requires registration/payment before viewing
 - YouTube stream is members-only or otherwise paywalled
 - Contains pricing information
@@ -42,6 +43,25 @@ the league's published free-YouTube policy at
 Only this combination establishes Check 1 for a PGE Basket Liga game; an absent,
 ambiguous or Polsat listing fails Check 1. Still verify a real live/upcoming
 broadcast on `@basketliga` separately under Checks 2, 3, 6 and 7.
+
+### Sky Sport — selected free games only
+
+Sky Sport is a paid broadcaster with selected free games. **Do not reject a
+game just because the broadcaster is Sky, and do not accept it just because it
+is on Sky Sport.** Verify the exact game on `sport.sky.de` / `skysport.de`, the
+official Sky Sport YouTube channel `@SkySportDE`, or the official Sky Sport app
+listing:
+
+- Pass Check 1 only when an official Sky Sport page, article or stream listing
+  states that this exact game is free (`kostenlos`, `kostenloser Stream`, `ohne
+  Abo`, `free`) and names the matching teams and date.
+- Reject a paid Sky/WOW game, a page that offers only a subscription or package,
+  and any Sky game with no game-specific free statement.
+- Verified 2026-12-25: San Antonio Spurs @ New York Knicks (NBA Christmas Game,
+  tip-off 18:00 CET, stream from 17:55 CET / 16:55 UTC) was free on the Sky
+  Sport YouTube channel (`@SkySportDE`, `watch?v=-g55yXOdkpk`), on
+  `skysport.de` and in the Sky Sport app with no subscription; the other NBA
+  games that night were paid.
 
 ## Check 2: Live Content (check id: `liveContent`)
 
@@ -87,8 +107,8 @@ broadcast on `@basketliga` separately under Checks 2, 3, 6 and 7.
 **Purpose**: Prevent non-basketball content from being added.
 
 **Pass criteria**:
-- Mentions: basketball, BBL, EuroLeague, Basketball Champions League, FIBA
-- Mentions specific BBL or EuroLeague team names
+- Mentions: basketball, BBL, EuroLeague, Basketball Champions League, FIBA, NBA
+- Mentions specific BBL, EuroLeague or NBA team names
 
 **Fail criteria**:
 - Other sports: Fußball, Handball, Eishockey, Tennis, Volleyball
