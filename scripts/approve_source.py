@@ -115,7 +115,9 @@ def _validate(candidate: dict) -> str | None:
     direct = str(candidate.get("directLink") or "")
     if urlparse(direct).scheme != "https" or not _host(direct):
         return "directLink is not an https URL"
-    evidence = candidate.get("evidence") or {}
+    evidence = candidate.get("evidence")
+    if not isinstance(evidence, dict):
+        return "evidence must be an object"
     if evidence.get("free_confirmed") is not True:
         return "free access is not confirmed"
     if evidence.get("live_confirmed") is not True:
@@ -236,8 +238,10 @@ def approve(root: Path, candidates: list[dict], *, dry_run: bool,
             continue
         if host in YOUTUBE_HOSTS:
             parts = [p for p in urlparse(direct).path.split("/") if p]
-            handle = str(candidate.get("channel_handle") or "").strip() or (parts[0] if parts and parts[0].startswith("@") else "")
-            if not HANDLE_RE.match(handle):
+            claimed = str(candidate.get("channel_handle") or "").strip() or (parts[0] if parts and parts[0].startswith("@") else "")
+            normalised = normalise_handle(claimed)
+            handle = f"@{normalised}" if normalised else ""
+            if HANDLE_RE.fullmatch(handle) is None:
                 print(f"FAIL: approve_source: {direct}: no explicit channel handle", file=sys.stderr)
                 continue
             if handle.lower() in handles:

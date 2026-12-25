@@ -265,6 +265,13 @@ def test_youtube_without_handle_is_refused(repo):
     assert mod.approve(repo, [_candidate("https://youtu.be/abc")], dry_run=False) == []
 
 
+def test_normalized_handle_from_extraction_can_be_approved(repo, regional_setup):
+    """Extraction canonicalizes handles without @; approval must accept its own output."""
+    candidate = regional_candidate()
+    candidate["channel_handle"] = "exampleofficial"
+    assert mod.approve(repo, [candidate], dry_run=True, regional_evidence=regional_setup) == ["@exampleofficial"]
+
+
 def test_idempotent(repo, regional_setup):
     cand = [regional_candidate()]
     mod.approve(repo, cand, dry_run=False, regional_evidence=regional_setup)
@@ -330,6 +337,12 @@ def test_wrong_publisher_is_not_approved_by_claimed_handle(repo, monkeypatch):
     assert mod.approve(repo, [_candidate(scope["probe_url"], channel_handle="@newofficial")],
                        dry_run=False,
                        regional_evidence={"records": [observation]}) == []
+
+
+@pytest.mark.parametrize("malformed", [[], "not-an-object", 1, True])
+def test_non_object_candidate_evidence_is_refused(repo, regional_setup, malformed):
+    candidate = regional_candidate(evidence=malformed)
+    assert mod.approve(repo, [candidate], dry_run=True, regional_evidence=regional_setup) == []
 
 
 def test_candidate_timestamp_requires_utc(repo, regional_setup):

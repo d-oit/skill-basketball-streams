@@ -333,6 +333,8 @@ def assert_data(value: dict, scope: dict, body: str | None, *,
     target = video_url(url)
     from source_probes import player_response
     player = player_response(body).get("videoDetails", {})
+    if not isinstance(player, dict):
+        player = {}
     if expected == "ok" and (target is None or target[0] != "video"
                              or player.get("videoId") != target[1]):
         return failure("mismatch", "response-video-does-not-match-observed-url")

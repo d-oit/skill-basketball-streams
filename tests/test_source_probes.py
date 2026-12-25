@@ -115,6 +115,30 @@ def test_missing_or_conflicting_owner_handle_is_not_promoted_by_channel_id():
     assert probes.public_metadata(body, scope()).playable is False
 
 
+@pytest.mark.parametrize("field", [
+    "videoDetails", "playabilityStatus", "streamingData", "microformat",
+])
+def test_malformed_nested_provider_objects_do_not_crash_or_admit(field):
+    player = probes.player_response(page())
+    player[field] = []
+    body = "ytInitialPlayerResponse = " + json.dumps(player) + ";</script>"
+    projection = probes.public_projection(body, scope())
+    result = probes.public_metadata(projection, scope())
+    assert not (result.playable and result.has_player)
+    assert probes.public_projection(projection, scope()) == projection
+
+
+def test_malformed_microformat_renderer_does_not_crash_or_admit():
+    player = probes.player_response(page())
+    player["microformat"]["playerMicroformatRenderer"] = []
+    body = "ytInitialPlayerResponse = " + json.dumps(player) + ";</script>"
+    projection = probes.public_projection(body, scope())
+    result = probes.public_metadata(projection, scope())
+    assert result.playable is False
+    assert result.reason == "publisher-identity-unproven"
+    assert probes.public_projection(projection, scope()) == projection
+
+
 def test_oversized_public_projection_is_rejected():
     player = probes.player_response(page())
     player["videoDetails"]["title"] = "x" * 140_000

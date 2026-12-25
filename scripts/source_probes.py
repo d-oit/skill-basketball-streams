@@ -26,6 +26,16 @@ class ProviderMetadata:
     reason: str
 
 
+def _object(value: object) -> dict:
+    """Provider JSON is untrusted; a wrong container type is absent data."""
+    return value if isinstance(value, dict) else {}
+
+
+def _renderer(player: dict) -> dict:
+    microformat = _object(player.get("microformat"))
+    return _object(microformat.get("playerMicroformatRenderer"))
+
+
 def player_response(body: str) -> dict:
     match = re.search(r"\bytInitialPlayerResponse\s*=\s*", body)
     if match is None:
@@ -40,7 +50,7 @@ def player_response(body: str) -> dict:
 def youtube_handle(body: str) -> str | None:
     """Return a consistent owner handle declared by the public player."""
     player = player_response(body)
-    micro = player.get("microformat", {}).get("playerMicroformatRenderer", {})
+    micro = _renderer(player)
     handles = set()
     for value in (player.get("vanityChannelUrl"), micro.get("ownerProfileUrl")):
         if not isinstance(value, str):
@@ -68,13 +78,13 @@ def public_projection(body: str, scope: dict | None = None) -> str:
     player = player_response(body)
     if not player:
         return ""
-    details = player.get("videoDetails", {})
+    details = _object(player.get("videoDetails"))
     video = {key: details[key] for key in (
         "videoId", "channelId", "title", "author", "isLiveContent",
         "isUpcoming", "isLive",
     ) if isinstance(details.get(key), (str, bool))}
-    status = player.get("playabilityStatus", {})
-    micro = player.get("microformat", {}).get("playerMicroformatRenderer", {})
+    status = _object(player.get("playabilityStatus"))
+    micro = _renderer(player)
     countries = micro.get("availableCountries")
     micro_projection = {}
     if isinstance(countries, list):
@@ -85,6 +95,7 @@ def public_projection(body: str, scope: dict | None = None) -> str:
     if isinstance(micro.get("publishDate"), str):
         micro_projection["publishDate"] = micro["publishDate"]
     handle = youtube_handle(body)
+    streaming = _object(player.get("streamingData"))
     metadata = {
         "videoDetails": video,
         "playabilityStatus": {
@@ -95,13 +106,12 @@ def public_projection(body: str, scope: dict | None = None) -> str:
         # Presence/absence only: adaptive stream URLs and signatures are not kept.
         "streamingData": {
             **{key: [{}] for key in ("formats", "adaptiveFormats")
-               if isinstance(player.get("streamingData", {}).get(key), list)
-               and bool(player["streamingData"][key])},
+               if isinstance(streaming.get(key), list) and bool(streaming[key])},
             # Keep only the presence of the player manifest; never its signed URL.
             **({"hlsManifestUrl": True}
-               if player.get("streamingData", {}).get("hlsManifestUrl") is True
-               or (isinstance(player.get("streamingData", {}).get("hlsManifestUrl"), str)
-                   and player["streamingData"]["hlsManifestUrl"]) else {}),
+               if streaming.get("hlsManifestUrl") is True
+               or (isinstance(streaming.get("hlsManifestUrl"), str)
+                   and streaming["hlsManifestUrl"]) else {}),
         },
         **({"microformat": {"playerMicroformatRenderer": {
             **micro_projection,
@@ -115,7 +125,7 @@ def youtube_metadata(body: str, scope: dict) -> ProviderMetadata:
     player = player_response(body)
     if not player:
         return ProviderMetadata("", False, False, False, "public-player-response-required")
-    details = player.get("videoDetails", {})
+    details = _object(player.get("videoDetails"))
     publisher = str(details.get("channelId") or "")
     expected = str(scope.get("channel_id") or "")
     handle = youtube_handle(body)
@@ -125,23 +135,23 @@ def youtube_metadata(body: str, scope: dict) -> ProviderMetadata:
         return ProviderMetadata(publisher, False, False, False, "wrong-publisher")
     if handle and handle != expected_handle:
         return ProviderMetadata(publisher, False, False, False, "wrong-publisher")
-    playability = str(player.get("playabilityStatus", {}).get("status") or "")
+    playability = str(_object(player.get("playabilityStatus")).get("status") or "")
     if playability != "OK":
         # Provider errors often omit ownership. They are only a negative for
         # the exact URL, never a verdict about the whole channel or region.
         reason = "provider-playback-restriction" if playability else "provider-playability-unproven"
         return ProviderMetadata(publisher, False, False, False, reason)
-    micro = player.get("microformat", {}).get("playerMicroformatRenderer", {})
+    micro = _renderer(player)
     countries = micro.get("availableCountries")
     if isinstance(countries, list) and "DE" not in {str(value).upper() for value in countries}:
         return ProviderMetadata(publisher, False, False, False, "unavailable-in-germany")
     # `public_projection` carries presence only; raw media URLs are accepted
     # here solely to derive that marker, never copied into the observation.
+    streaming = _object(player.get("streamingData"))
     has_player = any(
-        isinstance(player.get("streamingData", {}).get(key), list)
-        and bool(player["streamingData"][key])
+        isinstance(streaming.get(key), list) and bool(streaming[key])
         for key in ("formats", "adaptiveFormats")
-    ) or bool(player.get("streamingData", {}).get("hlsManifestUrl"))
+    ) or bool(streaming.get("hlsManifestUrl"))
     if not publisher or publisher != expected or handle != expected_handle:
         return ProviderMetadata(publisher, False, has_player, False, "publisher-identity-unproven")
     # Reuse the product's existing conjunction rather than inventing "live"
