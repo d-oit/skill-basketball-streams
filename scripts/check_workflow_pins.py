@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""check_workflow_pins.py — a workflow may not run a remote script it did not pin.
+"""check_workflow_pins.py — remote workflow dependencies must be immutable.
 
 Why this exists. `.github/workflows/verify.yml` installed the harness with
 
@@ -20,6 +20,9 @@ rather than in a `run:` block. This check holds the boundary.
 
 Rules, deliberately narrow so the signal stays trustworthy:
 
+* An external action or reusable workflow in `uses:` must name a 40-hex commit.
+  Tags are mutable and short SHAs are ambiguous. Local actions and reusable
+  workflows whose reference starts with `./` remain valid.
 * A `raw.githubusercontent.com` URL must name a 40-hex commit. A branch, a tag,
   `HEAD` or `latest` are all mutable: a tag can be moved, and the point of a pin
   is that the bytes cannot change without changing the pin.
@@ -34,7 +37,7 @@ Usage:
 
 Exit codes:
     0  every remote reference is immutable, digest-checked and not piped to a shell
-    1  at least one workflow runs or trusts a mutable remote script
+    1  at least one workflow runs or trusts a mutable remote dependency
     2  USAGE — the workflow directory is missing
 """
 from __future__ import annotations
@@ -51,6 +54,13 @@ PIPE_TO_INTERPRETER = re.compile(
 DIGEST_CHECK = re.compile(r"\b(?:sha256sum|shasum\s+-a\s+256)\b")
 SCRIPT_SUFFIXES = (".sh", ".bash", ".py", ".pl", ".rb")
 COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
+USES_REF = re.compile(
+    r"^(?P<indent> *)(?:- +)?uses: *"
+    r"(?P<ref>\"[^\"]+\"|'[^']+'|[^ \t#]+)"
+)
+STEP_START = re.compile(r"^(?P<indent> *)- +")
+STEP_NAME = re.compile(r"^ *- +name:(?P<name>.*)$")
+BLOCK_SCALAR = re.compile(r":\s*[|>][0-9+-]*\s*$")
 TRAILING_PUNCTUATION = ".,;:)]}\\\"'`"
 
 
@@ -79,6 +89,55 @@ def find_remote_urls(text: str) -> list[tuple[int, str]]:
     for number, line in enumerate(text.splitlines(), 1):
         for match in RAW_URL.finditer(_strip_comment(line)):
             found.append((number, match.group(0).rstrip(TRAILING_PUNCTUATION)))
+    return found
+
+
+def _unquote(value: str) -> str:
+    value = value.strip()
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+        return value[1:-1]
+    return value
+
+
+def find_uses_refs(text: str) -> list[tuple[int, str, str]]:
+    """External and local `uses:` references with line and step context."""
+    found: list[tuple[int, str, str]] = []
+    step_indent: int | None = None
+    step_name = ""
+    block_indent: int | None = None
+    for number, raw in enumerate(text.splitlines(), 1):
+        if not raw.strip():
+            continue
+        indent = len(raw) - len(raw.lstrip(" "))
+        if block_indent is not None:
+            if indent > block_indent:
+                continue
+            block_indent = None
+        line = _strip_comment(raw)
+        if not line.strip():
+            continue
+        if BLOCK_SCALAR.search(line):
+            block_indent = indent
+            continue
+        step = STEP_START.match(line)
+        if step:
+            current_indent = len(step.group("indent"))
+            if step_indent is None or current_indent <= step_indent:
+                step_indent = current_indent
+                step_name = ""
+            name = STEP_NAME.match(line)
+            if name:
+                step_name = _unquote(name.group("name"))
+        uses = USES_REF.match(line)
+        if not uses:
+            continue
+        uses_indent = len(uses.group("indent"))
+        same_step = step is not None and len(step.group("indent")) == uses_indent
+        if same_step or (step_indent is not None and uses_indent > step_indent):
+            context = f"step {step_name!r}" if step_name else "unnamed step"
+        else:
+            context = "job reusable workflow"
+        found.append((number, context, _unquote(uses.group("ref"))))
     return found
 
 
@@ -155,6 +214,24 @@ def check_file(path: Path) -> list[str]:
             f"{path.name}: fetches a remote script but never checks a SHA-256 "
             "digest of it — the download is trusted without being compared"
         )
+    for number, context, ref in find_uses_refs(text):
+        if ref.startswith("./"):
+            continue
+        target, separator, version = ref.rpartition("@")
+        if separator and target and COMMIT_SHA.fullmatch(version):
+            continue
+        location = f"{path.name}:{number}: {context} ({ref})"
+        if separator and target:
+            kind = "ambiguous" if re.fullmatch(r"[0-9a-f]+", version) else "mutable"
+            problems.append(
+                f"{location}: {kind} ref {version!r} — pin the full 40-hex "
+                "commit instead"
+            )
+        else:
+            problems.append(
+                f"{location}: external actions and reusable workflows must use "
+                "owner/repo/path@<40-hex commit>; local references start with ./"
+            )
     return problems
 
 
@@ -167,7 +244,7 @@ def workflow_files(directory: Path) -> list[Path]:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Fail when a workflow runs a remote script it did not pin.",
+        description="Fail when a workflow has a mutable remote dependency.",
     )
     parser.add_argument("--root", default=".")
     parser.add_argument("--workflows", default=None)
@@ -189,16 +266,15 @@ def main() -> None:
         for problem in problems:
             print(f"FAIL: check_workflow_pins: {problem}", file=sys.stderr)
         print(
-            "FAIL: check_workflow_pins: a workflow may not fetch a script from a "
-            "branch, tag or `latest`, nor pipe one into a shell. Pin a 40-hex "
-            "commit and check its digest, or install through a committed script "
-            "that carries both",
+            "FAIL: check_workflow_pins: remote scripts and external action or "
+            "reusable workflow references must be immutable. Pin full 40-hex "
+            "commits, check script digests, and never pipe a download into a shell",
             file=sys.stderr,
         )
         sys.exit(1)
     print(
-        f"OK: check_workflow_pins: {checked} workflow(s) run only pinned, "
-        "digest-checked remote scripts"
+        f"OK: check_workflow_pins: {checked} workflow(s) have immutable remote "
+        "scripts and uses references"
     )
     sys.exit(0)
 

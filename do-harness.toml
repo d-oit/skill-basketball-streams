@@ -255,7 +255,9 @@ name = "workflow-pins"
 # `curl .../main/scripts/install.sh | sh -s -- --version v0.4.7`: `main` is a
 # branch and the pin named only the binary, so the installer that ran first was
 # unpinned and unchecked. A mutable ref, a `| sh` pipeline, or a fetched script
-# with no SHA-256 comparison now fails here and in `validate.yml`.
+# with no SHA-256 comparison now fails here and in `validate.yml`. The same gate
+# rejects tags and short SHAs in external action and reusable workflow `uses:`
+# references; full commits and local `./` references pass.
 argv = ["python3", "scripts/check_workflow_pins.py", "--root", "."]
 when-changed = [
   ".github/workflows/**",

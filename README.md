@@ -131,6 +131,7 @@ scripts/
   ├── gh_issue.py                     The shared create-or-comment filer, deduped by a required title marker; never invokes gh on a quiet day.
   ├── team_tokens.py                  Shared club-name folding/matching (diacritics, short vs long names) for the dedupe planner and the game anchor.
   ├── check_workflow_refs.py          Every repo path a workflow names must exist — a step can no longer no-op on a missing file.
+  ├── check_workflow_pins.py          Remote scripts and external action/reusable workflow references must be immutable; local `./` references stay valid.
   ├── replay_ci.py                    Replays a workflow's steps against a clean copy, with CI's env vars; never runs a calendar-writing step.
   ├── calendar_config.py              Reads config/calendar.json with the BASKETBALL_CALENDAR_ID override.
   ├── color_mapping.py                Pure function for mapping league/event-type to Google Calendar colorId.
@@ -152,6 +153,7 @@ tests/
   ├── test_transcripts.py             Transcript capture + --transcripts grading path.
   ├── test_capture_gemini.py          The ladder's rung 1: error taxonomy, Lite-first ranking, failover (offline).
   ├── test_check_workflow_refs.py      The workflow-reference gate, its false-positive traps, and the pre-fix step it must reject.
+  ├── test_check_workflow_pins.py      Immutable remote scripts and `uses:` references: tags/short SHAs fail; full commits and local paths pass.
   ├── test_replay_ci.py              Fresh-checkout replay: clean-copy exclusions, credential stripping, denied steps never run.
   ├── test_self_improve_loop.py        Audit verdict → synthesised case → capture → graded, end to end and offline.
   ├── test_write_mode.py              The calendar write switch: the decision matrix, the $GITHUB_OUTPUT contract, and the cron wiring that must not re-derive it.

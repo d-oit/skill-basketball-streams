@@ -23,6 +23,7 @@ from scripts.check_workflow_pins import (
     find_digest_checks,
     find_pipes,
     find_remote_urls,
+    find_uses_refs,
     logical_lines,
     workflow_files,
 )
@@ -89,6 +90,45 @@ class TestFindRemoteUrls:
 
     def test_a_non_raw_github_url_is_not_a_script_fetch(self):
         assert find_remote_urls("uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262") == []
+
+
+class TestFindUsesRefs:
+    def test_step_and_job_references_include_context(self):
+        text = """\
+jobs:
+  action:
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+  reusable:
+    uses: octo/repo/.github/workflows/ci.yml@main
+"""
+        assert find_uses_refs(text) == [
+            (5, "step 'Checkout'", "actions/checkout@v4"),
+            (7, "job reusable workflow", "octo/repo/.github/workflows/ci.yml@main"),
+        ]
+
+    def test_unnamed_and_quoted_steps_are_found(self):
+        text = """\
+steps:
+  - uses: actions/checkout@v4
+  - name: 'Setup Python'
+    uses: 'actions/setup-python@v5'
+"""
+        assert find_uses_refs(text) == [
+            (2, "unnamed step", "actions/checkout@v4"),
+            (4, "step 'Setup Python'", "actions/setup-python@v5"),
+        ]
+
+    def test_a_run_block_cannot_invent_a_uses_reference(self):
+        text = """\
+steps:
+  - name: Script
+    run: |
+      uses: actions/checkout@v4
+      echo done
+"""
+        assert find_uses_refs(text) == []
 
 
 class TestLogicalLines:
@@ -160,6 +200,71 @@ class TestCheckFile:
         assert len(problems) == 1
         assert "SHA-256" in problems[0]
 
+    def test_an_action_tag_fails_with_file_and_step(self, tmp_path):
+        workflow = tmp_path / "action.yml"
+        workflow.write_text(
+            "jobs:\n"
+            "  test:\n"
+            "    steps:\n"
+            "      - name: Checkout\n"
+            "        uses: actions/checkout@v4\n",
+            encoding="utf-8",
+        )
+        problems = check_file(workflow)
+        assert len(problems) == 1
+        assert "action.yml:5" in problems[0]
+        assert "step 'Checkout'" in problems[0]
+        assert "actions/checkout@v4" in problems[0]
+        assert "mutable ref 'v4'" in problems[0]
+
+    def test_a_short_action_sha_fails(self, tmp_path):
+        workflow = tmp_path / "short.yml"
+        workflow.write_text(
+            "steps:\n  - uses: actions/checkout@11d5960a\n", encoding="utf-8"
+        )
+        problems = check_file(workflow)
+        assert len(problems) == 1
+        assert "ambiguous ref '11d5960a'" in problems[0]
+        assert "full 40-hex commit" in problems[0]
+
+    def test_a_reusable_workflow_tag_fails(self, tmp_path):
+        workflow = tmp_path / "reusable.yml"
+        workflow.write_text(
+            "jobs:\n"
+            "  call:\n"
+            "    uses: octo/repo/.github/workflows/ci.yml@main\n",
+            encoding="utf-8",
+        )
+        problems = check_file(workflow)
+        assert len(problems) == 1
+        assert "job reusable workflow" in problems[0]
+        assert "mutable ref 'main'" in problems[0]
+
+    def test_full_commits_and_local_references_pass(self, tmp_path):
+        workflow = tmp_path / "clean.yml"
+        workflow.write_text(
+            "jobs:\n"
+            "  action:\n"
+            "    steps:\n"
+            f"      - uses: actions/checkout@{SHA}\n"
+            "      - uses: ./.github/actions/local\n"
+            "  reusable:\n"
+            f"    uses: octo/repo/.github/workflows/ci.yml@{SHA}\n"
+            "  local:\n"
+            "    uses: ./.github/workflows/local.yml\n",
+            encoding="utf-8",
+        )
+        assert check_file(workflow) == []
+
+    def test_an_external_reference_without_a_ref_fails(self, tmp_path):
+        workflow = tmp_path / "missing.yml"
+        workflow.write_text(
+            "steps:\n  - uses: actions/checkout\n", encoding="utf-8"
+        )
+        problems = check_file(workflow)
+        assert len(problems) == 1
+        assert "owner/repo/path@<40-hex commit>" in problems[0]
+
     def test_the_committed_install_script_is_not_a_remote_fetch(self, tmp_path):
         workflow = tmp_path / "verify.yml"
         workflow.write_text(
@@ -191,6 +296,12 @@ class TestCli:
     def test_this_repo_is_clean(self):
         result = _run("--root", ".")
         assert result.returncode == 0, result.stderr
+
+    def test_all_eight_committed_workflows_pass_the_pin_check(self):
+        paths = workflow_files(REPO_ROOT / ".github" / "workflows")
+        assert len(paths) == 8
+        for path in paths:
+            assert check_file(path) == [], path.name
 
     def test_every_workflow_file_is_discovered(self):
         found = [p.name for p in workflow_files(REPO_ROOT / ".github" / "workflows")]
