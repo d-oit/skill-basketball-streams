@@ -1,10 +1,10 @@
 {
   "audit": {
-    "inconclusive": 158,
-    "judged": 78,
+    "inconclusive": 159,
+    "judged": 79,
     "precision": 1.0,
-    "rows": 236,
-    "verified": 78,
+    "rows": 238,
+    "verified": 79,
     "wrong": 0
   },
   "derived": true,
@@ -252,7 +252,7 @@
     "observation_named": 30,
     "outcome_only_named": 59,
     "recall": 0.618,
-    "rows": 75137,
+    "rows": 75140,
     "unattributed_urls": 8598,
     "unique_games": 8753,
     "unverifiable": 34,
@@ -293,10 +293,10 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-25T12:29Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 236,
-    "candidates_rows": 75137,
+    "audit_rows": 238,
+    "candidates_rows": 75140,
     "fixtures_rows": 218
   },
   "trend": [
@@ -539,5 +539,5 @@
       "unique_games": 5
     }
   ],
-  "ts": "2026-12-25T12:29:21.502550+00:00"
+  "ts": "2026-12-25T12:41:04.474217+00:00"
 }
