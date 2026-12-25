@@ -476,8 +476,8 @@ Also triggerable via `workflow_dispatch` (with a `dry_run` input) and
 does one cheap thing: `scripts/league_watch.py` re-polls the channels flagged
 `"watch": true` in `config/youtube-live-queries.json` (`@legabasket`,
 `@basketliga`) and diffs the result against `league-watch-state.json` on the
-`telemetry` branch. RSS plus `/streams` plus up to six watch pages per handle;
-no search API and no model call.
+`telemetry` branch. RSS plus `/streams` plus up to twelve watch pages per handle
+(`Upcoming`/`LIVE` tab entries first); no search API and no model call.
 
 It exists because those two leagues publish late. Measured 2026-12-10:
 `@legabasket` created the Varese vs Maxima Roma broadcast (tip 11:30 CET) at

@@ -534,14 +534,24 @@ class TestCli:
                 f"https://www.youtube.com/@{row['handle']}/streams"
             )
 
-    def test_runtime_fetches_the_prebuilt_live_search_urls(self):
+    def test_runtime_starts_from_evidence_and_skips_boilerplate_live_urls(self):
+        """The prompt must not send the agent to fetch 56 URLs that return boilerplate.
+
+        Runs 2026-12-21 and 2026-12-24 timed out in `Run the skill` after the
+        old prompt required `webfetch` on every Live-filter results URL plus
+        every channel feed, while phase0-evidence.json already held the same
+        surfaces pre-read on the runner.
+        """
         workflow = (REPO_ROOT / ".github" / "workflows" / "runtime-daily.yml").read_text(
             encoding="utf-8"
         )
         assert "--queries-file config/youtube-live-queries.json" in workflow
         assert "--file .tmp/youtube-live-searches.json" in workflow
         prompt = workflow.lower()
-        assert "webfetch on every url in the attached youtube-live-searches.json" in prompt
+        assert (
+            "do not webfetch the live-filter `results` urls in the attached "
+            "youtube-live-searches.json" in prompt
+        )
         assert "never use generic websearch results to discover youtube streams" in prompt
         assert "--source-leads-out .tmp/source-leads.json" in workflow
         assert "source_learning.py record-leads" in workflow

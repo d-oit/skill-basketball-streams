@@ -22,11 +22,14 @@ contains only live-now and upcoming broadcasts. Build it with
 `build_live_search_url(query)` — never hand-assemble the URL.
 
 The daily GitHub workflow generates the query URLs from
-`config/youtube-live-queries.json`, attaches them to the runtime, and instructs
-it to call `webfetch` on every URL. Interactive runs use the `youtubeLiveSearch`
-tool. **Never use generic `webSearch` results or the YouTube Data API for stream
-discovery.** A YouTube results URL without the exact Live filter is not an
-acceptable search input.
+`config/youtube-live-queries.json` and attaches them to the runtime, but the
+agent starts from the runner's `phase0-evidence.json` instead: the Live-filter
+`results` URLs return boilerplate to a non-JS client, so the prompt tells the
+agent **not** to spend `webfetch` calls on them. It fetches a channel RSS or
+`/streams` URL only when the evidence file is missing or has no videos for that
+handle. Interactive runs use the `youtubeLiveSearch` tool. **Never use generic
+`webSearch` results or the YouTube Data API for stream discovery.** A YouTube
+results URL without the exact Live filter is not an acceptable search input.
 
 ## When the Live filter is blind: channel-tab discovery
 
@@ -37,9 +40,10 @@ server-rendered — `webfetch` them instead:
 
 1. **RSS feed** — `https://www.youtube.com/feeds/videos.xml?channel_id=<id>`
    (static XML: videoId + title + published for the 15 newest uploads).
-2. **`/streams` tab** — `https://www.youtube.com/@<handle>/streams` (the HTML
-   carries every listed `"videoId":"..."`; catches older placeholders that
-   fell out of the 15-item RSS window).
+2. **`/streams` tab** — `https://www.youtube.com/@<handle>/streams` (each
+   listed stream has a `lockupViewModel`: its video ID, title and a badge —
+   `Upcoming`, `LIVE`, or a duration for an aired VOD; catches placeholders
+   that fell out of the 15-item RSS window).
 3. **`watch` page per candidate** — `liveBroadcastDetails` carries `isLiveNow`
    plus an ISO `startTimestamp` for scheduled broadcasts (preferred), else the
    offline slate's `scheduledStartTime` epoch; the player title names the game
@@ -62,8 +66,8 @@ morning run — and the next run was ~16 hours later, so an Italian Sunday tip
 could be played before anything looked again. Those two channels are therefore
 flagged `"watch": true` in `config/youtube-live-queries.json`, and
 `.github/workflows/league-watch.yml` re-polls them at 12:30, 16:30 and 20:30 UTC
-through `scripts/league_watch.py` (RSS + `/streams` + up to six watch pages, no
-search API, no model). It diffs the poll against the state it keeps on the
+through `scripts/league_watch.py` (RSS + `/streams` + up to twelve watch pages,
+`Upcoming`/`LIVE` tab entries first, no search API, no model). It diffs the poll against the state it keeps on the
 `telemetry` branch and dispatches the full runtime only when a row appeared and
 is **actionable** — it carries `scheduled_start` or `is_live_now`, i.e. it could
 become a calendar event — or when either of those changed. A highlight, an
@@ -82,9 +86,10 @@ Measured 2026-11-12: the daily agent runtime (restricted to `webfetch` +
 `websearch`) got boilerplate from every Live-filter page and every `/streams`
 tab, and a 404 from all 7 channel RSS feeds — while the runner read the same
 surfaces with stdlib `urllib` seconds earlier. So the workflow pre-reads them
-on the runner (`run_daily.py --evidence-out .tmp/phase0-evidence.json`: newest
-videos per handle, newest-first, with up to 6 watch-page enrichments each)
-and attaches the file to the agent prompt. The agent starts from that file:
+on the runner (`run_daily.py --evidence-out .tmp/phase0-evidence.json`: each
+handle's RSS union `/streams` videos, with up to 12 watch-page enrichments
+prioritised to `Upcoming`/`LIVE` tab entries, then newest uploads) and attaches
+the file to the agent prompt. The agent starts from that file:
 Checks 1–5 against readable sources as usual, and the file's verbatim
 recorded evidence (URL, title, `scheduled_start`/`is_live_now`, `recorded_at`)
 is its Check 6/7 proof for exactly the URLs named there. A video whose

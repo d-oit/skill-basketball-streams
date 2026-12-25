@@ -88,9 +88,10 @@ class TestBuildPhase0Evidence:
         finally:
             run_daily._discover_youtube_tabs = orig_discover
         assert evidence["recorded_at"] == "2026-11-12T07:45:00+00:00"
-        assert seen["max_watch"] == 6, (
+        assert seen["max_watch"] == 12, (
             "placeholder videos need watch-page starts; IDs alone are what "
-            "kept ENBL games out of the calendar"
+            "kept ENBL games out of the calendar, and a full league round can "
+            "have more than six upcoming broadcasts"
         )
         (channel,) = evidence["youtube"]["channels"]
         assert channel["handle"] == "enbleague"

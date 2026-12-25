@@ -86,13 +86,17 @@ from pathlib import Path
 
 try:  # `python3 scripts/league_watch.py`
     from candidates import append_rows, normalise_row
+    from game_content import not_a_game_reason
     from youtube_tab import discover
 except ImportError:  # imported as a package module, e.g. scripts.league_watch
     from scripts.candidates import append_rows, normalise_row  # type: ignore[no-redef]
+    from scripts.game_content import not_a_game_reason  # type: ignore[no-redef]
     from scripts.youtube_tab import discover  # type: ignore[no-redef]
 
 DEFAULT_CONFIG = "config/youtube-live-queries.json"
-DEFAULT_MAX_WATCH = 6
+# Upcoming/live `/streams` entries are enriched first; twelve covers a full
+# round of `@basketliga` placeholders (11 upcoming at 2026-12-25) plus RSS.
+DEFAULT_MAX_WATCH = 12
 DEFAULT_RETENTION_DAYS = 14
 STATE_VERSION = 1
 # The backend name the ledger rows carry. A distinct name keeps this pass
@@ -296,15 +300,21 @@ def actionable(rows: list[dict]) -> list[dict]:
     """The subset a calendar event could be made from.
 
     A row earns a dispatch only when it carries `scheduled_start` or
-    `is_live_now`. Everything else on these channels is a highlight, an
-    interview or an already-aired VOD: `@basketliga` posts one after every
-    round, `@legabasket` posts reels all week. The runtime's live-only gate
-    rejects all of them before Check 1, so dispatching on them spends a full
-    model call to be told "not a live broadcast" — once per upload, for ever.
-    They are still observed (state and ledger), because the recall denominator
-    is about what the pipeline saw.
+    `is_live_now` and its title names a game. Everything else on these
+    channels is a highlight, an interview, a press conference (`@basketliga`
+    publishes one before every round) or an already-aired VOD: `@basketliga`
+    posts one after every round, `@legabasket` posts reels all week. The
+    runtime's live-only gate rejects all of them before Check 1, so dispatching
+    on them spends a full model call to be told "not a live broadcast" — once
+    per upload, for ever. They are still observed (state and ledger), because
+    the recall denominator is about what the pipeline saw.
     """
-    return [row for row in rows if row.get("scheduled_start") or row.get("is_live_now")]
+    return [
+        row
+        for row in rows
+        if (row.get("scheduled_start") or row.get("is_live_now"))
+        and not not_a_game_reason(row.get("title"))
+    ]
 
 
 def merge_state(

@@ -53,6 +53,7 @@ NOT_A_GAME_RE = re.compile(
     r"(?<![a-z0-9])(?:"
     # Talking about the game instead of playing it.
     r"press\s*-?\s*conference(?:s)?|presse\s*-?\s*konferenz(?:en)?|"
+    r"konferencja\s+prasowa|konferencje\s+prasowe|"
     r"medien\s*-?\s*konferenz(?:en)?|"
     r"media\s*-?\s*day(?:s)?|medientag(?:e|en)?|interview(?:s)?|"
     r"talkrunde(?:n)?|talkshow(?:s)?|podcast(?:s)?|"
