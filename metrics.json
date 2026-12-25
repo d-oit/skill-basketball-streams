@@ -1,10 +1,10 @@
 {
   "audit": {
-    "inconclusive": 159,
-    "judged": 79,
+    "inconclusive": 160,
+    "judged": 80,
     "precision": 1.0,
-    "rows": 238,
-    "verified": 79,
+    "rows": 240,
+    "verified": 80,
     "wrong": 0
   },
   "derived": true,
@@ -252,9 +252,9 @@
     "observation_named": 30,
     "outcome_only_named": 59,
     "recall": 0.618,
-    "rows": 76015,
-    "unattributed_urls": 8658,
-    "unique_games": 8813,
+    "rows": 76827,
+    "unattributed_urls": 8668,
+    "unique_games": 8823,
     "unverifiable": 34,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
@@ -293,30 +293,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-25T16:01Z",
+  "run_id": "2026-12-25T19:01Z",
   "source": {
-    "audit_rows": 238,
-    "candidates_rows": 76015,
+    "audit_rows": 240,
+    "candidates_rows": 76827,
     "fixtures_rows": 218
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 5,
-      "run_id": "league-watch-2026-12-17T17:59Z",
-      "unique_games": 5
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -537,7 +520,24 @@
       "rows": 5,
       "run_id": "league-watch-2026-12-24T19:03Z",
       "unique_games": 5
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 28,
+      "run_id": "league-watch-2026-12-25T18:54Z",
+      "unique_games": 28
     }
   ],
-  "ts": "2026-12-25T16:01:29.109389+00:00"
+  "ts": "2026-12-25T19:01:25.820140+00:00"
 }
