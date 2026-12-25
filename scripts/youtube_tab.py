@@ -277,6 +277,7 @@ def discover(
     channel_id: str | None = None,
     fetch=None,
     max_watch: int = 12,
+    title_filter=None,
     now: datetime | None = None,
     report: dict | None = None,
 ) -> dict:
@@ -297,6 +298,12 @@ def discover(
     `max_watch` successful fetches (each costs a 1.3 MB fetch), and a failed
     enrichment keeps the ID with its RSS/tab title rather than dropping the
     lead.
+
+    `title_filter`, when given, receives each candidate title before watch-page
+    enrichment; a non-empty title it refuses removes the candidate, so a
+    mixed-sports channel (Sky Sport) does not spend its watch-page budget on
+    football or tennis. An empty title is kept and enriched (fail-open), so a
+    broadcast whose feed title is missing can still be named by its watch page.
 
     `report`, when given, is filled with which surfaces actually answered
     (`{"rss": bool, "tab": bool, "channel_id": str}`). The return value cannot
@@ -361,6 +368,13 @@ def discover(
         entry = tab_by_id.get(video["video_id"])
         if entry and not video["title"]:
             video["title"] = entry["title"]
+
+    if title_filter is not None:
+        videos[:] = [
+            video
+            for video in videos
+            if not video["title"] or title_filter(video["title"])
+        ]
 
     queue: list[tuple[int, int, dict]] = []
     for index, video in enumerate(videos):

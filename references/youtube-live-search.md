@@ -67,7 +67,10 @@ could be played before anything looked again. Those two channels are therefore
 flagged `"watch": true` in `config/youtube-live-queries.json`, and
 `.github/workflows/league-watch.yml` re-polls them at 12:30, 16:30 and 20:30 UTC
 through `scripts/league_watch.py` (RSS + `/streams` + up to twelve watch pages,
-`Upcoming`/`LIVE` tab entries first, no search API, no model). It diffs the poll against the state it keeps on the
+`Upcoming`/`LIVE` tab entries first, no search API, no model). `@SkySportDE` is
+watched there too, with `"watch_filter": "basketball_nba"`: Sky's channel also
+carries football and other sports, so non-basketball titles are dropped before
+watch-page enrichment and never enter the state or dispatch the runtime. It diffs the poll against the state it keeps on the
 `telemetry` branch and dispatches the full runtime only when a row appeared and
 is **actionable** — it carries `scheduled_start` or `is_live_now`, i.e. it could
 become a calendar event — or when either of those changed. A highlight, an
