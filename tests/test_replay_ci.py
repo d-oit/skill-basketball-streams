@@ -116,6 +116,9 @@ class TestDenylist:
             # only denying the *capability* keeps it out of a replay — and this
             # step would otherwise open a real issue on the public repository.
             "python3 scripts/rung_health.py parked \\\n  --dest .tmp/telemetry --days 3 \\\n  --file",
+            "python3 scripts/source_evidence.py observe-candidates \\\n  --candidates .tmp/approvable-candidates.json \\\n  --socks 127.0.0.1:9050",
+            "python3 scripts/source_evidence.py --root . observe \\\n  https://www.youtube.com/watch?v=abcdefghijk \\\n  --scope fiba-youtube --evidence .tmp/regional.json",
+            "python3 scripts/source_evidence.py --root . \\\n  record https://www.youtube.com/watch?v=abcdefghijk",
         ],
     )
     def test_dangerous_steps_are_denied(self, script):
@@ -130,6 +133,12 @@ class TestDenylist:
             # Reporting a flip is the safe half of the issue filer, and it is
             # what renders the job summary — so it stays replayable.
             "python3 scripts/corpus_flip_issue.py --report .tmp/refresh.json --markdown",
+            # Replaying a previously bounded observation is offline. Only
+            # the subcommands that actually fetch provider pages are denied.
+            "python3 scripts/source_evidence.py check-fixtures",
+            "python3 scripts/source_evidence.py --root . check-fixtures",
+            "python3 scripts/source_evidence.py gate --scope fiba-youtube --evidence .tmp/book.json",
+            "python3 scripts/source_evidence.py --root . gate --evidence .tmp/book.json --scope fiba-youtube",
             "python3 scripts/corpus_flip_issue.py --report .tmp/refresh.json",
             "python3 scripts/rung_health.py parked --dest .tmp/telemetry --days 3 --markdown",
             "python3 scripts/rung_health.py parked --dest .tmp/telemetry --days 3",

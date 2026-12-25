@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import importlib.util
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -31,6 +32,23 @@ class TestTorrc:
 
     def test_binds_socks_locally_only(self):
         assert "SocksPort 127.0.0.1:9050" in geo_probe.torrc("/tmp/x", 9050).splitlines()
+
+
+class TestCountryEndpointRequest:
+    def test_country_response_is_bounded_before_parsing(self, monkeypatch):
+        commands = []
+
+        def run(command, **kwargs):
+            commands.append(command)
+            return SimpleNamespace(returncode=0, stdout="DE\n200", stderr="")
+
+        monkeypatch.setattr(geo_probe.subprocess, "run", run)
+        for endpoint in geo_probe.EXIT_COUNTRY_URLS:
+            assert geo_probe._curl(endpoint, "127.0.0.1:9050") == (200, "DE", None)
+        assert len(commands) == 2
+        assert all("--max-filesize" in command for command in commands)
+        assert all(command[command.index("--max-filesize") + 1] == "256"
+                   for command in commands)
 
 
 class TestLatestStreamUrl:
@@ -65,8 +83,25 @@ class TestVerdict:
         # Tor exits are widely blocked by CDNs, so this cannot prove a geo block.
         assert geo_probe.verdict("DE", status, None) == "inconclusive"
 
-    def test_transport_error_is_inconclusive(self):
-        assert geo_probe.verdict("DE", None, "timeout") == "inconclusive"
+def test_german_exit_fallback_and_same_page_inspection():
+    calls = []
+    inspected = []
+
+    def http(url, proxy):
+        calls.append((url, proxy))
+        if url == geo_probe.EXIT_COUNTRY_URLS[0]:
+            return None, "", "timeout"
+        if url in geo_probe.EXIT_COUNTRY_URLS:
+            return 200, "de\n", None
+        return 200, "public metadata", None
+
+    result = geo_probe.probe("https://www.youtube.com/watch?v=abcdefghijk",
+                             "127.0.0.1:9055", fetch=http,
+                             inspect_body=lambda body, code, error: inspected.append((body, code, error)))
+    assert result["verdict"] == "reachable_from_de"
+    assert result["exit_country"] == "DE"
+    assert inspected == [("public metadata", 200, None)]
+    assert calls[-1][0] == "https://www.youtube.com/watch?v=abcdefghijk"
 
     def test_other_status_is_unexpected(self):
         assert geo_probe.verdict("DE", 500, None) == "unexpected_status"

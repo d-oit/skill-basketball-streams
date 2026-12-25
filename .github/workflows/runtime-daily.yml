@@ -981,7 +981,11 @@ jobs:
             python3 scripts/geo_probe.py --write-torrc .tmp/geo/torrc --data-dir "$PWD/.tmp/geo/data"
             tor -f .tmp/geo/torrc --RunAsDaemon 1 || echo "::notice::tor did not start; geo probe skipped"
             for _ in $(seq 1 30); do
-              curl -s -m 10 --socks5-hostname 127.0.0.1:9050 https://ipinfo.io/country >/dev/null 2>&1 && break
+              # HTTP reachability of the country service alone is not proof of
+              # a German exit; the country response itself must say DE.
+              if [ "$(curl -s -m 10 --socks5-hostname 127.0.0.1:9050 https://ipinfo.io/country)" = "DE" ]; then
+                break
+              fi
               sleep 4
             done
             python3 scripts/geo_probe.py --from-calendar .tmp/hints/calendar-log.jsonl --out .tmp/geo/stream-probe.json \
@@ -1430,6 +1434,22 @@ jobs:
         if: always() && steps.mode.outputs.dry_run == 'false' && hashFiles('.tmp/candidates.json') != ''
         run: cp .tmp/candidates.json .tmp/approvable-candidates.json
 
+      # Regional admission evidence is produced by the job that saw the live
+      # candidates. Each observation uses the German Tor circuit configured
+      # above and is bound to an exact video and a pinned publisher identity.
+      # Only bounded public playback metadata is retained, never raw pages,
+      # signed media URLs or tracking data. This does not change calendar or
+      # registry eligibility. Failure stays inconclusive and the absent/empty
+      # catalogue makes the approval job keep every new source quarantined.
+      - name: Record German playback evidence for source approval
+        if: always() && steps.mode.outputs.dry_run == 'false' && hashFiles('.tmp/approvable-candidates.json') != ''
+        run: |
+          python3 scripts/source_evidence.py observe-candidates \
+            --candidates .tmp/approvable-candidates.json \
+            --evidence .tmp/regional-source-evidence.json \
+            --socks 127.0.0.1:9050 --limit 5 \
+            || echo "::notice::German playback observation failed; without a valid evidence catalogue no new source can be approved."
+
       # The runtime job is the only job that knows what it wrote, and it holds
       # no `contents: write` — deliberately, because it also holds the calendar
       # credential and the two authorities are kept apart. The artifact is the
@@ -1446,6 +1466,7 @@ jobs:
             .tmp/calendar-log.jsonl
             .tmp/source-leads.json
             .tmp/approvable-candidates.json
+            .tmp/regional-source-evidence.json
           if-no-files-found: ignore
           retention-days: 30
 
@@ -1798,8 +1819,9 @@ jobs:
   # Separate from `runtime` (no calendar credential, `contents: read`) and from
   # `audit` (which publishes to the telemetry branch, not `main`). This job holds
   # `contents: write` only to commit `config/sources.json` to `main`. It reads
-  # only the artifact that a LIVE run exported, and `approve_source.py` re-checks
-  # the evidence itself, so an agent's bare claim cannot widen the allow-list.
+  # only the artifacts that a LIVE run exported, and `approve_source.py` re-checks
+  # both the ordinary game evidence and the exact-video German playback record,
+  # so an agent's bare claim cannot widen the allow-list.
   # Both the commit and the script refuse anything they cannot prove.
   #
   # The `main-sources` group serialises pushes to `main` with `queue: max`, for
@@ -1840,8 +1862,13 @@ jobs:
             echo "OK: no live-run candidates artifact; nothing to approve."
             exit 0
           fi
+          if [ ! -f .tmp/ledger/regional-source-evidence.json ]; then
+            echo "OK: no German playback evidence artifact; every new source stays quarantined."
+            exit 0
+          fi
           python3 scripts/approve_source.py --root . \
-            --candidates .tmp/ledger/approvable-candidates.json
+            --candidates .tmp/ledger/approvable-candidates.json \
+            --germany-evidence .tmp/ledger/regional-source-evidence.json
 
       - name: Commit approved sources to main
         run: |

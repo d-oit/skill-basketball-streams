@@ -83,6 +83,19 @@ EXCLUDED_NAMES = (
 # Never executed, regardless of flags. Each of these can write somewhere the
 # replay cannot undo.
 DENYLIST = (
+    # A live regional observation is still a network operation. Replay must
+    # not spend quota or fetch raw provider pages through Tor; the read-only
+    # `gate` and `check-fixtures` subcommands remain available. Do not assume
+    # the subcommand follows the filename: the CLI also accepts `--root .`
+    # before `observe`/`record`. Match the complete step so neither global
+    # options nor shell continuations turn an observation into replay traffic.
+    (
+        re.compile(
+            r"source_evidence\.py\b.*?\b(?:observe|record|observe-candidates)\b",
+            re.DOTALL,
+        ),
+        "fetches live provider metadata through a German Tor exit",
+    ),
     (re.compile(r"--live\b"), "passes --live (would write to the real calendar)"),
     (re.compile(r"\bgit\s+push\b"), "pushes to a remote"),
     (re.compile(r"google-github-actions/auth"), "authenticates to Google"),

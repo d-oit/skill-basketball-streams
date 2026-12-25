@@ -6,6 +6,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 import pytest
@@ -21,12 +22,38 @@ def _candidate(direct, **overrides):
     base = {
         "directLink": direct,
         "sourceReference": "https://league.example/live",
-        "validationTimestamp": "2026-10-20T10:00:00Z",
+        # Unit fixtures observe now; an unrelated old campaign must not borrow
+        # their catalogue. Explicit timestamp tests below still pin old dates.
+        "validationTimestamp": (datetime.now(timezone.utc) + timedelta(minutes=1)).isoformat(),
         "evidence": {"free_confirmed": True, "live_confirmed": True},
         "teams": "A vs B",
     }
     base.update(overrides)
     return base
+
+
+@pytest.fixture
+def regional_setup(monkeypatch):
+    import source_evidence
+    scope = {"scope_id": "league-example-live", "protocol": "youtube", "enabled": True,
+             "channel_id": "UC" + "a" * 22, "channel_handle": "exampleofficial",
+             "probe_url": "https://www.youtube.com/watch?v=abcdefghijk"}
+    url = "https://www.youtube.com/watch?v=abcdefghijk"
+    player = {"videoDetails": {"channelId": scope["channel_id"], "videoId": "abcdefghijk"},
+              "playabilityStatus": {"status": "OK"}, "streamingData": {"formats": [{}]},
+              "microformat": {"playerMicroformatRenderer": {
+                  "ownerProfileUrl": "https://www.youtube.com/@exampleofficial"}}}
+    body = "<script>ytInitialPlayerResponse = " + json.dumps(player) + ";</script>"
+    observation = source_evidence.record(url=url, scope=scope,
+        proxy={"country": "DE", "endpoint": "https://ipinfo.io/country",
+               "checked_at": source_evidence._now().isoformat()}, body=body)
+    monkeypatch.setattr(mod, "load_scopes", lambda _path: {"league-example-live": scope})
+    return {"version": 1, "records": [observation]}
+
+
+def regional_candidate(**overrides):
+    return _candidate("https://www.youtube.com/watch?v=abcdefghijk",
+                      channel_handle="@exampleofficial", **overrides)
 
 
 @pytest.fixture
@@ -38,6 +65,7 @@ def repo(tmp_path):
         ROOT / "config" / "non-source-domains.json",
         tmp_path / "config" / "non-source-domains.json",
     )
+    shutil.copy(ROOT / "config" / "source-scopes.json", tmp_path / "config" / "source-scopes.json")
     return tmp_path
 
 
@@ -124,11 +152,11 @@ class TestTheDocumentedExclusionsAreEnforced:
         assert not (excluded & approved)
 
 
-def test_approves_verified_new_host(repo):
-    added = mod.approve(repo, [_candidate("https://stream.league-example.de/g/1")], dry_run=False)
-    assert added == ["stream.league-example.de"]
+def test_approves_verified_new_host(repo, regional_setup):
+    added = mod.approve(repo, [regional_candidate()], dry_run=False, regional_evidence=regional_setup)
+    assert added == ["@exampleofficial"]
     entry = _sources(repo)["sources"][-1]
-    assert entry["domains"] == ["stream.league-example.de"]
+    assert entry["handles"] == ["@exampleofficial"]
     assert entry["approved_by"] == "runtime"
     assert entry["tier"] == 7
 
@@ -210,8 +238,22 @@ def test_excluded_domains_are_read_from_the_registry(repo):
     assert "staige.tv" not in excluded  # mixed free streams and pay-per-view
 
 
-def test_youtube_is_approved_by_handle_never_by_host(repo):
-    added = mod.approve(repo, [_candidate("https://www.youtube.com/@hoopsfree/live")], dry_run=False)
+def test_youtube_is_approved_by_handle_never_by_host(repo, monkeypatch):
+    import source_evidence
+    scope = {"scope_id": "hoopsfree", "protocol": "youtube", "enabled": True,
+             "channel_id": "UC" + "a" * 22, "channel_handle": "hoopsfree",
+             "probe_url": "https://www.youtube.com/watch?v=abcdefghijk"}
+    payload = {"videoDetails": {"channelId": "UC" + "a" * 22, "videoId": "abcdefghijk"},
+               "playabilityStatus": {"status": "OK"}, "streamingData": {"formats": [{}]},
+               "microformat": {"playerMicroformatRenderer": {
+                   "ownerProfileUrl": "https://www.youtube.com/@hoopsfree"}}}
+    body = "<script>ytInitialPlayerResponse = " + json.dumps(payload) + ";</script>"
+    record = source_evidence.record(url="https://www.youtube.com/watch?v=abcdefghijk", scope=scope,
+                                    proxy={"country": "DE", "endpoint": "https://ipinfo.io/country",
+                                           "checked_at": source_evidence._now().isoformat()}, body=body)
+    regional = {"version": 1, "records": [record]}
+    monkeypatch.setattr(mod, "load_scopes", lambda _path: {"hoopsfree": scope})
+    added = mod.approve(repo, [_candidate("https://www.youtube.com/watch?v=abcdefghijk", channel_handle="@hoopsfree")], dry_run=False, regional_evidence=regional)
     assert added == ["@hoopsfree"]
     entry = _sources(repo)["sources"][-1]
     assert entry["handles"] == ["@hoopsfree"]
@@ -223,29 +265,107 @@ def test_youtube_without_handle_is_refused(repo):
     assert mod.approve(repo, [_candidate("https://youtu.be/abc")], dry_run=False) == []
 
 
-def test_idempotent(repo):
-    cand = [_candidate("https://stream.league-example.de/g/1")]
-    mod.approve(repo, cand, dry_run=False)
+def test_normalized_handle_from_extraction_can_be_approved(repo, regional_setup):
+    """Extraction canonicalizes handles without @; approval must accept its own output."""
+    candidate = regional_candidate()
+    candidate["channel_handle"] = "exampleofficial"
+    assert mod.approve(repo, [candidate], dry_run=True, regional_evidence=regional_setup) == ["@exampleofficial"]
+
+
+def test_idempotent(repo, regional_setup):
+    cand = [regional_candidate()]
+    mod.approve(repo, cand, dry_run=False, regional_evidence=regional_setup)
     before = (repo / "config" / "sources.json").read_bytes()
-    assert mod.approve(repo, cand, dry_run=False) == []
+    assert mod.approve(repo, cand, dry_run=False, regional_evidence=regional_setup) == []
     assert (repo / "config" / "sources.json").read_bytes() == before
 
 
-def test_dry_run_writes_nothing(repo):
+def test_dry_run_writes_nothing(repo, regional_setup):
     before = (repo / "config" / "sources.json").read_bytes()
-    added = mod.approve(repo, [_candidate("https://stream.league-example.de/g/1")], dry_run=True)
-    assert added == ["stream.league-example.de"]
+    added = mod.approve(repo, [regional_candidate()], dry_run=True, regional_evidence=regional_setup)
+    assert added == ["@exampleofficial"]
     assert (repo / "config" / "sources.json").read_bytes() == before
 
 
-def test_insertion_preserves_existing_text(repo):
+def test_insertion_preserves_existing_text(repo, regional_setup):
     original = (repo / "config" / "sources.json").read_bytes()
-    mod.approve(repo, [_candidate("https://stream.league-example.de/g/1")], dry_run=False)
+    mod.approve(repo, [regional_candidate()], dry_run=False, regional_evidence=regional_setup)
     updated = (repo / "config" / "sources.json").read_bytes()
     # Everything before the insertion point is untouched: no reformatting drift.
     cut = original.index(b'\n  ],\n  "excluded"')
     assert updated.startswith(original[:cut])
     assert updated.endswith(original[cut:])
+
+
+def test_new_handle_without_regional_evidence_is_refused(repo):
+    before = (repo / "config/sources.json").read_bytes()
+    assert mod.approve(repo, [regional_candidate()], dry_run=False) == []
+    assert (repo / "config/sources.json").read_bytes() == before
+
+
+def test_unsupported_new_host_is_not_held_to_a_lower_regional_standard(repo):
+    before = (repo / "config/sources.json").read_bytes()
+    candidate = _candidate("https://new-official.example/live/game")
+    assert mod.approve(repo, [candidate], dry_run=False) == []
+    assert (repo / "config/sources.json").read_bytes() == before
+
+
+def test_other_video_cannot_borrow_evidence(repo, regional_setup):
+    before = (repo / "config/sources.json").read_bytes()
+    assert mod.approve(repo, [_candidate("https://www.youtube.com/watch?v=zyxwvutsrq1",
+                                        channel_handle="@exampleofficial")],
+                       dry_run=False, regional_evidence=regional_setup) == []
+    assert (repo / "config/sources.json").read_bytes() == before
+
+
+def test_wrong_publisher_is_not_approved_by_claimed_handle(repo, monkeypatch):
+    import source_evidence
+    scope = {"scope_id": "wrong-official", "protocol": "youtube", "enabled": True,
+             "channel_id": "UC" + "a" * 22, "channel_handle": "newofficial",
+             "probe_url": "https://www.youtube.com/watch?v=abcdefghijk"}
+    monkeypatch.setattr(mod, "load_scopes", lambda _path: {"wrong-official": scope})
+    body = "ytInitialPlayerResponse = " + json.dumps({
+        "videoDetails": {"channelId": "UC" + "b" * 22, "videoId": "abcdefghijk"},
+        "microformat": {"playerMicroformatRenderer": {
+            "ownerProfileUrl": "https://www.youtube.com/@newofficial"}},
+        "playabilityStatus": {"status": "OK"}, "streamingData": {"formats": [{}]},
+    }) + ";</script>"
+    observation = source_evidence.record(
+        "https://www.youtube.com/watch?v=abcdefghijk", scope,
+        {"country": "DE", "endpoint": "https://ipinfo.io/country",
+         "checked_at": source_evidence._now().isoformat()}, body)
+    assert mod.approve(repo, [_candidate(scope["probe_url"], channel_handle="@newofficial")],
+                       dry_run=False,
+                       regional_evidence={"records": [observation]}) == []
+
+
+@pytest.mark.parametrize("malformed", [[], "not-an-object", 1, True])
+def test_non_object_candidate_evidence_is_refused(repo, regional_setup, malformed):
+    candidate = regional_candidate(evidence=malformed)
+    assert mod.approve(repo, [candidate], dry_run=True, regional_evidence=regional_setup) == []
+
+
+def test_candidate_timestamp_requires_utc(repo, regional_setup):
+    naive = regional_candidate(validationTimestamp="2026-10-20T10:00:00")
+    offset = regional_candidate(validationTimestamp="2026-10-20T12:00:00+02:00")
+    assert mod.approve(repo, [naive, offset], dry_run=False, regional_evidence=regional_setup) == []
+
+
+def test_cli_missing_evidence_file_is_an_explicit_failure(repo, tmp_path):
+    candidates = tmp_path / "candidates.json"
+    candidates.write_text(json.dumps([{
+        "directLink": "https://www.youtube.com/watch?v=abcdefghijk",
+        "channel_handle": "@fiba",
+        "sourceReference": "https://source.example/official",
+        "validationTimestamp": "2026-10-20T10:00:00Z",
+        "evidence": {"free_confirmed": True, "live_confirmed": True},
+    }]), encoding="utf-8")
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--root", str(repo), "--candidates", str(candidates),
+         "--germany-evidence", str(tmp_path / "missing.json")],
+        capture_output=True, text=True)
+    assert result.returncode == 2
+    assert "FAIL: approve_source:" in result.stderr
 
 
 def test_cli_rejects_unreadable_input(tmp_path):

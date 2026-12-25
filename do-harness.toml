@@ -338,6 +338,31 @@ when-changed = [
   "config/sources.json",
 ]
 
+[[sensors]]
+name = "source-evidence"
+# A green here is an offline replay, not a live-provider claim. The labelled
+# observed response proves the unavailable-video refusal; the two synthetic
+# responses prove that non-DE cannot pass and that a genuinely new publisher
+# reaches the real approval CLI only in an isolated dry-run. Copied registries,
+# immutable input bytes, exact-video identity, staleness and tamper refusal are
+# asserted by source_evidence.tests()/approval_fixtures(), not by an exit code
+# a network probe can choose arbitrarily. Dropping the positive CLI assertion
+# reds pytest; copying the fixture into the real scope cannot approve it.
+argv = ["python3", "scripts/source_evidence.py", "--root", ".", "check-fixtures"]
+when-changed = [
+  "scripts/source_evidence.py",
+  "scripts/source_probes.py",
+  "scripts/geo_probe.py",
+  "scripts/approve_source.py",
+  "config/source-scopes.json",
+  "config/youtube-live-queries.json",
+  "tests/fixtures/regional/**",
+  "tests/test_source_evidence.py",
+  "tests/test_source_probes.py",
+  "tests/test_approve_source.py",
+  "tests/test_geo_probe.py",
+]
+
 [signal-sets]
 feedback = ["skill-contract", "validate-smoke"]
 verification = [
@@ -347,6 +372,7 @@ verification = [
   "pytest",
   "live-gate",
   "retired-sources",
+  "source-evidence",
   "invariants-shape",
   "workflow-refs",
   "workflow-pins",
@@ -373,6 +399,7 @@ release = [
   "pytest",
   "live-gate",
   "retired-sources",
+  "source-evidence",
   "invariants-shape",
   "workflow-refs",
   "workflow-pins",

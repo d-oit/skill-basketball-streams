@@ -109,6 +109,7 @@ retired sensor may still be explained.
 | `pytest` | the offline, deterministic test suite — the product graders' largest half |
 | `live-gate` | the YouTube live-only/future-only gate, against a pinned `--now` |
 | `retired-sources` | no retired domain or channel identity is declared as a source again; the corrected BBL feed host stays allowed |
+| `source-evidence` | replayed Germany-exit observations bind an exact public video to its pinned publisher and current campaign; only an explicitly labelled synthetic fixture may demonstrate new-source admission, and only in an isolated dry-run. A German HTTP response is not itself free/live/playable proof |
 | `link-gate` | `link_check.py` classifies stored links without network access |
 | `link-inventory` | a candidate's link survives the planner and the description writer and is read back out |
 | `version-sync` | `SKILL.md` and `CHANGELOG.md` carry the same version |

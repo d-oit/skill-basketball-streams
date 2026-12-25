@@ -115,7 +115,7 @@ def normalise_row(raw: dict, *, ts: str | None = None, run_id: str = "") -> dict
             f"invalid disposition {disposition!r} "
             f"(expected one of {DISPOSITIONS} or 'rejected_<check>')"
         )
-    return {
+    row = {
         "ts": ts or str(raw.get("ts") or utc_now().isoformat()),
         "run_id": str(raw.get("run_id") or run_id),
         "candidate_id": str(raw.get("candidate_id") or ""),
@@ -139,6 +139,14 @@ def normalise_row(raw: dict, *, ts: str | None = None, run_id: str = "") -> dict
         "state": str(raw.get("state") or ""),
         "first_seen_run": str(raw.get("first_seen_run") or run_id),
     }
+    # Only YouTube discovery carries these optional bindings. They are absent
+    # from old rows and unrelated hosts, preserving the existing ledger shape.
+    # This is still a claim, not publisher proof: source_evidence checks the
+    # configured scope and exact video's public player before promoting it.
+    for field in ("channel_handle", "channel_id"):
+        if isinstance(raw.get(field), str) and raw[field].strip():
+            row[field] = raw[field].strip()
+    return row
 
 
 def read_ledger(path: Path) -> list[dict]:

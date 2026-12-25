@@ -1,0 +1,44 @@
+{
+  "observable": "bounded-replay",
+  "scope": {
+    "scope_id": "synthetic-official-example",
+    "protocol": "youtube",
+    "enabled": true,
+    "stage": "future-stage",
+    "channel_handle": "exampleofficial",
+    "channel_id": "UCaaaaaaaaaaaaaaaaaaaaaa",
+    "probe_url": "https://www.youtube.com/watch?v=abcdefghijk"
+  },
+  "checked_at": "2026-10-20T11:00:00+00:00",
+  "record": {
+    "status": "ok",
+    "scope_id": "synthetic-official-example",
+    "region": "US",
+    "url": "https://www.youtube.com/watch?v=abcdefghijk",
+    "reason": "public-youtube-player",
+    "public_projection": true,
+    "publisher": "UCaaaaaaaaaaaaaaaaaaaaaa",
+    "playable": true,
+    "has_player": true,
+    "stream_live": false,
+    "evidence": {
+      "url": "https://www.youtube.com/watch?v=abcdefghijk",
+      "http_code": 200,
+      "fetched_at": "2026-10-20T10:00:00+00:00",
+      "observable_country": "US",
+      "exit": {
+        "endpoint": "https://ipinfo.io/country",
+        "country": "US",
+        "checked_at": "2026-10-20T10:00:00+00:00"
+      },
+      "body_sha256": "6869e3d479f7f3f0bcb46047b3f60f481337e01164ca9f50c9efc566a839c5ed",
+      "raw_response_sha256": "6869e3d479f7f3f0bcb46047b3f60f481337e01164ca9f50c9efc566a839c5ed",
+      "raw_response_bytes": 451,
+      "public_metadata_only": true
+    },
+    "fixture_kind": "synthetic",
+    "note": "Synthetic public response, not a real source, live-game or current playback claim."
+  },
+  "response": "ytInitialPlayerResponse = {\"videoDetails\": {\"videoId\": \"abcdefghijk\", \"channelId\": \"UCaaaaaaaaaaaaaaaaaaaaaa\", \"title\": \"Synthetic replay only\", \"isLiveContent\": true, \"isLive\": true}, \"playabilityStatus\": {\"status\": \"OK\"}, \"streamingData\": {\"formats\": [{}]}, \"microformat\": {\"playerMicroformatRenderer\": {\"availableCountries\": [\"DE\", \"AT\", \"US\"], \"publishDate\": \"2026-01-01\", \"ownerProfileUrl\": \"https://www.youtube.com/@exampleofficial\"}}};</script>",
+  "expected": "inconclusive"
+}

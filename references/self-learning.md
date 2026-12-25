@@ -102,6 +102,68 @@ these hold:
 3. The host is not excluded, not social or evidence-only, and not in
    `config/retired-sources.json`.
 4. A YouTube stream is approved by its channel handle, never by `youtube.com`.
+5. A genuinely new host or handle has a fresh, exact-video German public-player
+   observation. `approve_source.py --germany-evidence` replays the bounded
+   provider response and rejects missing, stale, malformed, wrong-publisher or
+   wrong-video evidence. A channel `/live` URL is not interchangeable with a
+   particular game's watch URL, and an HTTP 200 or a candidate's own free/live
+   boolean is not regional playback evidence.
+
+### German public-player evidence
+
+`config/source-scopes.json` assigns the adapter and independently pins each
+publisher handle/channel ID. `source-evidence` cross-checks these assignments
+against `config/youtube-live-queries.json`, rather than trusting a provider's
+HTML to choose its own scope. A disabled or unregistered publisher, and any
+protocol without an adapter, is inconclusive — not an approved source and not a
+claim that the source blocks Germany.
+
+Each channel/video lead must carry its explicit `channel_handle` through Phase
+0, normalization and transcript extraction. That is a binding to verify, not
+publisher proof: the provider's response still has to agree with the pinned
+scope. `channelTitle` alone never supplies this identity. The live runtime
+records the exact videos with
+
+```bash
+python3 scripts/source_evidence.py observe-candidates \
+  --candidates .tmp/approvable-candidates.json \
+  --evidence .tmp/regional-source-evidence.json \
+  --socks 127.0.0.1:9050 --limit 5
+```
+
+Tor is configured with `ExitNodes {DE}` and `StrictNodes 1`. A supported public
+country service must actually report `DE`; Tor transport and startup failures
+are inconclusive. The probe checks public player/playability metadata, not only
+HTTP reachability. It does not attempt login, subscription, membership, DRM
+circumvention or a non-German endpoint. The catalogue stores a bounded,
+sanitized response projection and hashes, timestamps and publisher binding;
+raw pages, signed media URLs and tracking data are excluded. The provider
+response may follow the candidate's UTC validation time by at most 12 hours
+(covering a daily discovery-through-approval window), not an earlier week.
+Records expire after 72 hours, and a new observation for the same exact URL
+decides. Both the provider fetch and German-exit check must be fresh; an old
+regional record is not an evergreen channel licence.
+Records marked `fixture_kind` are restricted to corpus replay: they cannot
+become admission evidence by changing their scope to a real publisher.
+
+The artifact travels beside `approvable-candidates.json` in `run-ledger` and is
+required by the approval job. `scripts/source_evidence.py check-fixtures`
+replays the committed corpus offline. The synthetic positive/negative fixtures
+are tests, not authorization to add a source. The real FIBA fixture records an
+unavailable exact video through a German exit; it does not show FIBA Europe Cup
+availability or imply a channel-wide verdict.
+
+The currently configured regional scope is for observation through FIBA's
+existing official YouTube publisher, whose `FIBA Europe Cup live` query already
+exists — it adds no duplicate source or query. The 2. DBBL Re-live offering
+remains excluded as not live and its scope is disabled. DAZN Portugal / Liga
+Betclic has no supported regional adapter/public regional evidence, and is not
+promoted by an announcement of access in another country.
+
+These regional checks never waive per-game free, official, live and scheduling
+evidence. An already-approved source remains subject to those checks per game;
+its past admission does not establish current German availability for a new
+broadcast.
 
 The approved entry is labelled `runtime_approved` with its date and evidence, so
 a later PR can review or remove it. A domain that was discovered but not

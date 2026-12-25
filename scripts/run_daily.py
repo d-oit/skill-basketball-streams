@@ -851,7 +851,9 @@ class YouTubeTabBackend(Backend):
                 self._fail(f"{type(exc).__name__}: {exc}")
                 return []
             cached = [
-                {"url": video["url"], "title": video["title"]}
+                {"url": video["url"], "title": video["title"],
+                 "channel_handle": channel["handle"],
+                 "channel_id": channel.get("channel_id", "")}
                 for channel in channels
                 for video in channel["videos"]
             ]
@@ -930,6 +932,8 @@ def expand_youtube_leads(
                         "run_id": run_id,
                         "url": url,
                         "backend": "youtube-expand",
+                        "channel_handle": channel["handle"],
+                        "channel_id": channel.get("channel_id", ""),
                         "query": "",
                         "live_signal": looks_live(url, video.get("title", "")),
                         "disposition": "unverifiable",
