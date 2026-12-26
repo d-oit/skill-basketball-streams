@@ -1,10 +1,10 @@
 {
   "audit": {
-    "inconclusive": 160,
-    "judged": 80,
+    "inconclusive": 161,
+    "judged": 81,
     "precision": 1.0,
-    "rows": 240,
-    "verified": 80,
+    "rows": 242,
+    "verified": 81,
     "wrong": 0
   },
   "derived": true,
@@ -13,14 +13,14 @@
     "duplicates": 0,
     "eligible": 0,
     "fixture_recall": null,
-    "fixtures": 218,
+    "fixtures": 222,
     "free": 0,
     "paid": 0,
-    "rows": 218,
-    "surfaced": 34,
+    "rows": 222,
+    "surfaced": 37,
     "surfaced_free": 0,
-    "unknown_access": 218,
-    "unseen": 184,
+    "unknown_access": 222,
+    "unseen": 185,
     "unseen_keys": [
       "BBL|ALBA BERLIN|BMA365 Bamberg Baskets|2026-10-19T18:00Z",
       "BBL|ALBA BERLIN|EWE Baskets Oldenburg|2026-11-14T19:00Z",
@@ -190,6 +190,7 @@
       "Basketball Champions League|Nanterre 92|Sabah BC|2026-10-27T16:00Z",
       "Basketball Champions League|Nanterre 92|Sabah BC|2026-12-09T19:00Z",
       "Basketball Champions League|Nanterre 92|Trabzonspor|2026-10-07T16:00Z",
+      "Basketball Champions League|Pallacanestro Reggiana|RASTA Vechta|2027-01-05T19:00Z",
       "Basketball Champions League|Pallacanestro Reggiana|Unicaja|2026-11-03T19:30Z",
       "Basketball Champions League|Pallacanestro Reggiana|Unicaja|2026-12-15T19:00Z",
       "Basketball Champions League|Pallacanestro Varese|UCAM Murcia|2026-10-07T18:30Z",
@@ -210,8 +211,8 @@
   },
   "recall": {
     "captured": 55,
-    "eligible": 89,
-    "missed": 34,
+    "eligible": 92,
+    "missed": 37,
     "missed_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
@@ -240,7 +241,10 @@
       "Basketball Champions League|Cibona|Legia Warszawa|2026-12-15T19:00Z",
       "Basketball Champions League|Falco-Vulcano Szombathely|Windrose Giants Antwerp|2026-12-16T17:00Z",
       "Basketball Champions League|Galatasaray MCT Technic|SIG Strasbourg|2026-12-15T19:00Z",
+      "Basketball Champions League|Igokea m:tel|Telekom Baskets Bonn|2027-01-05T19:00Z",
+      "Basketball Champions League|Itelyum Varese|Salon Vilpas|2027-01-05T17:30Z",
       "Basketball Champions League|Legia Warszawa|SIG Strasbourg|2026-12-23T17:00Z",
+      "Basketball Champions League|Legia Warszawa|Sabah BC|2027-01-05T19:00Z",
       "Basketball Champions League|Nanterre 92|Trabzonspor|2026-12-22T17:00Z",
       "Basketball Champions League|Rytas Vilnius|Sabah BC|2026-12-22T17:00Z",
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
@@ -248,14 +252,14 @@
       "easyCredit BBL|ROSTOCK SEAWOLVES|Science City Jena|2026-11-21T15:00Z",
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ],
-    "named_games": 155,
-    "observation_named": 30,
+    "named_games": 158,
+    "observation_named": 33,
     "outcome_only_named": 59,
-    "recall": 0.618,
-    "rows": 76827,
-    "unattributed_urls": 8668,
-    "unique_games": 8823,
-    "unverifiable": 34,
+    "recall": 0.598,
+    "rows": 77649,
+    "unattributed_urls": 8700,
+    "unique_games": 8858,
+    "unverifiable": 37,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Basketball Löwen Braunschweig|2026-12-16T19:00Z",
       "BBL|ALBA BERLIN|VET-CONCEPT Gladiators Trier|2026-10-10T18:00Z",
@@ -284,7 +288,10 @@
       "Basketball Champions League|Cibona|Legia Warszawa|2026-12-15T19:00Z",
       "Basketball Champions League|Falco-Vulcano Szombathely|Windrose Giants Antwerp|2026-12-16T17:00Z",
       "Basketball Champions League|Galatasaray MCT Technic|SIG Strasbourg|2026-12-15T19:00Z",
+      "Basketball Champions League|Igokea m:tel|Telekom Baskets Bonn|2027-01-05T19:00Z",
+      "Basketball Champions League|Itelyum Varese|Salon Vilpas|2027-01-05T17:30Z",
       "Basketball Champions League|Legia Warszawa|SIG Strasbourg|2026-12-23T17:00Z",
+      "Basketball Champions League|Legia Warszawa|Sabah BC|2027-01-05T19:00Z",
       "Basketball Champions League|Nanterre 92|Trabzonspor|2026-12-22T17:00Z",
       "Basketball Champions League|Rytas Vilnius|Sabah BC|2026-12-22T17:00Z",
       "EuroLeague Women|Emlak Konut|Tango Bourges Basket|2026-11-25T16:00Z",
@@ -293,30 +300,13 @@
       "easyCredit BBL|Rostock Seawolves|Science City Jena|2026-11-21T15:00Z"
     ]
   },
-  "run_id": "2026-12-25T19:01Z",
+  "run_id": "2026-12-26T00:28Z",
   "source": {
-    "audit_rows": 240,
-    "candidates_rows": 76827,
-    "fixtures_rows": 218
+    "audit_rows": 242,
+    "candidates_rows": 77649,
+    "fixtures_rows": 222
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 9,
-      "run_id": "league-watch-2026-12-17T23:44Z",
-      "unique_games": 9
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -537,7 +527,24 @@
       "rows": 28,
       "run_id": "league-watch-2026-12-25T18:54Z",
       "unique_games": 28
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 3,
+      "run_id": "league-watch-2026-12-26T00:22Z",
+      "unique_games": 3
     }
   ],
-  "ts": "2026-12-25T19:01:25.820140+00:00"
+  "ts": "2026-12-26T00:28:28.135708+00:00"
 }
