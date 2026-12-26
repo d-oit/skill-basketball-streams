@@ -873,12 +873,50 @@ jobs:
           # `if-no-files-found: ignore` hid that: the run was failing to record a
           # transcript while looking like a quiet day.
           mkdir -p .tmp
+          # ── Name the command that was running when the step died. ───────────
+          # Run 51870260227 (2026-12-26) ended with exit 143 (SIGTERM), and the
+          # log said only "Process completed with exit code 143": the transcript
+          # was empty and nothing named the command that was interrupted. Each
+          # command below announces its stage first; the signal trap prints the
+          # stage and the command bash was running ($BASH_COMMAND), both in the
+          # log and as a warning block in the job summary. The trap writes the
+          # summary itself because a cancelled job skips the later
+          # `if: always()` steps, including the final Job summary step.
+          STAGE="startup"
+          IDLE="(no command started yet)"
+          stage() {
+            STAGE="$1"
+            printf '[run-the-skill] %s stage=%s\n' "$(date -u +%H:%M:%SZ)" "$STAGE"
+            printf '%s\n' "$STAGE" > .tmp/skill-stage.txt
+          }
+          on_signal() {
+            sig="$1"
+            code="$2"
+            # `BASH_COMMAND` is the command bash was running when the signal
+            # arrived, so the log names the real command instead of a copy
+            # that could drift from it.
+            running="${BASH_COMMAND:-$IDLE}"
+            echo "::warning::Run the skill got SIG${sig} (exit ${code}) during ${STAGE}: ${running}"
+            {
+              echo ""
+              echo "> [!WARNING]"
+              echo "> **Run the skill stopped before candidate extraction.**"
+              echo "> Signal: SIG${sig} (exit ${code})."
+              echo "> Stage: \`${STAGE}\`."
+              echo "> Command: \`${running}\`."
+              echo "> Candidate extraction and calendar writes did not run for this command."
+            } >> "${GITHUB_STEP_SUMMARY:-/dev/null}" 2>/dev/null || true
+            exit "$code"
+          }
+          trap 'on_signal TERM 143' TERM
+          trap 'on_signal INT 130' INT
           # The agent has no clock (bash denied, prompt carries only the date),
           # so it rounds validationTimestamp up to the hour — measured
           # 2026-11-12, when a 09:00:00Z stamp at 08:59 tripped the planner's
           # future-timestamp guard and skipped all 6 VERIFIED candidates.
           # Hand it the exact time and require it verbatim below.
           NOW_UTC="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          stage youtube-live-searches
           python3 scripts/youtube_live.py \
             --queries-file config/youtube-live-queries.json \
             --out .tmp/youtube-live-searches.json
@@ -888,12 +926,14 @@ jobs:
           # with no calendar credential. Missing history yields empty lists, not a
           # failure, so a first run is not red. Validation still decides every write.
           mkdir -p .tmp/hints
+          stage telemetry-hints-fetch
           if git fetch --depth=1 origin telemetry 2>/dev/null; then
             git show origin/telemetry:calendar-log.jsonl > .tmp/hints/calendar-log.jsonl 2>/dev/null || true
             git show origin/telemetry:run-log.jsonl      > .tmp/hints/run-log.jsonl 2>/dev/null || true
           else
             echo "::notice::No telemetry branch yet; the agent gets no source hints this run."
           fi
+          stage source-hints
           python3 scripts/source_hints.py --dest .tmp/hints --out .tmp/source-hints.json
           # Bot-blocked surfaces, pre-read for the agent: the agent runtime is
           # restricted to webfetch + websearch, and YouTube serves it boilerplate
@@ -904,6 +944,7 @@ jobs:
           # minutes before the agent runs, and attach the file to its prompt.
           # Tolerated, not required: without the file the agent falls back to
           # webfetch-only discovery exactly as before.
+          stage phase0-evidence
           python3 scripts/run_daily.py --evidence-out .tmp/phase0-evidence.json \
             || echo "::warning::phase-0 evidence unavailable (see the FAIL lines above) — the agent falls back to webfetch-only discovery"
           # `--file` below names this path unconditionally, and a missing file
@@ -911,6 +952,7 @@ jobs:
           # evidence object keeps the contract (same schema, no entries) so a
           # failed pre-read degrades to webfetch-only discovery, not a red run.
           if [ ! -f .tmp/phase0-evidence.json ]; then
+            stage phase0-evidence-fallback
             python3 -c "import json,datetime,pathlib;pathlib.Path('.tmp/phase0-evidence.json').write_text(json.dumps({'recorded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'youtube': {'channels': [], 'error': 'pre-read failed this run'}, 'magenta_arena': {'url': 'https://www.magenta.tv/sport', 'rendered_at': None, 'markers': {}, 'text': '', 'games': [], 'error': 'pre-read failed this run'}}) + chr(10), encoding='utf-8')"
           fi
           # The prompt comes **before** the `--file` flags, and that is not
@@ -944,6 +986,8 @@ jobs:
           # free-model runs hit the old 20-minute bound, so 25 minutes leaves
           # headroom and is still an answer. A timeout after a complete fenced
           # block is salvaged by the write steps below (see `continue-on-error`).
+          stage opencode-run
+          SKILL_STARTED_AT="$(date -u +%s)"
           timeout --signal=TERM --kill-after=30s 1500 \
             opencode run --port 4096 \
             --model "$LLM_MODEL" --format json \
@@ -979,6 +1023,17 @@ jobs:
             --file references/implementation-notes.md \
             --file config/sources.json --file config/calendar.json \
             | tee .tmp/transcript.json
+          SKILL_RC=${PIPESTATUS[0]}
+          SKILL_ELAPSED="$(( $(date -u +%s) - SKILL_STARTED_AT ))"
+          echo "[run-the-skill] $(date -u +%H:%M:%SZ) opencode-run exit=${SKILL_RC} elapsed=${SKILL_ELAPSED}s"
+          if [ "$SKILL_RC" -eq 124 ]; then
+            echo "::warning::the opencode run hit the 1500s timeout (exit 124) after ${SKILL_ELAPSED}s"
+          elif [ "$SKILL_RC" -eq 143 ]; then
+            echo "::warning::the opencode run ended on SIGTERM (exit 143) after ${SKILL_ELAPSED}s"
+          elif [ "$SKILL_RC" -ne 0 ]; then
+            echo "::warning::the opencode run exited ${SKILL_RC} after ${SKILL_ELAPSED}s"
+          fi
+          exit "$SKILL_RC"
 
       # Runs after the skill, not before it: `.tmp/hints/calendar-log.jsonl` is
       # fetched inside `Run the skill`, so an earlier probe read a file that did
@@ -1490,6 +1545,12 @@ jobs:
           MODE: ${{ steps.mode.outputs.dry_run }}
           REASON: ${{ steps.mode.outputs.reason }}
           EVENT: ${{ github.event_name }}
+          # Step outcomes, read here so a failed or killed skill step produces
+          # a visible warning instead of a summary that reads like a quiet day.
+          # The skill step also writes its own warning through the signal trap,
+          # because a cancelled job skips this step entirely.
+          SKILL_OUTCOME: ${{ steps.skill.outcome }}
+          CANDIDATES_OUTCOME: ${{ steps.candidates.outcome }}
         run: |
           {
             echo "## Skill run (Phase 1/2)"
@@ -1507,6 +1568,28 @@ jobs:
             echo "\`ENABLE_CALENDAR_WRITES\` is the master switch; on a dispatch the"
             echo "\`dry_run\` input can only force dry-run, never grant a write."
           } >> "$GITHUB_STEP_SUMMARY"
+          # A failed or killed skill step is the one fact a reader must not miss.
+          # `continue-on-error` lets the job go on, so the step outcome — not the
+          # job conclusion — is what tells this apart from a quiet day.
+          if [ "$SKILL_OUTCOME" != "success" ] || [ "$CANDIDATES_OUTCOME" = "failure" ]; then
+            {
+              echo ""
+              echo "> [!WARNING]"
+              if [ "$SKILL_OUTCOME" != "success" ]; then
+                echo "> **The skill run did not finish (outcome: \`${SKILL_OUTCOME:-unknown}\`).**"
+                if [ -f .tmp/skill-stage.txt ]; then
+                  echo "> Last stage started: \`$(cat .tmp/skill-stage.txt)\`."
+                fi
+              else
+                echo "> **Candidate extraction failed.**"
+              fi
+              if [ "$CANDIDATES_OUTCOME" != "success" ]; then
+                echo "> No calendar plan or write was made from this run."
+              else
+                echo "> Candidate extraction succeeded; the plan and write steps still decide from the transcript."
+              fi
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   # ---------------------------------------------------------------------------
   # Phase 3 — post-hoc audit and promotion sweep.

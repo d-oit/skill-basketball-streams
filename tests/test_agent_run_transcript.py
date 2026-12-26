@@ -336,3 +336,62 @@ class TestTheTranscriptDirectoryExists:
             "an earlier step now creates or writes `.tmp`; re-check whether the "
             "`mkdir -p .tmp` in `Run the skill` is still the one that matters"
         )
+
+
+class TestTheSkillStepLogsTheCommandItWasRunning:
+    """Run 51870260227 (2026-12-26) ended with exit 143 and named no command.
+
+    GitHub annotated only "Run the skill — Process completed with exit code
+    143", the transcript was empty, and every later step was skipped. The step
+    runs six commands, so the log could not say which one was interrupted. Each
+    command now announces a stage before it starts, and the signal trap prints
+    the stage plus the command bash was running (`$BASH_COMMAND`) in the log and
+    in a job-summary warning. The trap writes the summary itself because a
+    cancelled job never reaches the final `if: always()` Job summary step.
+    """
+
+    STAGES = (
+        "youtube-live-searches",
+        "telemetry-hints-fetch",
+        "source-hints",
+        "phase0-evidence",
+        "phase0-evidence-fallback",
+        "opencode-run",
+    )
+
+    def test_every_command_in_the_step_announces_a_stage(self):
+        code = _script(_agent_step())
+        for stage in self.STAGES:
+            assert f"stage {stage}" in code, f"no stage log for {stage}"
+        assert code.index("stage opencode-run") < code.index(
+            "timeout --signal=TERM --kill-after=30s 1500"
+        ), "the stage must be recorded before the command it names starts"
+        assert ".tmp/skill-stage.txt" in code
+
+    def test_sigterm_is_trapped_and_named_in_the_log(self):
+        code = _script(_agent_step())
+        assert "trap 'on_signal TERM 143' TERM" in code
+        assert "trap 'on_signal INT 130' INT" in code
+        assert "BASH_COMMAND" in code
+        assert 'exit "$code"' in code
+        assert '>> "${GITHUB_STEP_SUMMARY:-/dev/null}"' in code, (
+            "a cancelled job skips the final summary step, so the trap must "
+            "write the warning to the job summary itself"
+        )
+
+    def test_the_step_still_returns_the_agent_exit_code(self):
+        code = _script(_agent_step())
+        assert "SKILL_RC=${PIPESTATUS[0]}" in code
+        assert 'exit "$SKILL_RC"' in code, (
+            "logging after the pipeline must not replace the CLI's exit code"
+        )
+
+    def test_a_failed_skill_step_warns_in_the_job_summary(self):
+        summary = _find(_runtime_steps(), "## Skill run")
+        assert "SKILL_OUTCOME: ${{ steps.skill.outcome }}" in summary
+        assert "CANDIDATES_OUTCOME: ${{ steps.candidates.outcome }}" in summary
+        code = _script(summary)
+        assert 'if [ "$SKILL_OUTCOME" != "success" ]' in code
+        assert "> [!WARNING]" in code
+        assert ".tmp/skill-stage.txt" in code
+        assert "GITHUB_STEP_SUMMARY" in code

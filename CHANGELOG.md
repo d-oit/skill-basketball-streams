@@ -2,6 +2,23 @@
 
 ### Added
 
+- **`Run the skill` names the command it was running when it gets SIGTERM.**
+  Run 51870260227 (2026-12-26) ended with exit 143 and GitHub said only
+  "Process completed with exit code 143": the transcript was empty, and nothing
+  in the log named which of the step's commands was interrupted. Every command
+  in the step now logs its stage name before it starts, and a `TERM`/`INT` trap
+  prints a `::warning::` annotation with the stage and the command bash was
+  running (`$BASH_COMMAND`). The trap also appends a warning block to the job
+  summary itself, because a cancelled job skips the later `if: always()` steps.
+  The `opencode run` exit code (124 timeout, 143 SIGTERM, other) and elapsed
+  time are logged, and that code still becomes the step's exit code, so
+  `continue-on-error` behavior is unchanged. The final Job summary step warns
+  when `steps.skill.outcome` is not `success` or candidate extraction failed,
+  and names the last stage started from `.tmp/skill-stage.txt`. The
+  escaped-backtick prompt fix is unchanged, and
+  `tests/test_agent_run_transcript.py` pins the stages, the trap and the
+  summary warning.
+
 - **Read-only audit for similar existing calendar entries.**
   `scripts/audit_calendar.py` reads a `calendar_io list` export or calls the
   list-only calendar path, keeps entries in the same 10-day forward window as
