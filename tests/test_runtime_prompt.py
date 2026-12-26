@@ -39,7 +39,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "runtime-daily.yml"
 STEP_NAME = "Run the skill"
 TEE = "| tee .tmp/transcript.json"
-TIMEOUT_FLOOR = "--kill-after=30s 1500"
+TIMEOUT_FLOOR = "timeout --signal=TERM --kill-after=30s"
 
 # A token from the prompt that is backticked in the source and must arrive with
 # its backticks intact. Chosen because it was one of the ones that executed.

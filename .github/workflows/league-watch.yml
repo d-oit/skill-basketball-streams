@@ -43,7 +43,11 @@ name: league-watch
 # A dispatch that was accepted but whose runtime run then failed is retried:
 # the committed state keeps the batch in `pending_dispatches`, and the next
 # pass reads the recent runtime-daily dispatch runs (`actions: read` below) and
-# offers the batch again when that run did not succeed.
+# offers the batch again when that run did not succeed. The retry is bounded at
+# `MAX_DISPATCH_ATTEMPTS` (3) in `scripts/league_watch.py` — measured
+# 2026-12-24…26, an unbounded retry re-dispatched the same rows on every pass
+# while the runtime timed out eight consecutive times, spending quota to fail
+# identically.
 
 on:
   schedule:
@@ -158,6 +162,7 @@ jobs:
         env:
           NEW_ROWS: ${{ steps.watch.outputs.new_rows }}
           RETRIED_ROWS: ${{ steps.watch.outputs.retried_rows }}
+          DROPPED_ROWS: ${{ steps.watch.outputs.dropped_rows }}
           OBSERVATIONS: ${{ steps.watch.outputs.observations }}
           REASON: ${{ steps.watch.outputs.reason }}
           # Informational only — never a second decision. The dispatched run
@@ -171,6 +176,7 @@ jobs:
             echo "|---|---|"
             echo "| Broadcasts dispatched on (new + retried) | ${NEW_ROWS:-n/a} |"
             echo "| Retried after a failed dispatch | ${RETRIED_ROWS:-0} |"
+            echo "| Dropped at the retry ceiling (not re-offered) | ${DROPPED_ROWS:-0} |"
             echo "| New observations (recorded, not dispatched on) | ${OBSERVATIONS:-n/a} |"
             echo "| Result | ${REASON:-the poll did not produce an answer} |"
             echo "| Watched channels | \`config/youtube-live-queries.json\` entries with \`\"watch\": true\` |"
@@ -178,6 +184,9 @@ jobs:
             echo "A pass that finds nothing dispatches nothing: no model call, no"
             echo "calendar call. A pass that fails (no channel answered on any"
             echo "surface) fails the job instead of reporting a quiet day."
+            echo ""
+            echo "Retries are bounded at MAX_DISPATCH_ATTEMPTS (3) per batch — a"
+            echo "row whose dispatches all failed is dropped, not retried forever."
             echo ""
             echo "A dispatch only reaches the agent when the repository variable"
             echo "\`ENABLE_CALENDAR_WRITES\` is \`true\` (currently"

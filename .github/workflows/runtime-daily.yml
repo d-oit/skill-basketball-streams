@@ -584,7 +584,7 @@ jobs:
     name: Phase 1/2 — skill run
     needs: telemetry
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 55
     # Gated: absent or "false" keeps this job in dry-run and makes no writes.
     # The variable also decides *within* the job, in the "Resolve the write mode"
     # step: with it true, a scheduled run writes and a dispatch follows its own
@@ -939,12 +939,16 @@ jobs:
           # to that server, so it is not needed here.
           #
           # Bounded by `timeout` regardless: an unbounded step produces a
-          # 45-minute cancellation saying only "Phase 1/2" — not which step, and
-          # not that it was waiting. The run needs ~8 minutes; two slow
-          # free-model runs hit the old 20-minute bound, so 25 minutes leaves
-          # headroom and is still an answer. A timeout after a complete fenced
+          # 55-minute cancellation saying only "Phase 1/2" — not which step, and
+          # not that it was waiting. The run needs ~8 minutes on a quiet day, but
+          # measured 2026-12-24…26: slow free-model runs repeatedly hit the old
+          # 25-minute bound (exit 124), the transcript was left without a fenced
+          # JSON block, and extract_candidates failed the whole job — eight
+          # consecutive red runs in four days. 40 minutes leaves headroom for a
+          # slow model while staying inside the 55-minute job budget with ~15
+          # minutes for the write steps below. A timeout after a complete fenced
           # block is salvaged by the write steps below (see `continue-on-error`).
-          timeout --signal=TERM --kill-after=30s 1500 \
+          timeout --signal=TERM --kill-after=30s 2400 \
             opencode run --port 4096 \
             --model "$LLM_MODEL" --format json \
             "Execute Steps 1-7 for today (Europe/Berlin). DRY_RUN=$DRY_RUN. NOW_UTC=$NOW_UTC. Emit the Step 7 table.

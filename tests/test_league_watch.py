@@ -35,6 +35,7 @@ import yaml
 import scripts.league_watch as league_watch
 from scripts.league_watch import (
     BACKEND,
+    MAX_DISPATCH_ATTEMPTS,
     STATE_VERSION,
     LeagueWatchError,
     actionable,
@@ -991,6 +992,152 @@ class TestCliRetry:
         assert "--runtime-runs" in proc.stderr
         assert proc.stdout == ""
         assert state.read_text(encoding="utf-8") == before
+
+    def _state_with_pending_batch(self, tmp_path: Path, attempts: int) -> tuple[Path, Path, Path]:
+        """A state whose one pending batch has already been dispatched N times.
+
+        The row is still listed by the poll (so `retryable_rows` would offer it)
+        and its scheduled start is still in the future — everything that would
+        normally earn a retry. Only the attempt count stands in the way.
+        """
+        state = tmp_path / "state.json"
+        row = {
+            "handle": "legabasket",
+            "video_id": "_g5_ahbDul0",
+            "key": "legabasket/_g5_ahbDul0",
+            "url": "https://www.youtube.com/watch?v=_g5_ahbDul0",
+            "title": "Pallacanestro Varese vs Maxima Roma",
+            "scheduled_start": (NOW + timedelta(days=2)).isoformat(),
+            "is_live_now": False,
+        }
+        batch = {
+            "dispatched_at": (NOW - timedelta(hours=2)).isoformat(),
+            "attempts": attempts,
+            "rows": {row["key"]: row},
+        }
+        state.write_text(
+            json.dumps(
+                {
+                    "version": STATE_VERSION,
+                    "videos": {row["key"]: {**row, "first_seen": NOW.isoformat(), "last_seen": NOW.isoformat()}},
+                    "pending_dispatches": [batch],
+                }
+            ),
+            encoding="utf-8",
+        )
+        poll_file = tmp_path / "poll.json"
+        poll_file.write_text(
+            json.dumps(
+                {
+                    "surfaces_ok": True,
+                    "errors": [],
+                    "channels": [
+                        {
+                            "handle": "legabasket",
+                            "channel_id": "UCx",
+                            "surfaces": {"rss": True, "tab": True},
+                            "videos": [
+                                {
+                                    "url": row["url"],
+                                    "video_id": row["video_id"],
+                                    "title": row["title"],
+                                    "scheduled_start": row["scheduled_start"],
+                                    "is_live_now": False,
+                                }
+                            ],
+                        }
+                    ],
+                }
+            ),
+            encoding="utf-8",
+        )
+        runs = _write_runs(
+            tmp_path / "runs.json",
+            [_run_record(conclusion="failure")],
+        )
+        return state, poll_file, runs
+
+    def test_a_batch_at_the_retry_ceiling_is_dropped_not_retried(self, tmp_path: Path):
+        """The 2026-12-24…26 defect: every pass re-dispatched the same rows while
+        the runtime timed out eight consecutive times. At the ceiling the batch
+        is dropped — no dispatch, no retry — and the rows stay recorded in
+        `videos` so they are not re-dispatched as 'new' either."""
+        state, poll_file, runs = self._state_with_pending_batch(
+            tmp_path, attempts=MAX_DISPATCH_ATTEMPTS
+        )
+        proc = _run(
+            "--poll-json", str(poll_file),
+            "--state", str(state),
+            "--out", str(state),
+            "--now", NOW.isoformat(),
+            "--runtime-runs", str(runs),
+        )
+        assert proc.returncode == 0, proc.stderr
+        outputs = _outputs(proc)
+        assert outputs["new_rows"] == "0"
+        assert outputs["retried_rows"] == "0"
+        assert outputs["dropped_rows"] == "1"
+        assert "retry ceiling" in proc.stderr
+        updated = json.loads(state.read_text(encoding="utf-8"))
+        assert "pending_dispatches" not in updated
+        # The row is still recorded — dropping the batch must not make it
+        # look like a brand-new observation on the next pass.
+        assert "legabasket/_g5_ahbDul0" in updated["videos"]
+
+    def test_a_batch_below_the_ceiling_is_still_retried(self, tmp_path: Path):
+        """The ceiling must not suppress legitimate retries: one below the cap
+        still dispatches and increments the attempt counter."""
+        state, poll_file, runs = self._state_with_pending_batch(
+            tmp_path, attempts=MAX_DISPATCH_ATTEMPTS - 1
+        )
+        proc = _run(
+            "--poll-json", str(poll_file),
+            "--state", str(state),
+            "--out", str(state),
+            "--now", NOW.isoformat(),
+            "--runtime-runs", str(runs),
+        )
+        assert proc.returncode == 0, proc.stderr
+        outputs = _outputs(proc)
+        assert outputs["new_rows"] == "1"
+        assert outputs["retried_rows"] == "1"
+        assert outputs["dropped_rows"] == "0"
+        updated = json.loads(state.read_text(encoding="utf-8"))
+        batch = updated["pending_dispatches"][0]
+        assert batch["attempts"] == MAX_DISPATCH_ATTEMPTS
+
+    def test_a_dropped_row_is_not_redispatched_as_new_on_the_next_pass(self, tmp_path: Path):
+        """After the drop, the next pass sees the same video with the same
+        evidence — `diff` must not treat it as new, or the ceiling would be
+        bypassed by simply waiting one pass."""
+        state, poll_file, runs = self._state_with_pending_batch(
+            tmp_path, attempts=MAX_DISPATCH_ATTEMPTS
+        )
+        # First pass: drops the batch.
+        proc = _run(
+            "--poll-json", str(poll_file),
+            "--state", str(state),
+            "--out", str(state),
+            "--now", NOW.isoformat(),
+            "--runtime-runs", str(runs),
+        )
+        assert proc.returncode == 0, proc.stderr
+        assert _outputs(proc)["dropped_rows"] == "1"
+        # Second pass: same poll, same evidence — nothing new, nothing pending.
+        later = NOW + timedelta(hours=4)
+        proc = _run(
+            "--poll-json", str(poll_file),
+            "--state", str(state),
+            "--out", str(state),
+            "--now", later.isoformat(),
+            "--runtime-runs", str(runs),
+        )
+        assert proc.returncode == 0, proc.stderr
+        outputs = _outputs(proc)
+        assert outputs["new_rows"] == "0"
+        assert outputs["retried_rows"] == "0"
+        assert outputs["dropped_rows"] == "0"
+        assert "pending_dispatches" not in json.loads(state.read_text(encoding="utf-8"))
 
 
 class TestWorkflowWiring:
