@@ -59,7 +59,7 @@ def _run(
     *,
     primary: str = "p/primary",
     fallback: str | None = "f/fallback",
-    stall: float = 0.4,
+    stall: float = 2.0,
     max_seconds: float = 10.0,
     grace: float = 0.2,
     extra_args: tuple[str, ...] = ("PROMPT `backtick` $NOW_UTC",),
@@ -116,7 +116,7 @@ class TestAgentGuard:
 
     def test_silent_primary_is_killed_early_and_falls_back(self, tmp_path):
         result, transcript, elapsed = _run(
-            tmp_path, {"p/primary": "silent", "f/fallback": "ok"}, stall=0.4
+            tmp_path, {"p/primary": "silent", "f/fallback": "ok"}, stall=2.0
         )
         assert result.returncode == 0, result.stderr
         assert [c["model"] for c in _calls(tmp_path)] == ["p/primary", "f/fallback"]
@@ -124,11 +124,11 @@ class TestAgentGuard:
         assert "FINAL `token`" in text
         assert "silent for" in result.stderr
         assert "falling back to f/fallback" in result.stderr
-        assert elapsed < 4, "a silent run must not wait for the 40-minute budget"
+        assert elapsed < 6, "a silent run must not wait for the 40-minute budget"
 
     def test_partial_then_stalled_attempt_is_replaced_by_fallback_output(self, tmp_path):
         result, transcript, _ = _run(
-            tmp_path, {"p/primary": "partial", "f/fallback": "ok"}, stall=0.35
+            tmp_path, {"p/primary": "partial", "f/fallback": "ok"}, stall=2.0
         )
         assert result.returncode == 0, result.stderr
         assert [c["model"] for c in _calls(tmp_path)] == ["p/primary", "f/fallback"]
@@ -141,15 +141,28 @@ class TestAgentGuard:
         result, transcript, elapsed = _run(
             tmp_path,
             {"p/primary": "silent", "f/fallback": "silent"},
-            stall=0.3,
+            stall=2.0,
         )
         assert result.returncode == 1
-        assert elapsed < 4
+        assert elapsed < 8
         assert [c["model"] for c in _calls(tmp_path)] == ["p/primary", "f/fallback"]
         assert result.stderr.count("FAIL: agent_guard: attempt") == 2
         assert "p/primary" in result.stderr and "f/fallback" in result.stderr
-        assert "all 2 attempt(s) failed" in result.stderr
+        assert "2 attempt(s) failed" in result.stderr
         assert transcript.read_bytes() == b""
+
+    def test_budget_exhausted_before_fallback_reports_only_ran_attempts(self, tmp_path):
+        result, _, _ = _run(
+            tmp_path,
+            {"p/primary": "silent", "f/fallback": "ok"},
+            stall=5.0,
+            max_seconds=3.0,
+        )
+        assert result.returncode == 1
+        assert [c["model"] for c in _calls(tmp_path)] == ["p/primary"]
+        assert "falling back" not in result.stderr
+        assert "1 attempt(s) failed" in result.stderr
+        assert "total budget of 3.0s exhausted" in result.stderr
 
     def test_empty_exit_zero_counts_as_silent_and_falls_back(self, tmp_path):
         result, transcript, _ = _run(
@@ -172,7 +185,7 @@ class TestAgentGuard:
             {"m/same": "silent"},
             primary="m/same",
             fallback="m/same",
-            stall=0.25,
+            stall=2.0,
         )
         assert result.returncode == 1
         assert [c["model"] for c in _calls(tmp_path)] == ["m/same", "m/same"]
@@ -180,7 +193,7 @@ class TestAgentGuard:
 
     def test_no_fallback_runs_once(self, tmp_path):
         result, _, _ = _run(
-            tmp_path, {"p/primary": "silent"}, fallback="", stall=0.25
+            tmp_path, {"p/primary": "silent"}, fallback="", stall=2.0
         )
         assert result.returncode == 1
         assert [c["model"] for c in _calls(tmp_path)] == ["p/primary"]
@@ -202,7 +215,7 @@ class TestAgentGuard:
             tmp_path,
             {"p/primary": "silent"},
             fallback="",
-            stall=0.3,
+            stall=2.0,
             transcript=transcript,
         )
         assert result.returncode == 1
@@ -214,12 +227,13 @@ class TestAgentGuard:
             tmp_path,
             {"p/primary": "trickle", "f/fallback": "trickle"},
             stall=5.0,
-            max_seconds=0.7,
+            max_seconds=3.0,
             grace=0.2,
         )
         assert result.returncode == 1
-        assert elapsed < 4, "the total budget must cap a child that keeps talking"
+        assert elapsed < 6, "the total budget must cap a child that keeps talking"
         assert "timed out" in result.stderr
+        assert "1 attempt(s) failed" in result.stderr
         assert [c["model"] for c in _calls(tmp_path)] == ["p/primary"]
         assert "tick" in transcript.read_text(encoding="utf-8")
 

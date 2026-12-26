@@ -1,32 +1,27 @@
 #!/usr/bin/env python3
 """agent_guard.py — run the agent CLI with silence/stall detection and fallback.
 
-Root cause (GitHub run 51958503317, 2026-12-26). The free OpenCode Zen model
-`opencode/deepseek-v4.1-flash-free` intermittently accepts a streaming request
-and never sends a first token. Reproduced locally with the exact CI command:
-`opencode run --format json` writes nothing and never exits. Debug logs stop
-just after `llm runtime selected … modelID=deepseek-v4.1-flash-free`; there is
-no error and no exit code. It is not caused by the prompt, the attached files
-or `--port`: it happened with a short prompt both with and without `--port`,
-and sometimes after a first event. In CI the short probe passes because the
-stall is intermittent and per-request; the full run then sits silent until the
-shell `timeout` kills it 40 minutes later, leaving an empty transcript that
-fails candidate extraction.
+`opencode run --format json` with some free models intermittently accepts a
+request and never sends a byte (run 51958503317, 2026-12-26: zero bytes for 40
+minutes, then candidate extraction failed on an empty transcript). The stall is
+per request, so the short PONG probe can pass and the full run still hang.
 
-This wrapper watches stdout activity. If the child emits no bytes for
-`--stall-seconds`, runs past `--max-seconds`, exits non-zero, or exits 0 with
-no output, the attempt is killed (whole process group) and retried once with
-`--fallback-model`. Both attempts share the total `--max-seconds` budget. Only
-the winning attempt is kept in `--transcript`.
+This wrapper streams the child's stdout to `--transcript`. An attempt fails if
+it writes nothing for `--stall-seconds`, exceeds the shared `--max-seconds`
+budget, exits non-zero, or exits 0 with no output. Its process group is killed
+and the command is retried once with `--fallback-model`. Each attempt starts
+with a fresh transcript, so output from a failed attempt is never mixed with a
+later attempt's. If every attempt fails, the transcript holds the last attempt's
+partial output and the guard exits 1.
 
-The command after `--` must contain the token `{model}`; it is replaced with
-each attempt's model id. Other arguments, including the prompt, are passed
-through unchanged.
+The command after `--` must contain the literal argument `{model}`; it is
+replaced with each attempt's model id. Other arguments, including the prompt,
+are passed through unchanged.
 
 Exit codes:
     0  an attempt wrote output and exited 0
-    1  every attempt failed, stalled, timed out or wrote nothing
-    2  USAGE (bad flags, no command, or no `{model}` placeholder)
+    1  no attempt succeeded
+    2  usage error (bad flags, no command, or no `{model}` placeholder)
 """
 from __future__ import annotations
 
@@ -39,41 +34,40 @@ import sys
 import threading
 import time
 from pathlib import Path
+from typing import NamedTuple
 
 MODEL_TOKEN = "{model}"
 
 
-class _Attempt:
-    def __init__(self, ok: bool, reason: str, nbytes: int, elapsed: float):
-        self.ok = ok
-        self.reason = reason
-        self.nbytes = nbytes
-        self.elapsed = elapsed
+class _Attempt(NamedTuple):
+    ok: bool
+    reason: str
+    nbytes: int
+    elapsed: float
+
+
+def _signal_group(proc: subprocess.Popen, graceful: bool) -> None:
+    try:
+        if os.name == "posix":
+            sig = signal.SIGTERM if graceful else signal.SIGKILL
+            os.killpg(os.getpgid(proc.pid), sig)
+        elif graceful:
+            proc.terminate()
+        else:
+            proc.kill()
+    except OSError:
+        pass
 
 
 def _kill_group(proc: subprocess.Popen, grace: float) -> None:
     """Terminate the child and everything in its process group."""
-    if proc.poll() is not None:
-        return
-    try:
-        if os.name == "posix":
-            os.killpg(os.getpgid(proc.pid), signal.SIGTERM)
-        else:
-            proc.terminate()
-    except (ProcessLookupError, PermissionError, OSError):
-        pass
+    _signal_group(proc, graceful=True)
     try:
         proc.wait(timeout=max(0.0, grace))
         return
     except subprocess.TimeoutExpired:
         pass
-    try:
-        if os.name == "posix":
-            os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
-        else:
-            proc.kill()
-    except (ProcessLookupError, PermissionError, OSError):
-        pass
+    _signal_group(proc, graceful=False)
     try:
         proc.wait(timeout=max(1.0, grace))
     except subprocess.TimeoutExpired:
@@ -87,31 +81,25 @@ def _run_attempt(
     deadline: float,
     kill_grace: float,
 ) -> _Attempt:
-    """Run one attempt; stream stdout into ``transcript`` until it ends or stalls."""
+    """Run one attempt, streaming stdout into ``transcript`` until it ends or stalls."""
     start = time.monotonic()
-    # Truncate first: a transcript left by an earlier step or attempt must never
-    # count as activity for this one.
     with open(transcript, "wb") as out:
         try:
             proc = subprocess.Popen(
                 cmd,
                 stdin=subprocess.DEVNULL,
                 stdout=subprocess.PIPE,
-                stderr=None,
                 bufsize=0,
                 start_new_session=(os.name == "posix"),
             )
         except OSError as exc:
-            return _Attempt(False, f"could not start: {exc}", 0, time.monotonic() - start)
+            return _Attempt(False, f"could not start: {exc}", 0, 0.0)
 
-        chunks: queue.Queue = queue.Queue()
+        chunks: queue.Queue[bytes | None] = queue.Queue()
 
         def _reader() -> None:
             try:
-                while True:
-                    chunk = proc.stdout.read(65536)
-                    if not chunk:
-                        break
+                while chunk := proc.stdout.read(65536):
                     chunks.put(chunk)
             except (OSError, ValueError):
                 pass
@@ -123,39 +111,37 @@ def _run_attempt(
 
         nbytes = 0
         last_activity = start
-        killed_reason = ""
-        eof = False
+        reason = ""
         try:
             while True:
                 now = time.monotonic()
                 remaining = deadline - now
                 silent_for = now - last_activity
                 if remaining <= 0:
-                    killed_reason = f"timed out after {max(deadline - start, 0.0):.1f}s"
+                    reason = f"timed out after {max(deadline - start, 0.0):.1f}s"
                     break
                 if silent_for >= stall_seconds:
-                    what = "silent" if nbytes == 0 else "stalled"
-                    killed_reason = f"{what} for {silent_for:.1f}s ({nbytes} bytes)"
+                    state = "silent" if nbytes == 0 else "stalled"
+                    reason = f"{state} for {silent_for:.1f}s ({nbytes} bytes)"
                     break
-                wait_for = min(stall_seconds - silent_for, remaining)
+                wait_for = max(0.0, min(stall_seconds - silent_for, remaining))
                 try:
-                    item = chunks.get(timeout=max(0.0, wait_for))
+                    item = chunks.get(timeout=wait_for)
                 except queue.Empty:
                     continue
                 if item is None:
-                    eof = True
                     break
                 out.write(item)
                 out.flush()
                 nbytes += len(item)
                 last_activity = time.monotonic()
 
-            if killed_reason:
+            if reason:
                 _kill_group(proc, kill_grace)
                 thread.join(timeout=1.0)
-                return _Attempt(False, killed_reason, nbytes, time.monotonic() - start)
+                return _Attempt(False, reason, nbytes, time.monotonic() - start)
 
-            # Stdout closed. Give the child a short, bounded window to exit.
+            # stdout closed; give the child a short, bounded window to exit.
             try:
                 code = proc.wait(timeout=max(0.05, min(5.0, deadline - time.monotonic())))
             except subprocess.TimeoutExpired:
@@ -169,20 +155,21 @@ def _run_attempt(
                 )
             thread.join(timeout=1.0)
             elapsed = time.monotonic() - start
-            if nbytes == 0:
-                if code == 0:
-                    return _Attempt(False, "produced no output (exit 0)", 0, elapsed)
-                return _Attempt(False, f"exited {code} with no output", 0, elapsed)
             if code != 0:
-                return _Attempt(False, f"exited {code} ({nbytes} bytes)", nbytes, elapsed)
+                if nbytes == 0:
+                    reason = f"exited {code} with no output"
+                else:
+                    reason = f"exited {code} ({nbytes} bytes)"
+                return _Attempt(False, reason, nbytes, elapsed)
+            if nbytes == 0:
+                return _Attempt(False, "produced no output (exit 0)", 0, elapsed)
             return _Attempt(True, "", nbytes, elapsed)
         except BaseException:
             _kill_group(proc, kill_grace)
             raise
         finally:
             try:
-                if proc.stdout is not None:
-                    proc.stdout.close()
+                proc.stdout.close()
             except OSError:
                 pass
 
@@ -251,12 +238,22 @@ def main(argv: list[str] | None = None) -> int:
         attempts.append(fallback)
 
     deadline = time.monotonic() + args.max_seconds
-    last_reason = "no attempt ran"
+    last_reason = "no attempt succeeded"
+    ran = 0
     for number, model in enumerate(attempts, 1):
-        if deadline - time.monotonic() <= 0:
+        if time.monotonic() >= deadline:
             last_reason = f"total budget of {args.max_seconds:.1f}s exhausted"
-            print(f"FAIL: agent_guard: {last_reason}", file=sys.stderr, flush=True)
             break
+        if number > 1:
+            previous = attempts[number - 2]
+            verb = "retrying" if model == previous else "falling back to"
+            print(
+                f"::warning::agent_guard: {verb} {model} after attempt {number - 1} "
+                f"failed ({last_reason})",
+                file=sys.stderr,
+                flush=True,
+            )
+        ran += 1
         cmd = [model if arg == MODEL_TOKEN else arg for arg in command]
         attempt = _run_attempt(
             cmd, transcript, args.stall_seconds, deadline, args.kill_grace
@@ -276,18 +273,9 @@ def main(argv: list[str] | None = None) -> int:
             file=sys.stderr,
             flush=True,
         )
-        if number < len(attempts):
-            next_model = attempts[number]
-            verb = "retrying" if next_model == model else "falling back to"
-            print(
-                f"::warning::agent_guard: {verb} {next_model} after attempt "
-                f"{number} failed ({attempt.reason})",
-                file=sys.stderr,
-                flush=True,
-            )
 
     print(
-        f"FAIL: agent_guard: all {len(attempts)} attempt(s) failed; last: {last_reason}",
+        f"FAIL: agent_guard: {ran} attempt(s) failed; last: {last_reason}",
         file=sys.stderr,
         flush=True,
     )

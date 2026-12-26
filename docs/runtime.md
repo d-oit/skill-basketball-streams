@@ -1055,8 +1055,10 @@ The short probe cannot catch an intermittent per-request stall in the free model
 51958503317: `opencode run` wrote zero bytes for 40 minutes and never exited).
 `scripts/agent_guard.py` watches the full run's stdout instead: after 180 s with no output it
 kills that attempt and retries once with the fallback model inside the same 40-minute budget;
-the outer `timeout` is only a hard backstop. Only the winning attempt is written to
-`.tmp/transcript.json`.
+the outer `timeout` is only a hard backstop. Each attempt writes to a fresh
+`.tmp/transcript.json`, so a failed attempt's output never mixes with a later attempt's; if
+all attempts fail, the file holds the last attempt's partial output, which the later steps
+can still salvage when it contains a complete block.
 
 ## Recovery runbook
 
