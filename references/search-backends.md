@@ -32,14 +32,25 @@ The implemented search ladder is `run_daily.py`'s `LADDER`, and it is the truth:
 
 i.e. paid Exa → keyless Exa → TinyFish → keyless direct listing pages →
 keyless YouTube channel tabs+RSS → headless render. `direct-list` fetches the
-free listing pages in `config/direct-lists.json` (MDR livestreams, sportschau basketball, Dyn Sport Mix free, ARD live, ZDF sport, RBB24 livestreams, BR sport) with stdlib urllib and keeps only stream-leaning links — no index
-between us and the broadcaster's own listing. Every row carries its `query`, so
+free listing pages in `config/direct-lists.json` (Sporteurope free basketball,
+MDR livestreams, sportschau basketball, Dyn Sport Mix free, ARD live, ZDF sport,
+RBB24 livestreams, BR sport) with stdlib urllib and keeps only stream-leaning
+links — no index between us and the broadcaster's own listing. The Sporteurope
+entry is API-backed because its Zugang "Nur gratis" and Sportart "Basketball"
+filters are client-side only: the rung reads the public paginated
+`https://api.sporteurope.tv/api/web/public/next-livestreams?page=<n>&per_page=50&lang=de`
+feed, keeps items whose `profile.sport_type.slug` is `basketball` and whose
+`monetizations` list is empty (the site's free predicate), and builds the site's
+event URL `https://sporteurope.tv/<profile.slug>/<event.slug>`. No query-string
+filter exists on `/livestreams`, so guessing URL parameters would not reproduce
+the selection. Every row carries its `query`, so
 `source_learning.py score` can report per-query hit rates, not just per-backend
-ones. The two bot-blocked rungs are additionally pre-read for the
-agent: `run_daily.py --evidence-out` records the YouTube videos (with
-watch-page starts) and the rendered arena into `.tmp/phase0-evidence.json`,
-attached to the agent prompt, because the agent runtime (webfetch only) reads
-neither surface. The table above lists
+ones. The two bot-blocked rungs and the filtered Sporteurope selection are
+additionally pre-read for the agent: `run_daily.py --evidence-out` records the
+YouTube videos (with watch-page starts), the rendered arena and the free
+basketball Sporteurope games into `.tmp/phase0-evidence.json`, attached to the
+agent prompt, because the agent runtime (webfetch only) reads neither bot-blocked
+surface and should not have to guess client-side filters. The table above lists
 the backends an *agent runtime* may also call, which is a different list: it
 includes Composio (not a search rung) and Firecrawl,
 which `run_daily.py` has no backend for — `render_ladder.py` uses Firecrawl as a
@@ -182,8 +193,14 @@ reading what the shell actually loads:
    `https://search.sporteurope.tv/api/v1/search?q=<query>`, and that last one
    returns the **whole stream catalogue as JSON** — `name`, `home_team`,
    `content_start_date`, `type` (`LIVESTREAM`/`VIDEO`), `monetizations`,
-   `product_names`, `flags`. Grep the bundle for `https://`, `"/(api|graphql|v[0-9])/`
-   and `baseUrl`.
+   `product_names`, `flags`. The `/livestreams` page's own feed is
+   `https://api.sporteurope.tv/api/web/public/next-livestreams?page=<n>&per_page=50&lang=de`
+   (50 per page, 20 pages / 1000 events; `per_page` above 50 is a 404). Its
+   filters are applied in the browser bundle: Zugang "Nur gratis" keeps
+   `(monetizations ?? []).length === 0`, and Sportart "Basketball" keeps
+   `profile.sport_type.slug === "basketball"`. Event links are
+   `https://sporteurope.tv/<profile.slug>/<event.slug>`. Grep the bundle for
+   `https://`, `"/(api|graphql|v[0-9])/` and `baseUrl`.
 
 Neither route is a substitute for the render when the data really is drawn by
 JavaScript, and neither bypasses a paywall — `monetizations` and the league's own

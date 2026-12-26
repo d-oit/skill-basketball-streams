@@ -175,7 +175,7 @@
         "sporteurope.tv"
       ],
       "free_access": "selected",
-      "notes": "Access is competition- and game-specific. Verified 2026-10-13 against current official sources: all 2026/27 ProA streams are paid (official single-game and season passes); NBBL/JBBL remain free under the two-season agreement covering 2025/26 and 2026/27. ProB is excluded from this calendar as not free of charge, regardless of a candidate's free-access claim. Sources: https://www.2basketballbundesliga.de/livestream-paesse-fuer-die-proa-saison-2026-27-ab-sofort-buchbar/ ; https://www.2basketballbundesliga.de/nbbl-und-jbbl-kuenftig-auf-der-gleichen-plattform-wie-proa-und-prob-sporteurope-tv-weitet-basketball-angebot-aus/"
+      "notes": "Access is competition- and game-specific. Verified 2026-10-13 against current official sources: all 2026/27 ProA streams are paid (official single-game and season passes); NBBL/JBBL remain free under the two-season agreement covering 2025/26 and 2026/27. ProB is excluded from this calendar as not free of charge, regardless of a candidate's free-access claim. The /livestreams filters Zugang 'Nur gratis' and Sportart 'Basketball' are client-side; the public next-livestreams API reproduces them with profile.sport_type.slug == 'basketball' and empty monetizations (verified 2026-12-26), and the daily runner pre-reads that selection into phase0-evidence.json. Sources: https://www.2basketballbundesliga.de/livestream-paesse-fuer-die-proa-saison-2026-27-ab-sofort-buchbar/ ; https://www.2basketballbundesliga.de/nbbl-und-jbbl-kuenftig-auf-der-gleichen-plattform-wie-proa-und-prob-sporteurope-tv-weitet-basketball-angebot-aus/"
     },
     {
       "tier": 4,

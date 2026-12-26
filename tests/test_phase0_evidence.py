@@ -68,6 +68,12 @@ def _render_ok(url: str):
     )
 
 
+def _empty_sporteurope(url: str) -> str:
+    """Offline Sporteurope API answer for tests focused on other surfaces."""
+    assert url.startswith("https://api.sporteurope.tv/api/web/public/next-livestreams")
+    return '{"data": [], "meta": {"last_page": 1}}'
+
+
 class TestBuildPhase0Evidence:
     def test_youtube_videos_carry_watch_proof(self):
         import scripts.run_daily as run_daily
@@ -83,6 +89,7 @@ class TestBuildPhase0Evidence:
         try:
             evidence = build_phase0_evidence(
                 render=lambda url: ("", "", "no renderer in this test"),
+                fetch=_empty_sporteurope,
                 now=NOW,
             )
         finally:
@@ -112,7 +119,7 @@ class TestBuildPhase0Evidence:
         # have no browser); the seam under test is what happens after the gate.
         run_daily._patchright_importable = lambda: True
         try:
-            evidence = build_phase0_evidence(now=NOW)
+            evidence = build_phase0_evidence(now=NOW, fetch=_empty_sporteurope)
         finally:
             run_daily._discover_youtube_tabs = orig_discover
             run_daily._render_page = orig_render
@@ -139,7 +146,7 @@ class TestBuildPhase0Evidence:
         run_daily._render_page = lambda url: ("", "", "Error: browser closed")
         run_daily._patchright_importable = lambda: True
         try:
-            evidence = build_phase0_evidence(now=NOW)
+            evidence = build_phase0_evidence(now=NOW, fetch=_empty_sporteurope)
         finally:
             run_daily._discover_youtube_tabs = orig_discover
             run_daily._render_page = orig_render
@@ -160,7 +167,7 @@ class TestBuildPhase0Evidence:
         run_daily._render_page = lambda url: calls.append(url) or ("", "", "")
         run_daily._patchright_importable = lambda: False
         try:
-            evidence = build_phase0_evidence(now=NOW)
+            evidence = build_phase0_evidence(now=NOW, fetch=_empty_sporteurope)
         finally:
             run_daily._discover_youtube_tabs = orig_discover
             run_daily._render_page = orig_render
@@ -179,7 +186,7 @@ class TestBuildPhase0Evidence:
         run_daily._discover_youtube_tabs = _raising
         run_daily._render_page = lambda url: ("", "", "no renderer in this test")
         try:
-            evidence = build_phase0_evidence(now=NOW)
+            evidence = build_phase0_evidence(now=NOW, fetch=_empty_sporteurope)
         finally:
             run_daily._discover_youtube_tabs = orig_discover
             run_daily._render_page = orig_render
