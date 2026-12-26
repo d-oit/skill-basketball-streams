@@ -53,7 +53,10 @@ Two design rules, both learned in this repository:
    them in (`--runtime-runs`). When the run for the last dispatch failed,
    cancelled, or never appeared, the still-actionable rows of that batch are
    offered again (`retried_rows`), so a failed runtime run does not leave a
-   broadcast marked as seen forever.
+   broadcast marked as seen forever. **The retry is bounded**: a batch that has
+   already been dispatched `MAX_DISPATCH_ATTEMPTS` times is dropped instead of
+   retried — an unbounded retry loop spends a full run's quota per pass to fail
+   identically (measured 2026-12-24…26, eight consecutive timeouts).
 5. **A general-sports channel is filtered before it costs anything.**
    `@SkySportDE` carries football, tennis and other Sky sports beside its free
    basketball/NBA games. A channel with `"watch_filter": "basketball_nba"`
@@ -78,6 +81,8 @@ Streams:
             `new_rows` — actionable rows to dispatch (new rows plus rows retried
             after a failed dispatch), the dispatch gate;
             `retried_rows` — how many of those came from a failed dispatch;
+            `dropped_rows` — rows in batches dropped at the MAX_DISPATCH_ATTEMPTS
+            retry ceiling (not dispatched, not re-offered);
             `observations` — new rows of any kind, recorded but not dispatched on;
             `videos` — every video the poll saw; `reason`).
             It is redirected with `>> "$GITHUB_OUTPUT"`, and GitHub's parser
@@ -128,6 +133,16 @@ DISPATCH_GRACE = timedelta(minutes=15)
 # Slack between the pass timestamp and a run's created_at: the script's "now"
 # is captured before the dispatch API call, and both clocks can round.
 DISPATCH_MATCH_SLACK = timedelta(seconds=120)
+# Maximum number of times one batch of rows is dispatched before it is dropped.
+# Measured 2026-12-24…26: the runtime's "Run the skill" step timed out at the
+# old 25-minute bound on eight consecutive runs, and every league-watch pass
+# re-dispatched the same rows — each retry spending another 25+ minutes of LLM
+# quota to fail the same way. Three attempts roughly covers one day of passes
+# (12:30, 16:30, 20:30 UTC); after that the rows stay in the state's `videos`
+# (so they are not re-dispatched as "new") but no further run is bought for
+# them. A genuinely new evidence change — a different scheduled_start, a
+# live-now flip — still dispatches as a fresh row through the normal diff.
+MAX_DISPATCH_ATTEMPTS = 3
 _PENDING_FIELDS = (
     "handle",
     "video_id",
@@ -724,6 +739,7 @@ def main() -> None:
         kept_pending: list[dict] = []
         retried: list[dict] = []
         retry_attempts = 0
+        dropped_attempts: list[dict] = []
         for batch in pending:
             outcome = dispatch_outcome(batch, runs, now=moment)
             if outcome == "success":
@@ -731,9 +747,18 @@ def main() -> None:
             if outcome == "pending":
                 kept_pending.append(batch)
                 continue
+            attempts = int(batch.get("attempts") or 1)
+            if attempts >= MAX_DISPATCH_ATTEMPTS:
+                # The retry ceiling: this batch has already bought N runs and
+                # every one failed. Dropping it means the rows stay in `videos`
+                # (merged by a previous pass) and are not re-dispatched — but
+                # they are also not offered again, which is the point: an
+                # unbounded retry loop spends quota to fail identically.
+                dropped_attempts.append(batch)
+                continue
             rows_to_retry = retryable_rows(batch, rows, now=moment)
             if rows_to_retry:
-                retry_attempts = max(retry_attempts, int(batch.get("attempts") or 1))
+                retry_attempts = max(retry_attempts, attempts)
                 retried.extend(rows_to_retry)
         triaged = _unique_rows(fresh_triaged, retried)
         pending_next = kept_pending
@@ -770,6 +795,9 @@ def main() -> None:
         "run_id": run_id,
         "new_rows": len(triaged),
         "retried_rows": len(retried),
+        "dropped_rows": sum(
+            len(batch.get("rows") or {}) for batch in dropped_attempts
+        ),
         "observations": len(fresh),
         "videos": len(rows),
         "ledger_rows": written,
@@ -809,14 +837,21 @@ def main() -> None:
     retry_note = (
         f" ({len(retried)} retried after a failed dispatch)" if retried else ""
     )
+    drop_note = (
+        f"; {len(dropped_attempts)} batch(es) dropped at the "
+        f"{MAX_DISPATCH_ATTEMPTS}-attempt retry ceiling"
+        if dropped_attempts
+        else ""
+    )
     reason = (
         f"{len(triaged)} broadcast(s) worth a run{retry_note}, "
         f"{len(fresh)} new row(s) seen, across {channels} watched channel(s); "
-        f"{len(rows)} video(s) observed"
+        f"{len(rows)} video(s) observed{drop_note}"
     )
     # stdout is the payload: exactly the lines `>> $GITHUB_OUTPUT` will consume.
     print(f"new_rows={len(triaged)}")
     print(f"retried_rows={len(retried)}")
+    print(f"dropped_rows={sum(len(b.get('rows') or {}) for b in dropped_attempts)}")
     print(f"observations={len(fresh)}")
     print(f"videos={len(rows)}")
     print(f"reason={_output_safe(reason)}")
