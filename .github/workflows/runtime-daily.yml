@@ -859,19 +859,17 @@ jobs:
           # The probe's winner, not the resolver's first choice: when the pin is
           # dead the skill runs the fallback id that answered PONG.
           LLM_MODEL: ${{ steps.probe.outputs.effective-model }}
+          # The resolver's fallback id (opencode/big-pickle by default). If the
+          # chosen model stalls silently, agent_guard.py retries once with this.
+          FALLBACK_MODEL: ${{ steps.llm.outputs.fallback_model }}
           DRY_RUN: ${{ steps.mode.outputs.dry_run }}
         run: |
-          # `pipefail`, because the transcript is persisted by `tee` and a pipe
-          # reports *tee's* status: without it a failed run reads as a pass, and
-          # every step below then works from a transcript that was never written.
-          # (The Phase 0 ladder avoids the pipe instead of arming it — there the
-          # payload is already on stdout and `tee` is not the writer.)
+          # The transcript is written by `scripts/agent_guard.py`, not `tee`, so
+          # there is no pipeline whose exit status could mask the agent's. The
+          # guard opens the file itself and creates its parent directory; `.tmp`
+          # is also created below because the other files this step writes live
+          # there. `pipefail` stays armed anyway, so a future pipeline is safe.
           set -o pipefail
-          # This is the earliest step in this job to write into `.tmp`, and nothing
-          # before it creates the directory. `tee .tmp/transcript.json` therefore
-          # could not open its own output file, and the artifact's
-          # `if-no-files-found: ignore` hid that: the run was failing to record a
-          # transcript while looking like a quiet day.
           mkdir -p .tmp
           # The agent has no clock (bash denied, prompt carries only the date),
           # so it rounds validationTimestamp up to the hour — measured
@@ -948,9 +946,23 @@ jobs:
           # slow model while staying inside the 55-minute job budget with ~15
           # minutes for the write steps below. A timeout after a complete fenced
           # block is salvaged by the write steps below (see `continue-on-error`).
-          timeout --signal=TERM --kill-after=30s 2400 \
+          # A silent or stalled stream is caught early by agent_guard.py: the free
+          # Zen model sometimes accepts the request and never emits a first event
+          # (run 51958503317, 2026-12-26: zero bytes for 40 minutes; reproduced
+          # locally with and without `--port`). No output for 180 s, or no
+          # completion inside 2400 s, kills that attempt and retries once with
+          # `$FALLBACK_MODEL`; the outer `timeout` is only a hard backstop.
+          timeout --signal=TERM --kill-after=30s 2460 \
+            python3 scripts/agent_guard.py \
+            --transcript .tmp/transcript.json \
+            --stall-seconds 180 \
+            --max-seconds 2400 \
+            --kill-grace 5 \
+            --model "$LLM_MODEL" \
+            --fallback-model "$FALLBACK_MODEL" \
+            -- \
             opencode run --port 4096 \
-            --model "$LLM_MODEL" --format json \
+            --model {model} --format json \
             "Execute Steps 1-7 for today (Europe/Berlin). DRY_RUN=$DRY_RUN. NOW_UTC=$NOW_UTC. Emit the Step 7 table.
 
             Do NOT call bash or any shell command. It is denied, and a denied call ends the run with no answer. Research only with webfetch and websearch; the calendar is written by the workflow, not by you. Get today's date from the Europe/Berlin timezone in the prompt context, not from a shell.
@@ -983,8 +995,7 @@ jobs:
             --file references/search-backends.md \
             --file references/lessons-learned.md \
             --file references/implementation-notes.md \
-            --file config/sources.json --file config/calendar.json \
-            | tee .tmp/transcript.json
+            --file config/sources.json --file config/calendar.json
 
       # Runs after the skill, not before it: `.tmp/hints/calendar-log.jsonl` is
       # fetched inside `Run the skill`, so an earlier probe read a file that did
