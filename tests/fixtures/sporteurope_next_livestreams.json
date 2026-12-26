@@ -1,0 +1,117 @@
+{
+  "data": [
+    {
+      "id": "11111111-1111-4111-8111-111111111111",
+      "name": "Paderborn Baskets vs. BG Göttingen",
+      "slug": "paderborn-baskets-vs-bg-goettingen",
+      "content_start_date": "2027-01-02T18:15:00.000000Z",
+      "currently_live": false,
+      "monetizations": ["PASS", "SUBSCRIPTION", "PAY_PER_VIEW"],
+      "price_in_cents": 599,
+      "profile": {
+        "id": "22222222-2222-4222-8222-222222222222",
+        "name": "Paderborn Baskets",
+        "slug": "paderborn-baskets",
+        "sport_type": {
+          "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+          "name": "Basketball",
+          "slug": "basketball"
+        }
+      },
+      "display_tags": [
+        {"name": "Basketball", "slug": "basketball", "type": "tag", "link": "/videos/basketball"}
+      ]
+    },
+    {
+      "id": "33333333-3333-4333-8333-333333333333",
+      "name": "Porsche BBA Ludwigsburg vs. FC Bayern Basketball II",
+      "slug": "porsche-bba-ludwigsburg-vs-fc-bayern-basketball-ii",
+      "content_start_date": "2027-01-02T14:45:00.000000Z",
+      "currently_live": false,
+      "monetizations": [],
+      "price_in_cents": null,
+      "profile": {
+        "id": "44444444-4444-4444-8444-444444444444",
+        "name": "Porsche BBA Ludwigsburg",
+        "slug": "porsche-bba-ludwigsburg",
+        "sport_type": {
+          "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+          "name": "Basketball",
+          "slug": "basketball"
+        }
+      },
+      "display_tags": [
+        {"name": "Basketball", "slug": "basketball", "type": "tag", "link": "/videos/basketball"},
+        {"name": "BARMER 2. Basketball Bundesliga - ProB Süd", "slug": "2bbl-prob-sued", "type": "profile", "link": "/2bbl-prob-sued"}
+      ]
+    },
+    {
+      "id": "55555555-5555-4555-8555-555555555555",
+      "name": "JBBL: Science City Jena vs. Nürnberg Falcons",
+      "slug": "jbbl-science-city-jena-vs-nuernberg-falcons",
+      "content_start_date": "2027-01-08T17:45:00.000000Z",
+      "currently_live": false,
+      "monetizations": [],
+      "price_in_cents": null,
+      "profile": {
+        "id": "66666666-6666-4666-8666-666666666666",
+        "name": "Science City Jena",
+        "slug": "sc-jena",
+        "sport_type": {
+          "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+          "name": "Basketball",
+          "slug": "basketball"
+        }
+      },
+      "display_tags": [
+        {"name": "Basketball", "slug": "basketball", "type": "tag", "link": "/videos/basketball"}
+      ]
+    },
+    {
+      "id": "77777777-7777-4777-8777-777777777777",
+      "name": "EC Celler Oilers vs. EC Hannover Indians II",
+      "slug": "ec-celler-oilers-vs-ec-hannover-indians-ii",
+      "content_start_date": "2027-01-03T17:30:00.000000Z",
+      "currently_live": false,
+      "monetizations": [],
+      "price_in_cents": null,
+      "profile": {
+        "id": "88888888-8888-4888-8888-888888888888",
+        "name": "EC Celler Oilers",
+        "slug": "ec-celler-oilers",
+        "sport_type": {
+          "id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+          "name": "Eishockey",
+          "slug": "eishockey"
+        }
+      },
+      "display_tags": []
+    },
+    {
+      "id": "99999999-9999-4999-8999-999999999999",
+      "name": "Far-future basketball game",
+      "slug": "far-future-basketball-game",
+      "content_start_date": "2027-01-20T18:00:00.000000Z",
+      "currently_live": false,
+      "monetizations": [],
+      "price_in_cents": null,
+      "profile": {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
+        "name": "Far Future Club",
+        "slug": "far-future-club",
+        "sport_type": {
+          "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+          "name": "Basketball",
+          "slug": "basketball"
+        }
+      },
+      "display_tags": []
+    }
+  ],
+  "meta": {
+    "current_page": 1,
+    "last_page": 1,
+    "per_page": 50,
+    "total": 5
+  }
+}

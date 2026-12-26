@@ -23,6 +23,7 @@ For non-YouTube sources, use `webSearch` with `limit: 20`:
 - "BR24 Basketball live"
 - "RBB24 Basketball live"
 - "NBBL JBBL basketball live stream Sporteurope"
+- "Sporteurope.tv Livestreams Nur gratis Basketball"
 - "Basketball Regionalliga livestream kostenlos"
 - "ALBA Berlin live stream free"
 - "FC Bayern München Basketball live free"
@@ -49,6 +50,15 @@ and require current, game-specific free-access evidence for Regionalliga
 streams. ProB is excluded from this calendar as not free of charge. Sky Sport
 is checked per game: a game announced free on `sport.sky.de`, `skysport.de` or
 `@SkySportDE` passes Check 1; a paid Sky/WOW game is rejected.
+
+Sporteurope.tv's `/livestreams` filters Zugang "Nur gratis" and Sportart
+"Basketball" do not change the URL. Read the public feed
+`https://api.sporteurope.tv/api/web/public/next-livestreams?page=<n>&per_page=50&lang=de`
+(50 per page, max 20 pages) or the attached `phase0-evidence.json` section
+`sporteurope`, keep `profile.sport_type.slug == "basketball"` with an empty
+`monetizations` list, and build links as
+`https://sporteurope.tv/<profile.slug>/<event.slug>`. This is the per-game free
+marker for the NBBL/JBBL and Regionalliga rows it lists; ProB stays excluded.
 
 ## Team Name Variations
 

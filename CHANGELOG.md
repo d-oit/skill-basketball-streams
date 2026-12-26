@@ -2,6 +2,7 @@
 
 ### Added
 
+- **Sporteurope.TV's Zugang "Nur gratis" + Sportart "Basketball" selection is now part of discovery.** The `/livestreams` filters are client-side only, so the direct-list rung reproduces them from the public `next-livestreams` API (`profile.sport_type.slug == "basketball"`, empty `monetizations`), builds `https://sporteurope.tv/<profile.slug>/<event.slug>` links, and the Phase 0 evidence pre-read places the next-10-day selection under `sporteurope` in `.tmp/phase0-evidence.json` for the daily agent. ProB remains excluded by calendar policy; NBBL/JBBL and valid free Regionalliga rows are discoverable.
 - **Read-only audit for similar existing calendar entries.**
   `scripts/audit_calendar.py` reads a `calendar_io list` export or calls the
   list-only calendar path, keeps entries in the same 10-day forward window as
