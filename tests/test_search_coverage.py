@@ -165,5 +165,20 @@ class TestDirectLists:
 
     def test_tier2_and_free_tier_platforms_have_a_listing(self):
         urls = " ".join(entry["url"] for entry in _direct_lists())
-        for host in ("ardmediathek.de", "zdf.de", "dyn.sport"):
+        for host in ("ardmediathek.de", "zdf.de", "dyn.sport", "sporteurope.tv"):
             assert host in urls, f"no direct listing covers {host}"
+
+    def test_sporteurope_listing_reproduces_free_basketball_filters(self):
+        entry = next(
+            entry for entry in _direct_lists() if "sporteurope.tv" in entry["url"]
+        )
+        assert entry["url"] == "https://sporteurope.tv/livestreams"
+        assert entry["sport"] == "basketball"
+        assert entry["access"] == "free"
+        assert "next-livestreams" in entry["api_url"]
+        host = urlparse(entry["api_url"]).netloc.lower()
+        host = host[4:] if host.startswith("www.") else host
+        approved = _approved_domains()
+        assert any(host == d or host.endswith("." + d) for d in approved), (
+            f"{entry['name']}: API host {host} is not an approved source domain"
+        )

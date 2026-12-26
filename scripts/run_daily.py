@@ -37,7 +37,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -476,11 +476,20 @@ def load_direct_lists(root: Path | str | None = None) -> list[dict]:
     lists = payload.get("lists")
     if not isinstance(lists, list):
         return []
-    return [
-        {"name": str(item.get("name") or ""), "url": str(item.get("url") or "")}
-        for item in lists
-        if isinstance(item, dict) and str(item.get("url") or "").strip()
-    ]
+    entries: list[dict] = []
+    for item in lists:
+        if not isinstance(item, dict):
+            continue
+        url = str(item.get("url") or "").strip()
+        if not url:
+            continue
+        entry = {"name": str(item.get("name") or ""), "url": url}
+        for key in ("api_url", "sport", "access"):
+            value = str(item.get(key) or "").strip()
+            if value:
+                entry[key] = value
+        entries.append(entry)
+    return entries
 
 
 LIST_LINK_RE = re.compile(
@@ -517,15 +526,211 @@ def extract_list_links(html: str, base: str) -> list[dict]:
     return links
 
 
+SPORTEUROPE_API_TEMPLATE = (
+    "https://api.sporteurope.tv/api/web/public/next-livestreams"
+    "?page={page}&per_page=50&lang=de"
+)
+SPORTEUROPE_SITE = "https://sporteurope.tv"
+SPORTEUROPE_EVIDENCE_DAYS = 10
+SPORTEUROPE_MAX_PAGES = 20
+
+
+def _sporteurope_is_free(item: dict) -> bool:
+    """Mirror the site's Zugang 'Nur gratis' predicate: no monetizations."""
+    return not (item.get("monetizations") or [])
+
+
+def _parse_sporteurope_start(value: object) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        moment = datetime.fromisoformat(value.strip().replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(timezone.utc)
+
+
+def extract_sporteurope_events(
+    payload: object, *, sport: str = "basketball", free_only: bool = True
+) -> list[dict]:
+    """Free basketball livestreams from a Sporteurope `next-livestreams` page.
+
+    The /livestreams filters (Zugang 'Nur gratis', Sportart 'Basketball') are
+    Angular state and never appear in the URL: the site fetches this public,
+    paginated catalogue and filters each item against
+    `profile.sport_type.slug` and `monetizations`. Reproduce that selection
+    locally and build the same event URL the site links to:
+    `https://sporteurope.tv/<profile.slug>/<event.slug>`.
+    """
+    items = payload.get("data") if isinstance(payload, dict) else payload
+    if not isinstance(items, list):
+        return []
+    wanted_sport = (sport or "").strip().casefold()
+    rows: list[dict] = []
+    seen: set[str] = set()
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        profile = item.get("profile") if isinstance(item.get("profile"), dict) else {}
+        sport_type = (
+            profile.get("sport_type")
+            if isinstance(profile.get("sport_type"), dict)
+            else {}
+        )
+        slug = str(sport_type.get("slug") or "").strip().casefold()
+        if wanted_sport and slug != wanted_sport:
+            continue
+        if free_only and not _sporteurope_is_free(item):
+            continue
+        profile_slug = str(profile.get("slug") or "").strip("/")
+        event_slug = str(item.get("slug") or "").strip("/")
+        if not profile_slug or not event_slug:
+            continue
+        url = (
+            f"{SPORTEUROPE_SITE}/"
+            f"{urllib.parse.quote(profile_slug, safe='-_.~')}/"
+            f"{urllib.parse.quote(event_slug, safe='-_.~')}"
+        )
+        if url in seen:
+            continue
+        seen.add(url)
+        title = str(
+            item.get("name") or item.get("name_primary_language") or url
+        ).strip()
+        rows.append(
+            {
+                "url": url,
+                "title": title,
+                "scheduled_start": item.get("content_start_date"),
+                "is_live_now": bool(item.get("currently_live")),
+                "access": "free" if _sporteurope_is_free(item) else "paid",
+                # Every row comes from `/next-livestreams`: these are scheduled
+                # or live broadcasts even though the event URL has no `/live`.
+                "live_signal": True,
+            }
+        )
+    return rows
+
+
+def _sporteurope_page_url(api_url: str, page: int) -> str:
+    parsed = urllib.parse.urlsplit(api_url.replace("{page}", str(page)))
+    query = dict(urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
+    query.setdefault("per_page", "50")
+    query.setdefault("lang", "de")
+    query["page"] = str(page)
+    return urllib.parse.urlunsplit(
+        (
+            parsed.scheme,
+            parsed.netloc,
+            parsed.path,
+            urllib.parse.urlencode(query),
+            parsed.fragment,
+        )
+    )
+
+
+def _fetch_sporteurope_text(url: str) -> str:
+    request = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": USER_AGENT,
+            "Accept": "application/json, text/plain, */*",
+            "Accept-Language": "de-DE,de;q=0.9",
+            "Origin": SPORTEUROPE_SITE,
+            "Referer": f"{SPORTEUROPE_SITE}/livestreams",
+        },
+    )
+    with urllib.request.urlopen(request, timeout=TIMEOUT_SECONDS) as resp:
+        return resp.read().decode("utf-8", "replace")
+
+
+def fetch_sporteurope_free_basketball(
+    *,
+    api_url: str = SPORTEUROPE_API_TEMPLATE,
+    sport: str = "basketball",
+    free_only: bool = True,
+    fetch=None,
+    now: datetime | None = None,
+    horizon_days: int | None = None,
+    max_rows: int | None = None,
+) -> list[dict]:
+    """Paginated Sporteurope selection matching the website's two filters.
+
+    `now` + `horizon_days` keep the pre-read inside the calendar's 10-day
+    window. The API returns events in ascending start order, so pagination
+    stops as soon as a page begins beyond the horizon. `max_rows` lets the
+    Phase 0 listing rung stop once it has enough rows for its `limit`.
+    """
+    fetch = _fetch_sporteurope_text if fetch is None else fetch
+    cutoff = (
+        now + timedelta(days=horizon_days)
+        if now is not None and horizon_days is not None
+        else None
+    )
+    rows: list[dict] = []
+    seen: set[str] = set()
+    page = 1
+    last_page = 1
+    while page <= last_page and page <= SPORTEUROPE_MAX_PAGES:
+        raw = fetch(_sporteurope_page_url(api_url, page))
+        payload = json.loads(raw)
+        items = payload.get("data") if isinstance(payload, dict) else payload
+        if not isinstance(items, list):
+            items = []
+        meta = payload.get("meta") if isinstance(payload, dict) else {}
+        meta = meta if isinstance(meta, dict) else {}
+        try:
+            reported_last = int(meta.get("last_page") or 0)
+        except (TypeError, ValueError):
+            reported_last = 0
+        if reported_last:
+            last_page = max(page, reported_last)
+        elif len(items) >= 50:
+            last_page = page + 1
+        else:
+            last_page = page
+        first_start: datetime | None = None
+        allowed: list[dict] = []
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            start = _parse_sporteurope_start(item.get("content_start_date"))
+            if first_start is None and start is not None:
+                first_start = start
+            if now is not None and start is not None:
+                if not item.get("currently_live") and start < now:
+                    continue
+            if cutoff is not None and start is not None and start > cutoff:
+                continue
+            allowed.append(item)
+        for event in extract_sporteurope_events(
+            {"data": allowed}, sport=sport, free_only=free_only
+        ):
+            if event["url"] in seen:
+                continue
+            seen.add(event["url"])
+            rows.append(event)
+            if max_rows is not None and len(rows) >= max(1, max_rows):
+                return rows[: max(1, max_rows)]
+        if cutoff is not None and first_start is not None and first_start > cutoff:
+            break
+        if not items:
+            break
+        page += 1
+    return rows
+
+
 class DirectListBackend(Backend):
     """Keyless fetch of known free listing pages — no index between us.
 
     Search backends ask an index what it remembers; these pages (MDR
-    livestreams, sportschau basketball) ARE the broadcaster's own listing, and
-    their markup is server-rendered (verified 2026-11-13 via plain GET).
-    One fetch per configured page per run, cached like the YouTube tab rung,
-    stdlib only, always available. A page that fails to fetch degrades to no
-    rows — the search rungs still cover the run.
+    livestreams, sportschau basketball, Sporteurope free basketball) ARE the
+    broadcaster's own listing, and their markup or public API is readable with
+    plain HTTP. One fetch per configured page per run, cached like the YouTube
+    tab rung, stdlib only, always available. A page that fails to fetch
+    degrades to no rows — the search rungs still cover the run.
     """
 
     name = "direct-list"
@@ -546,8 +751,21 @@ class DirectListBackend(Backend):
         if cached is None:
             cached = []
             for entry in load_direct_lists():
+                if len(cached) >= max(1, limit):
+                    break
                 url = entry["url"]
                 try:
+                    if entry.get("api_url"):
+                        cached.extend(
+                            fetch_sporteurope_free_basketball(
+                                api_url=entry["api_url"],
+                                sport=entry.get("sport") or "basketball",
+                                free_only=(entry.get("access") or "free").casefold()
+                                == "free",
+                                max_rows=max(1, limit),
+                            )
+                        )
+                        continue
                     request = urllib.request.Request(
                         url, headers={"User-Agent": USER_AGENT}
                     )
@@ -755,6 +973,13 @@ def build_phase0_evidence(
             "text": "",
             "games": [],
         },
+        "sporteurope": {
+            "url": "https://sporteurope.tv/livestreams",
+            "api": SPORTEUROPE_API_TEMPLATE,
+            "filters": {"access": "free", "sport": "basketball"},
+            "fetched_at": None,
+            "games": [],
+        },
     }
     try:
         channels = _discover_youtube_tabs(
@@ -813,6 +1038,42 @@ def build_phase0_evidence(
             {"url": link["url"], "title": link["title"]}
             for link in extract_arena_links(html)
         ]
+    sporteurope = evidence["sporteurope"]
+    api_entry = next(
+        (entry for entry in load_direct_lists() if entry.get("api_url")), None
+    )
+    if api_entry is None:
+        sporteurope["error"] = "sporteurope listing is not configured"
+    else:
+        sporteurope["url"] = api_entry.get("url", sporteurope["url"])
+        sporteurope["api"] = api_entry["api_url"]
+        sporteurope["filters"] = {
+            "access": api_entry.get("access", "free"),
+            "sport": api_entry.get("sport", "basketball"),
+        }
+        try:
+            games = fetch_sporteurope_free_basketball(
+                api_url=api_entry["api_url"],
+                sport=api_entry.get("sport", "basketball"),
+                free_only=(api_entry.get("access", "free").casefold() == "free"),
+                fetch=fetch,
+                now=moment,
+                horizon_days=SPORTEUROPE_EVIDENCE_DAYS,
+            )
+        except (urllib.error.URLError, OSError, ValueError) as exc:
+            sporteurope["error"] = f"{type(exc).__name__}: {exc}"
+        else:
+            sporteurope["fetched_at"] = recorded_at
+            sporteurope["games"] = [
+                {
+                    "url": game["url"],
+                    "title": game["title"],
+                    "scheduled_start": game.get("scheduled_start"),
+                    "is_live_now": bool(game.get("is_live_now", False)),
+                    "access": game.get("access", "free"),
+                }
+                for game in games
+            ]
     return evidence
 
 
@@ -1112,7 +1373,11 @@ def collect_candidates(
                             "title": title,
                             "backend": backend.name,
                             "query": query,
-                            "live_signal": looks_live(url, title),
+                            "live_signal": (
+                                bool(item["live_signal"])
+                                if "live_signal" in item
+                                else looks_live(url, title)
+                            ),
                             "game_key": attributed_game_key(
                                 query, url, title, query_context or {}
                             ),
@@ -1203,15 +1468,17 @@ def main() -> None:
         sections = [
             bool(evidence["youtube"].get("channels")),
             bool(evidence["magenta_arena"].get("games")),
+            bool(evidence["sporteurope"].get("games")),
         ]
         if not any(sections):
             causes = [
                 evidence["youtube"].get("error", "no channel videos"),
                 evidence["magenta_arena"].get("error", "no arena games"),
+                evidence["sporteurope"].get("error", "no Sporteurope free basketball games"),
             ]
             print(
                 f"FAIL: run_daily: evidence empty (youtube: {causes[0]}; "
-                f"arena: {causes[1]})",
+                f"arena: {causes[1]}; sporteurope: {causes[2]})",
                 file=sys.stderr,
             )
             sys.exit(1)
@@ -1225,9 +1492,10 @@ def main() -> None:
             for channel in evidence["youtube"].get("channels", [])
         )
         n_games = len(evidence["magenta_arena"].get("games", []))
+        n_sporteurope = len(evidence["sporteurope"].get("games", []))
         print(
             f"OK: run_daily: evidence {n_videos} videos + {n_games} arena games "
-            f"-> {out}",
+            f"+ {n_sporteurope} Sporteurope games -> {out}",
             file=sys.stderr,
         )
         if args.json and not args.dry_run:
