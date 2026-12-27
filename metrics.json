@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 28,
+    "inconclusive": 42,
     "judged": 0,
     "precision": null,
-    "rows": 28,
+    "rows": 42,
     "verified": 0,
     "wrong": 0
   },
@@ -75,7 +75,7 @@
     "observation_named": 6,
     "outcome_only_named": 27,
     "recall": 0.424,
-    "rows": 3423,
+    "rows": 3435,
     "unattributed_urls": 943,
     "unique_games": 976,
     "unverifiable": 19,
@@ -101,10 +101,10 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "2026-12-27T15:35Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 28,
-    "candidates_rows": 3423,
+    "audit_rows": 42,
+    "candidates_rows": 3435,
     "fixtures_rows": 28
   },
   "trend": [
@@ -294,7 +294,24 @@
       "rows": 28,
       "run_id": "2026-12-27T15:34Z",
       "unique_games": 12
+    },
+    {
+      "audit": {
+        "inconclusive": 14,
+        "judged": 0,
+        "precision": null,
+        "rows": 14,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 12,
+      "run_id": "2026-12-27T15:46Z",
+      "unique_games": 12
     }
   ],
-  "ts": "2026-12-27T15:35:20.005300+00:00"
+  "ts": "2026-12-27T15:46:55.782472+00:00"
 }
