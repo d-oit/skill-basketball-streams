@@ -24,12 +24,14 @@ run has nothing else to fall back on.
 
 Fixing it means escaping the backticks (`\``), which is what the two
 `` \`\`\`json `` fences already did. This module is the guard: it runs the real
-invocation against a stub `opencode` and asserts the prompt survives, so the
-next prompt edit that adds a backticked word fails here instead of producing a
-25-minute empty transcript in production.
+invocation (through `scripts/agent_guard.py`, with a stub `opencode`) and
+asserts the prompt survives in `.tmp/transcript.json`, so the next prompt edit
+that adds a backticked word fails here instead of producing an empty transcript
+in production.
 """
 from __future__ import annotations
 
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -37,9 +39,9 @@ import yaml
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 WORKFLOW = REPO_ROOT / ".github" / "workflows" / "runtime-daily.yml"
+GUARD = REPO_ROOT / "scripts" / "agent_guard.py"
 STEP_NAME = "Run the skill"
-TEE = "| tee .tmp/transcript.json"
-TIMEOUT_FLOOR = "--kill-after=30s 1500"
+TIMEOUT_FLOOR = "timeout --signal=TERM --kill-after=30s"
 
 # A token from the prompt that is backticked in the source and must arrive with
 # its backticks intact. Chosen because it was one of the ones that executed.
@@ -58,7 +60,7 @@ def _step_run_block() -> str:
 
 
 def _prompt_invocation() -> str:
-    """Just the `timeout ... opencode ... | tee` call, not the whole step.
+    """Just the `timeout ... agent_guard.py ... opencode run ...` call.
 
     The rest of the step fetches YouTube, the search ladder and the Phase 0
     evidence file, which needs a network. The invocation is the part that can
@@ -66,8 +68,48 @@ def _prompt_invocation() -> str:
     """
     lines = _step_run_block().splitlines()
     start = next(i for i, line in enumerate(lines) if TIMEOUT_FLOOR in line)
-    end = next(i for i in range(start, len(lines)) if TEE in lines[i])
-    return "\n".join(lines[start:end + 1])
+    end = next(
+        i for i in range(start, len(lines)) if "--file config/calendar.json" in lines[i]
+    )
+    return "\n".join(lines[start : end + 1])
+
+
+def _shell_stderr(stderr: str) -> str:
+    """Drop the guard's own log lines, leaving anything bash complained about."""
+    return "\n".join(
+        line
+        for line in stderr.splitlines()
+        if "agent_guard:" not in line and "::warning::" not in line
+    )
+
+
+def _run_invocation(tmp_path: Path) -> tuple[subprocess.CompletedProcess, Path]:
+    stub_dir = tmp_path / "bin"
+    stub_dir.mkdir()
+    stub = stub_dir / "opencode"
+    stub.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n", encoding="utf-8")
+    stub.chmod(0o755)
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    shutil.copy2(GUARD, scripts / "agent_guard.py")
+
+    script = "\n".join(
+        [
+            f'export PATH="{stub_dir}:$PATH"',
+            "LLM_MODEL=stub/model",
+            "FALLBACK_MODEL=stub/fallback",
+            "DRY_RUN=false",
+            'NOW_UTC="2026-12-25T16:02:38Z"',
+            _prompt_invocation(),
+        ]
+    )
+    result = subprocess.run(
+        ["bash", "-c", script],
+        cwd=str(tmp_path),
+        capture_output=True,
+        text=True,
+    )
+    return result, tmp_path / ".tmp" / "transcript.json"
 
 
 class TestPromptIsNotInterpreted:
@@ -86,39 +128,17 @@ class TestPromptIsNotInterpreted:
 
     def test_the_prompt_reaches_the_cli_with_its_backticks_intact(self, tmp_path):
         """The behavioural half: run it and read what the stub was handed."""
-        stub_dir = tmp_path / "bin"
-        stub_dir.mkdir()
-        stub = stub_dir / "opencode"
-        stub.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n", encoding="utf-8")
-        stub.chmod(0o755)
-        (tmp_path / ".tmp").mkdir()
-
-        script = "\n".join(
-            [
-                "set -o pipefail",
-                f'export PATH="{stub_dir}:$PATH"',
-                "LLM_MODEL=stub/model",
-                "DRY_RUN=false",
-                'NOW_UTC="2026-12-25T16:02:38Z"',
-                'timeout() { while [ "$1" != "opencode" ]; do shift; done; "$@"; }',
-                _prompt_invocation(),
-            ]
-        )
-        result = subprocess.run(
-            ["bash", "-c", script],
-            cwd=str(tmp_path),
-            capture_output=True,
-            text=True,
-        )
-
-        assert result.stderr == "", (
+        result, transcript = _run_invocation(tmp_path)
+        assert result.returncode == 0, result.stderr
+        assert _shell_stderr(result.stderr) == "", (
             "the shell executed part of the prompt instead of passing it "
             f"through: {result.stderr}"
         )
-        assert SURVIVING_TOKEN in result.stdout, (
+        text = transcript.read_text(encoding="utf-8")
+        assert SURVIVING_TOKEN in text, (
             f"{SURVIVING_TOKEN!r} did not reach the CLI; the prompt was rewritten"
         )
-        assert "Usage:" not in result.stdout, "watch(1) help leaked into the prompt"
+        assert "Usage:" not in text, "watch(1) help leaked into the prompt"
 
     def test_the_runtime_values_are_still_substituted(self, tmp_path):
         """Escaping the backticks must not stop `$NOW_UTC` from expanding.
@@ -127,29 +147,9 @@ class TestPromptIsNotInterpreted:
         and the planner rejects a candidate stamped in the future, so a prompt
         that carries the literal `$NOW_UTC` is a broken run, not a cosmetic one.
         """
-        stub_dir = tmp_path / "bin"
-        stub_dir.mkdir()
-        stub = stub_dir / "opencode"
-        stub.write_text("#!/bin/sh\nprintf '%s\\n' \"$@\"\n", encoding="utf-8")
-        stub.chmod(0o755)
-        (tmp_path / ".tmp").mkdir()
-
-        script = "\n".join(
-            [
-                f'export PATH="{stub_dir}:$PATH"',
-                "LLM_MODEL=stub/model",
-                "DRY_RUN=false",
-                'NOW_UTC="2026-12-25T16:02:38Z"',
-                'timeout() { while [ "$1" != "opencode" ]; do shift; done; "$@"; }',
-                _prompt_invocation(),
-            ]
-        )
-        result = subprocess.run(
-            ["bash", "-c", script],
-            cwd=str(tmp_path),
-            capture_output=True,
-            text=True,
-        )
+        result, transcript = _run_invocation(tmp_path)
         assert result.returncode == 0, result.stderr
-        assert "NOW_UTC=2026-12-25T16:02:38Z" in result.stdout
-        assert "$NOW_UTC" not in result.stdout
+        text = transcript.read_text(encoding="utf-8")
+        assert "NOW_UTC=2026-12-25T16:02:38Z" in text
+        assert "DRY_RUN=false" in text
+        assert "$NOW_UTC" not in text

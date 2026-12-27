@@ -54,6 +54,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -66,6 +67,9 @@ PINNED_VERSION = "v0.4.7"
 
 BINARY_NAME = "do-harness"
 DOWNLOAD_TIMEOUT_SECONDS = 60
+DOWNLOAD_ATTEMPTS = 4
+DOWNLOAD_BACKOFF_SECONDS = 1.0
+RETRYABLE_HTTP_STATUS = frozenset({429, 500, 502, 503, 504})
 VERSION_NUMBER = re.compile(r"\b(\d+\.\d+\.\d+)\b")
 
 
@@ -104,13 +108,34 @@ def verify_installer(path: Path, expected: str | None = None) -> None:
         )
 
 
-def download(url: str, dest: Path) -> Path:
-    try:
-        with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT_SECONDS) as response:
-            dest.write_bytes(response.read())
-    except (urllib.error.URLError, OSError) as exc:
-        raise InstallError(f"could not download {url}: {exc}") from exc
-    return dest
+def _is_transient(exc: BaseException) -> bool:
+    """True for failures worth another attempt; a 404 is not one of them."""
+    if isinstance(exc, urllib.error.HTTPError):
+        return exc.code in RETRYABLE_HTTP_STATUS
+    return isinstance(exc, (urllib.error.URLError, OSError))
+
+
+def download(url: str, dest: Path, attempts: int = DOWNLOAD_ATTEMPTS) -> Path:
+    """Fetch `url` to `dest`, retrying transient failures with short backoff.
+
+    `raw.githubusercontent.com` answered HTTP 503 ("Backend.max_conn reached")
+    to PR #143 run 51926252067 and main run 52083512365 while they fetched the
+    pinned installer. A short retry turns that into a slow install instead of a
+    red verify job; a 404 or a bad host still fails on the first attempt. The
+    commit and SHA-256 pins are checked by the caller after the download.
+    """
+    last: BaseException | None = None
+    for attempt in range(1, attempts + 1):
+        try:
+            with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT_SECONDS) as response:
+                dest.write_bytes(response.read())
+            return dest
+        except (urllib.error.URLError, OSError) as exc:
+            last = exc
+            if not _is_transient(exc) or attempt == attempts:
+                break
+            time.sleep(DOWNLOAD_BACKOFF_SECONDS * attempt)
+    raise InstallError(f"could not download {url}: {last}") from last
 
 
 def run_installer(installer: Path, version: str, bin_dir: Path) -> None:

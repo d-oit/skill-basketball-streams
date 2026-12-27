@@ -145,10 +145,12 @@ class TestTheAgentStepsReportTheirExitCode:
             )
 
     def test_the_runtime_step_still_writes_the_transcript(self):
-        # `pipefail` must not be bought by dropping the file the later steps and
-        # the artifact consume.
+        # The transcript the later steps and the artifact consume must still be
+        # written; `agent_guard.py` is its writer now, not `tee`.
         code = _script(_agent_step())
-        assert "tee .tmp/transcript.json" in code
+        assert "scripts/agent_guard.py" in code
+        assert "--transcript .tmp/transcript.json" in code
+        assert "tee .tmp/transcript.json" not in code
 
     def test_the_self_improve_step_still_writes_the_transcript(self):
         code = _script(_find(_all_steps(SELF_IMPROVE), "opencode run --model"))
@@ -362,9 +364,9 @@ class TestTheSkillStepLogsTheCommandItWasRunning:
     def test_every_command_in_the_step_announces_a_stage(self):
         code = _script(_agent_step())
         for stage in self.STAGES:
-            assert f"stage {stage}" in code, f"no stage log for {stage}"
-        assert code.index("stage opencode-run") < code.index(
-            "timeout --signal=TERM --kill-after=30s 1500"
+            assert f"stage {stage}\n" in code, f"no stage log for {stage}"
+        assert code.index("stage opencode-run\n") < code.index(
+            "timeout --signal=TERM --kill-after=30s"
         ), "the stage must be recorded before the command it names starts"
         assert ".tmp/skill-stage.txt" in code
 
@@ -381,9 +383,13 @@ class TestTheSkillStepLogsTheCommandItWasRunning:
 
     def test_the_step_still_returns_the_agent_exit_code(self):
         code = _script(_agent_step())
-        assert "SKILL_RC=${PIPESTATUS[0]}" in code
+        assert code.index("set +e") < code.index("timeout --signal=TERM"), (
+            "the step runs under bash -e; without set +e, a nonzero exit aborts "
+            "it before the status is read and the warning never prints"
+        )
+        assert "SKILL_RC=$?" in code
         assert 'exit "$SKILL_RC"' in code, (
-            "logging after the pipeline must not replace the CLI's exit code"
+            "logging after the run must not replace the CLI's exit code"
         )
 
     def test_a_failed_skill_step_warns_in_the_job_summary(self):

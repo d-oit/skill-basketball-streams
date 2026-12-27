@@ -1051,6 +1051,15 @@ The runtime workflow resolves the model before using the CLI. It passes that exa
 itself before the workflow reaches calendar planning. The checked-in `opencode.json` applies
 the permission restriction to the built-in agent, so no generated agent file is needed.
 
+The short probe cannot catch an intermittent per-request stall in the free model stream (run
+51958503317: `opencode run` wrote zero bytes for 40 minutes and never exited).
+`scripts/agent_guard.py` watches the full run's stdout instead: after 180 s with no output it
+kills that attempt and retries once with the fallback model inside the same 40-minute budget;
+the outer `timeout` is only a hard backstop. Each attempt writes to a fresh
+`.tmp/transcript.json`, so a failed attempt's output never mixes with a later attempt's; if
+all attempts fail, the file holds the last attempt's partial output, which the later steps
+can still salvage when it contains a complete block.
+
 ## Recovery runbook
 
 | Symptom | Action |
@@ -1068,6 +1077,7 @@ the permission restriction to the built-in agent, so no generated agent file is 
 | A rung is parked but no issue appeared | Read the `fileable` rules above. A local rung refused by a target (403) is recorded and deliberately never filed, and a `skipped` rung is not a failure |
 | Event marked `WRONG` | Working as intended. Fix the gate on the self-improvement branch, never by editing the event |
 | LLM quota exhausted mid-run | Expected. Confirm the run degraded to `UNVERIFIED` instead of failing |
+| The skill log shows `::warning::agent_guard: falling back to ...` | The model stream was silent or stalled, and the guard killed that attempt and retried with the fallback model. If the retry finishes, the run continues; if both attempts fail, the guard exits 1 early instead of waiting 40 minutes, and `extract_candidates` fails on an empty transcript. Check the `FAIL: agent_guard:` lines for bytes, elapsed time and exit status of each attempt |
 | The run fails in seconds at **Preflight — at least one LLM rung is configured** | No credential at all: set `GEMINI_API_KEY` (a free AI Studio key needs no billing) or one of the CLI providers. This is a misconfiguration, and it is deliberately not tolerated — without it the run cannot apply the 7 checks, and the summary would look like a quiet day |
 | `--list-models` shows `NO openrouter key: HTTP 401` | The key is set but rejected. A present-but-dead credential is why the probe exists; replace the secret |
 | `--list-models` shows `NO opencode cli: exit 1: ...` while `--check-rungs` says `OK rung opencode` | The rung is *configured* (a token is set) but the CLI cannot start — e.g. a package-manager shim that never installed. Presence and usability are different questions; the capture will fail with `no output for case(s) [...]` |
