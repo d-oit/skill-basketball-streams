@@ -2,6 +2,55 @@
 
 ### Added
 
+- **Deterministic candidate extraction from phase-0 evidence (issue #147).**
+  `scripts/extract_from_evidence.py` reads `.tmp/phase0-evidence.json` and
+  emits candidate-shaped records without invoking any LLM. Previously the
+  runtime depended on the OpenCode agent returning one correctly fenced JSON
+  block in its final transcript; a timeout, cancellation, or prose-only
+  response meant zero candidates even though phase-0 evidence had been
+  collected. The deterministic adapter applies strict gates (approved channel,
+  accepted URL shape, not-a-game format filter, parseable future start,
+  exactly two teams parsed from the title, league inferred from single-league
+  channel handles) and emits rejected records with stable machine-readable
+  reason codes. Nothing is guessed. Candidates carry `extraction_source:
+  "deterministic_phase0"` and full provenance back to the source video.
+  `tests/test_extract_from_evidence.py` covers 20 cases.
+
+- **Structured agent telemetry (issue #148).** `scripts/agent_guard.py` gains
+  `--telemetry-out`, writing a JSON document recording every attempt — model,
+  elapsed time, bytes written, failure reason, and a stable outcome code
+  (`SUCCESS`, `FAILED_TIMEOUT`, `FAILED_STALL`, `FAILED_START`,
+  `FAILED_NO_OUTPUT`, `FAILED_EXIT`, `FAILED_BUDGET_EXHAUSTED`). A cancelled
+  or timed-out run is now distinguishable from a valid zero-candidate run.
+
+- **Auditable source lifecycle ledger (issue #149).**
+  `scripts/source_ledger.py` records source discoveries from phase-0 evidence
+  into an append-only JSONL ledger with explicit lifecycle states
+  (`DISCOVERED`, `PENDING_APPROVAL`, `APPROVED`, `REJECTED`, `RETIRED`).
+  Deduplication is by stable YouTube channel ID, never by handle spelling.
+  Approval and rejection actions record timestamp, reviewer, and evidence
+  URLs. Channel-level approval does not bypass per-game free-access checks.
+
+- **Machine-readable run decision report (issue #150).**
+  `scripts/decision_report.py` emits a concise JSON + Markdown report making
+  the entire decision chain visible: videos discovered, candidates extracted
+  (deterministic + LLM, merged and deduped), rejections by reason code,
+  pending source approvals, duplicates, planned/created/updated events, and
+  calendar write errors. Terminal outcome states: `SUCCESS_CREATED`,
+  `SUCCESS_NO_ELIGIBLE_EVENTS`, `SUCCESS_DRY_RUN`, `PARTIAL_LLM_FAILURE`,
+  `FAILED_EXTRACTION`, `FAILED_CALENDAR_WRITE`, `CANCELLED`.
+
+- **Workflow: deterministic extraction runs before the LLM stage.**
+  `runtime-daily.yml` now runs `extract_from_evidence.py` and
+  `source_ledger.py record` immediately after the phase-0 evidence pre-read,
+  before the OpenCode agent stage. The candidate merge step combines
+  deterministic and LLM candidates (deduped by `game_key`), so an agent
+  timeout cannot discard deterministic candidates. A decision report step
+  runs at the end of every run (`if: always()`), and the new artifacts
+  (`decision-report.json`, `agent-telemetry.json`,
+  `candidates-deterministic.json`, `source-ledger.jsonl`) are uploaded and
+  persisted to the telemetry branch.
+
 - **`Run the skill` names the command it was running when it gets SIGTERM.**
   Run 51870260227 (2026-12-26) ended with exit 143 and GitHub said only
   "Process completed with exit code 143": the transcript was empty, and nothing

@@ -953,6 +953,25 @@ jobs:
             stage phase0-evidence-fallback
             python3 -c "import json,datetime,pathlib;pathlib.Path('.tmp/phase0-evidence.json').write_text(json.dumps({'recorded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'youtube': {'channels': [], 'error': 'pre-read failed this run'}, 'magenta_arena': {'url': 'https://www.magenta.tv/sport', 'rendered_at': None, 'markers': {}, 'text': '', 'games': [], 'error': 'pre-read failed this run'}, 'sporteurope': {'url': 'https://sporteurope.tv/livestreams', 'api': 'https://api.sporteurope.tv/api/web/public/next-livestreams?page={page}&per_page=50&lang=de', 'filters': {'access': 'free', 'sport': 'basketball'}, 'fetched_at': None, 'games': [], 'error': 'pre-read failed this run'}}) + chr(10), encoding='utf-8')"
           fi
+          # ── Issue #147/#149: deterministic extraction + source ledger. ──
+          # Candidate extraction must not depend on the LLM returning one
+          # correctly fenced JSON block. These run BEFORE the agent stage and
+          # produce candidates from the phase-0 evidence alone, so an agent
+          # timeout or cancellation cannot discard them. Source discoveries
+          # are recorded in an append-only ledger with explicit lifecycle
+          # states, deduplicated by stable channel ID.
+          stage deterministic-extraction
+          python3 scripts/extract_from_evidence.py \
+            --evidence .tmp/phase0-evidence.json \
+            --out .tmp/candidates-deterministic.json \
+            --now "$NOW_UTC" \
+            || echo "::warning::deterministic extraction failed — the agent path still runs"
+          stage source-ledger-record
+          python3 scripts/source_ledger.py record \
+            --evidence .tmp/phase0-evidence.json \
+            --dest .tmp \
+            --now "$NOW_UTC" \
+            || echo "::warning::source ledger recording failed — non-critical"
           # The prompt comes **before** the `--file` flags, and that is not
           # style. In opencode 1.18.33 `--file` is declared as an *array*, so it
           # swallows every following token: with the prompt last, the CLI read
@@ -1003,6 +1022,7 @@ jobs:
           timeout --signal=TERM --kill-after=30s 2460 \
             python3 scripts/agent_guard.py \
             --transcript .tmp/transcript.json \
+            --telemetry-out .tmp/agent-telemetry.json \
             --stall-seconds 180 \
             --max-seconds 2400 \
             --kill-grace 5 \
@@ -1126,8 +1146,46 @@ jobs:
           # the extraction contract is enforced below rather than assumed.
           python3 scripts/capture_transcripts.py --runner replay \
             --from .tmp/transcript.json --check >/dev/null 2>&1 || true
+          # Issue #147: the LLM transcript is no longer the sole candidate
+          # source. Deterministic candidates were already extracted from
+          # phase-0 evidence before the agent ran; merge them with whatever
+          # the agent produced, deduplicating by game_key. An agent timeout
+          # or malformed response cannot discard deterministic candidates.
           python3 scripts/extract_candidates.py \
-            --transcript .tmp/transcript.json --out .tmp/candidates.json
+            --transcript .tmp/transcript.json --out .tmp/candidates-llm.json \
+            || echo "::warning::LLM candidate extraction found no usable candidates — deterministic candidates still stand"
+          python3 - <<'PY'
+          import json, pathlib
+          merged = {}
+          rejected = []
+          source_leads = []
+          for path in (".tmp/candidates-deterministic.json", ".tmp/candidates-llm.json"):
+              p = pathlib.Path(path)
+              if not p.is_file():
+                  continue
+              try:
+                  data = json.loads(p.read_text(encoding="utf-8"))
+              except (OSError, json.JSONDecodeError):
+                  continue
+              for cand in data.get("candidates") or []:
+                  if not isinstance(cand, dict):
+                      continue
+                  key = str(cand.get("game_key") or "")
+                  if key and key not in merged:
+                      merged[key] = cand
+                  elif not key:
+                      merged[f"nokey:{len(merged)}"] = cand
+              rejected.extend(data.get("rejected") or [])
+              source_leads.extend(data.get("source_leads") or [])
+          out = pathlib.Path(".tmp/candidates.json")
+          out.write_text(json.dumps({
+              "candidates": list(merged.values()),
+              "rejected": rejected,
+              "source_leads": source_leads,
+          }, indent=2) + "\n", encoding="utf-8")
+          print(f"OK: merged {len(merged)} candidates "
+                f"({len(rejected)} rejected, {len(source_leads)} source leads)")
+          PY
 
       # ── The audit's verdicts, read back so they can be honoured. ──────────
       # §17's hard requirement is that a `WRONG` event is never shown as
@@ -1552,6 +1610,10 @@ jobs:
             .tmp/source-leads.json
             .tmp/approvable-candidates.json
             .tmp/regional-source-evidence.json
+            .tmp/source-ledger.jsonl
+            .tmp/candidates-deterministic.json
+            .tmp/agent-telemetry.json
+            .tmp/decision-report.json
           if-no-files-found: ignore
           retention-days: 30
 
@@ -1611,6 +1673,52 @@ jobs:
               fi
             } >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      # ── Issue #150: machine-readable decision report. ─────────────────────
+      # Every run emits a concise report making the entire decision chain
+      # visible: discovered videos -> candidates -> rejections -> source
+      # approvals -> duplicates -> planned events -> calendar writes. The
+      # terminal outcome distinguishes a legitimate no-event day from a
+      # broken handoff, a candidate rejection, a duplicate, a dry-run, or a
+      # calendar API failure.
+      - name: Decision report
+        if: always()
+        run: |
+          # Ensure candidates.json exists for the report even when the write
+          # path was gated off — fall back to the deterministic extraction.
+          if [ ! -f .tmp/candidates.json ] && [ -f .tmp/candidates-deterministic.json ]; then
+            cp .tmp/candidates-deterministic.json .tmp/candidates.json
+          fi
+          # Record the write mode for the report.
+          python3 -c "
+          import json, pathlib, os
+          mode = os.environ.get('MODE', 'true')
+          pathlib.Path('.tmp/write-mode.json').write_text(
+              json.dumps({'dry_run': mode == 'true'}) + '\n', encoding='utf-8'
+          )
+          " 
+          python3 scripts/decision_report.py \
+            --dest .tmp \
+            --out .tmp/decision-report.json \
+            --markdown >> "$GITHUB_STEP_SUMMARY" \
+            || echo "::warning::decision report generation failed — non-critical"
+          # Also print the one-line outcome to the log for greppability.
+          python3 scripts/decision_report.py --dest .tmp 2>/dev/null || true
+        env:
+          MODE: ${{ steps.mode.outputs.dry_run }}
+
+      - name: Upload decision report artifact
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: decision-report
+          path: |
+            .tmp/decision-report.json
+            .tmp/agent-telemetry.json
+            .tmp/candidates-deterministic.json
+            .tmp/source-ledger.jsonl
+          if-no-files-found: ignore
+          retention-days: 30
 
   # ---------------------------------------------------------------------------
   # Phase 3 — post-hoc audit and promotion sweep.
