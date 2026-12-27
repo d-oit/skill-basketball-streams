@@ -21,6 +21,7 @@ from scripts.extract_from_evidence import (
     REASON_NO_TEAMS,
     REASON_NOT_A_GAME,
     REASON_NOT_LIVE,
+    REASON_PROB_EXCLUDED,
     REASON_START_PAST,
     extract_from_evidence,
 )
@@ -127,6 +128,55 @@ class TestValidCandidateExtraction:
         result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
         assert len(result["candidates"]) == 1
         assert result["candidates"][0]["league"] == "Sporteurope"
+
+
+class TestSporteuropeProBPolicy:
+    @pytest.mark.parametrize(
+        "league",
+        [
+            "BARMER 2. Basketball Bundesliga - ProB Süd",
+            "BARMER 2. Basketball Bundesliga - ProB Nord",
+            "Pro B",
+        ],
+    )
+    def test_prob_league_is_rejected_even_when_the_api_row_is_free(self, league):
+        evidence = _evidence(
+            [],
+            sporteurope_games=[
+                {
+                    "url": "https://sporteurope.tv/team-a/team-a-vs-team-b",
+                    "title": "Team A vs. Team B",
+                    "scheduled_start": "2026-11-13T18:00:00+00:00",
+                    "is_live_now": False,
+                    "access": "free",
+                    "league": league,
+                },
+            ],
+        )
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert result["candidates"] == []
+        assert len(result["rejected"]) == 1
+        rejection = result["rejected"][0]
+        assert rejection["reason_code"] == REASON_PROB_EXCLUDED
+        assert rejection["league"] == league
+
+    def test_non_prob_league_still_becomes_candidate(self):
+        evidence = _evidence(
+            [],
+            sporteurope_games=[
+                {
+                    "url": "https://sporteurope.tv/team-a/team-a-vs-team-b",
+                    "title": "JBBL: Team A vs. Team B",
+                    "scheduled_start": "2026-11-13T18:00:00+00:00",
+                    "is_live_now": False,
+                    "access": "free",
+                    "league": "JBBL",
+                },
+            ],
+        )
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert len(result["candidates"]) == 1
+        assert result["rejected"] == []
 
 
 class TestRejectionReasonCodes:

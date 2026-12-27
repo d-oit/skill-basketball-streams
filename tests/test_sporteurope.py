@@ -72,6 +72,11 @@ class TestExtractSporteuropeEvents:
         assert rows[0]["scheduled_start"] == "2027-01-02T14:45:00.000000Z"
         assert rows[0]["live_signal"] is True
 
+    def test_league_name_comes_from_the_api_profile(self):
+        rows = extract_sporteurope_events(_fixture())
+        assert rows[0]["league"] == "BARMER 2. Basketball Bundesliga - ProB Süd"
+        assert rows[1]["league"] == ""
+
     def test_paid_basketball_is_excluded_even_when_a_price_is_missing(self):
         payload = _payload("2027-01-02T18:15:00Z", free=False)
         payload["data"][0]["price_in_cents"] = None
@@ -286,6 +291,10 @@ class TestSporteuropeEvidence:
         ]
         assert all(game["access"] == "free" for game in section["games"])
         assert all(game["url"].startswith("https://sporteurope.tv/") for game in section["games"])
+        assert section["games"][0]["league"] == (
+            "BARMER 2. Basketball Bundesliga - ProB Süd"
+        )
+        assert section["games"][1]["league"] == ""
 
     def test_a_failed_feed_is_a_named_error_not_an_empty_evidence_file(self, monkeypatch):
         def fail(url: str) -> str:

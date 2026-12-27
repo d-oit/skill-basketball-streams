@@ -145,25 +145,17 @@ def build_report(dest: Path) -> dict:
         )
     )
 
-    # Apply results.
-    applied = _read_json(dest / "applied.json") or {}
-    applied_rows = applied.get("applied") or applied.get("results") or []
-    created_events = sum(
-        1 for row in applied_rows
-        if isinstance(row, dict) and row.get("action") in ("create", "created")
-    )
-    updated_events = sum(
-        1 for row in applied_rows
-        if isinstance(row, dict) and row.get("action") in ("update", "updated")
-    )
-    calendar_errors = sum(
-        1 for row in applied_rows
-        if isinstance(row, dict) and row.get("error")
-    )
-
     # Write mode.
     write_mode = _read_json(dest / "write-mode.json") or {}
     dry_run = write_mode.get("dry_run", True)
+
+    # Apply results. `calendar_io.apply_plan` writes top-level counters and a
+    # `failed` list. A dry run's counters are planned writes, not events written.
+    applied = _read_json(dest / "applied.json") or {}
+    created_events = 0 if dry_run else int(applied.get("created") or 0)
+    updated_events = 0 if dry_run else int(applied.get("updated") or 0)
+    failed = applied.get("failed")
+    calendar_errors = len(failed) if isinstance(failed, list) else 0
 
     # Rejected candidates by reason (from both deterministic and planner).
     rejected_by_reason: dict[str, int] = {}
