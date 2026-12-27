@@ -145,10 +145,12 @@ class TestTheAgentStepsReportTheirExitCode:
             )
 
     def test_the_runtime_step_still_writes_the_transcript(self):
-        # `pipefail` must not be bought by dropping the file the later steps and
-        # the artifact consume.
+        # The transcript the later steps and the artifact consume must still be
+        # written; `agent_guard.py` is its writer now, not `tee`.
         code = _script(_agent_step())
-        assert "tee .tmp/transcript.json" in code
+        assert "scripts/agent_guard.py" in code
+        assert "--transcript .tmp/transcript.json" in code
+        assert "tee .tmp/transcript.json" not in code
 
     def test_the_self_improve_step_still_writes_the_transcript(self):
         code = _script(_find(_all_steps(SELF_IMPROVE), "opencode run --model"))
