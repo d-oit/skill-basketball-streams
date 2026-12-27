@@ -1,292 +1,58 @@
 {
   "candidates": [
     {
-      "league": "ENBL",
+      "league": "EuroLeague",
       "teams": [
-        "Pully Lausanne Foxes",
-        "BC Dubrava"
+        "Virtus Bologna",
+        "Armani Olimpia Milano"
       ],
-      "start": "2027-02-03T19:00:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: Pully Lausanne Foxes vs BC Dubrava",
-      "game_key": "ENBL|BC Dubrava|Pully Lausanne Foxes|2027-02-03T19:00Z",
-      "directLink": "https://www.youtube.com/watch?v=IpksUP9tSU8",
-      "url": "https://www.youtube.com/watch?v=IpksUP9tSU8",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'IpksUP9tSU8' on approved channel @enbleague: title='Pully Lausanne Foxes v BC Dubrava |Feb 3, 2027, 8:00 PM | ENBLeague 2026/27', scheduled_start=2027-02-03T19:00:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "start": "2026-12-30T20:30:00+01:00",
+      "state": "VERIFIED",
+      "summary": "EuroLeague: Virtus Bologna vs Armani Olimpia Milano",
+      "game_key": "EuroLeague|Armani Olimpia Milano|Virtus Bologna|2026-12-30T19:30Z",
+      "url": "https://www.magenta.tv/tv/live-virtus-bologna-armani-olimpia-mailand/033d87f0",
+      "backend": "",
       "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
+        "live_confirmed": true,
+        "free_confirmed": true
       },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://www.magenta.tv/tv/live-virtus-bologna-armani-olimpia-mailand/033d87f0"
+        }
+      ],
+      "source_reference": "https://www.magenta.tv/sport",
+      "access": "Kostenlos",
+      "validated_at": "2026-12-27T18:17:47Z",
+      "validation_notes": "phase0-evidence.json magenta_arena (url https://www.magenta.tv/sport, rendered_at 2026-12-27T18:17:47.711365+00:00, markers KOSTENLOS=9 / OHNE LOGIN=9) lists under 'KOSTENLOS & OHNE LOGIN: LIVE-EVENTS VON MAGENTA SPORT': 'Sport 18 - myTeamTV, Basketball: Euroleague - LIVE: Virtus Bologna - Armani Olimpia Mailand, Mi. 30.12.: 19:15 - 22:25' at https://www.magenta.tv/tv/live-virtus-bologna-armani-olimpia-mailand/033d87f0. Virtus Bologna official calendar https://www.virtus.it/calendario-risultati/ confirms EuroLeague Round 20 Mer 30/12 20:30 Virtus Bologna - Armani Olimpia Milan (tip-off 20:30 CET; Magenta broadcast window starts 19:15). Checks 1-7 PASS: free no-login Magenta event, live basketball broadcast, approved broadcaster source, correct fixture, in 10-day window, phase0 rendered link proof."
     },
     {
-      "league": "ENBL",
+      "league": "easyCredit BBL",
       "teams": [
-        "Donar Groningen",
-        "HKK Zrinjski 1992"
+        "ALBA BERLIN",
+        "ROSTOCK SEAWOLVES"
       ],
-      "start": "2027-02-03T18:30:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: Donar Groningen vs HKK Zrinjski 1992",
-      "game_key": "ENBL|Donar Groningen|HKK Zrinjski 1992|2027-02-03T18:30Z",
-      "directLink": "https://www.youtube.com/watch?v=sh0B_su5Grk",
-      "url": "https://www.youtube.com/watch?v=sh0B_su5Grk",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'sh0B_su5Grk' on approved channel @enbleague: title='Donar Groningen v HKK Zrinjski 1992 |Feb 3, 2027, 7:30 PM | ENBLeague 2026/27', scheduled_start=2027-02-03T18:30:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "start": "2026-12-31T14:00:00+01:00",
+      "state": "VERIFIED",
+      "summary": "easyCredit BBL: ALBA BERLIN vs ROSTOCK SEAWOLVES",
+      "game_key": "easyCredit BBL|ALBA BERLIN|ROSTOCK SEAWOLVES|2026-12-31T13:00Z",
+      "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da",
+      "backend": "",
       "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
+        "live_confirmed": true,
+        "free_confirmed": true
       },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "Anwil Wloclawek",
-        "Fyllingen Lions"
+      "direct_links": [
+        {
+          "source": "",
+          "url": "https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da"
+        }
       ],
-      "start": "2027-02-03T17:30:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: Anwil Wloclawek vs Fyllingen Lions",
-      "game_key": "ENBL|Anwil Wloclawek|Fyllingen Lions|2027-02-03T17:30Z",
-      "directLink": "https://www.youtube.com/watch?v=8wtqzCNrbEo",
-      "url": "https://www.youtube.com/watch?v=8wtqzCNrbEo",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video '8wtqzCNrbEo' on approved channel @enbleague: title='Anwil Wloclawek v Fyllingen Lions |Feb 3, 2027, 6:30 PM | ENBLeague 2026/27', scheduled_start=2027-02-03T17:30:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "BC CIU",
-        "Bristol Flyers"
-      ],
-      "start": "2027-02-03T14:30:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: BC CIU vs Bristol Flyers",
-      "game_key": "ENBL|BC CIU|Bristol Flyers|2027-02-03T14:30Z",
-      "directLink": "https://www.youtube.com/watch?v=H0fOqzFRd3A",
-      "url": "https://www.youtube.com/watch?v=H0fOqzFRd3A",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'H0fOqzFRd3A' on approved channel @enbleague: title='BC CIU v Bristol Flyers |Feb 3, 2027, 6:30 PM | ENBLeague 2026/27', scheduled_start=2027-02-03T14:30:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "CSO VOLUNTARI",
-        "Alkar Sinj"
-      ],
-      "start": "2027-02-02T17:00:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: CSO VOLUNTARI vs Alkar Sinj",
-      "game_key": "ENBL|Alkar Sinj|CSO VOLUNTARI|2027-02-02T17:00Z",
-      "directLink": "https://www.youtube.com/watch?v=R7p-lxVZcsM",
-      "url": "https://www.youtube.com/watch?v=R7p-lxVZcsM",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'R7p-lxVZcsM' on approved channel @enbleague: title='CSO VOLUNTARI v Alkar Sinj |Feb 2, 2027, 7:00 PM | ENBLeague 2026/27', scheduled_start=2027-02-02T17:00:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "HKK Zrinjski 1992",
-        "CSO VOLUNTARI"
-      ],
-      "start": "2027-01-27T19:15:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: HKK Zrinjski 1992 vs CSO VOLUNTARI",
-      "game_key": "ENBL|CSO VOLUNTARI|HKK Zrinjski 1992|2027-01-27T19:15Z",
-      "directLink": "https://www.youtube.com/watch?v=WmmUHPm42vE",
-      "url": "https://www.youtube.com/watch?v=WmmUHPm42vE",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'WmmUHPm42vE' on approved channel @enbleague: title='HKK Zrinjski 1992 v CSO VOLUNTARI |Jan 27, 2027, 8:15 PM | ENBLeague 2026/27', scheduled_start=2027-01-27T19:15:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "BC Dubrava",
-        "BC Hipocredit"
-      ],
-      "start": "2027-01-27T18:00:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: BC Dubrava vs BC Hipocredit",
-      "game_key": "ENBL|BC Dubrava|BC Hipocredit|2027-01-27T18:00Z",
-      "directLink": "https://www.youtube.com/watch?v=S8gA31CFxa8",
-      "url": "https://www.youtube.com/watch?v=S8gA31CFxa8",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'S8gA31CFxa8' on approved channel @enbleague: title='BC Dubrava v BC Hipocredit |Jan 27, 2027, 7:00 PM | ENBLeague 2026/27', scheduled_start=2027-01-27T18:00:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "TalTech/ALEXELA",
-        "Anwil Wloclawek"
-      ],
-      "start": "2027-01-27T16:30:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: TalTech/ALEXELA vs Anwil Wloclawek",
-      "game_key": "ENBL|Anwil Wloclawek|TalTech/ALEXELA|2027-01-27T16:30Z",
-      "directLink": "https://www.youtube.com/watch?v=htanDTi1mnE",
-      "url": "https://www.youtube.com/watch?v=htanDTi1mnE",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'htanDTi1mnE' on approved channel @enbleague: title='TalTech/ALEXELA v Anwil Wloclawek |Jan 27, 2027, 6:30 PM | ENBLeague 2026/27', scheduled_start=2027-01-27T16:30:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "Tindastoll",
-        "SYNTAINICS MBC"
-      ],
-      "start": "2027-01-26T19:15:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: Tindastoll vs SYNTAINICS MBC",
-      "game_key": "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
-      "directLink": "https://www.youtube.com/watch?v=NpyCW4c-XA0",
-      "url": "https://www.youtube.com/watch?v=NpyCW4c-XA0",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'NpyCW4c-XA0' on approved channel @enbleague: title='Tindastoll v SYNTAINICS MBC |Jan 26, 2027, 7:15 PM | ENBLeague 2026/27', scheduled_start=2027-01-26T19:15:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "Pully Lausanne Foxes",
-        "Bristol Flyers"
-      ],
-      "start": "2027-01-26T19:00:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: Pully Lausanne Foxes vs Bristol Flyers",
-      "game_key": "ENBL|Bristol Flyers|Pully Lausanne Foxes|2027-01-26T19:00Z",
-      "directLink": "https://www.youtube.com/watch?v=BdGrmatuFsQ",
-      "url": "https://www.youtube.com/watch?v=BdGrmatuFsQ",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'BdGrmatuFsQ' on approved channel @enbleague: title='Pully Lausanne Foxes v Bristol Flyers |Jan 26, 2027, 8:00 PM | ENBLeague 2026/27', scheduled_start=2027-01-26T19:00:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "BC Hipocredit",
-        "Hefte Helfen Bulls Kapfenberg"
-      ],
-      "start": "2027-01-20T16:50:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: BC Hipocredit vs Hefte Helfen Bulls Kapfenberg",
-      "game_key": "ENBL|BC Hipocredit|Hefte Helfen Bulls Kapfenberg|2027-01-20T16:50Z",
-      "directLink": "https://www.youtube.com/watch?v=nhVnCC3ZKro",
-      "url": "https://www.youtube.com/watch?v=nhVnCC3ZKro",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'nhVnCC3ZKro' on approved channel @enbleague: title='BC Hipocredit v Hefte Helfen Bulls Kapfenberg |Jan 20, 2027, 6:50 PM | ENBLeague 2026/27', scheduled_start=2027-01-20T16:50:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
-    },
-    {
-      "league": "ENBL",
-      "teams": [
-        "Tindastoll",
-        "BC CIU"
-      ],
-      "start": "2027-01-19T19:15:00+00:00",
-      "state": "UNVERIFIED",
-      "summary": "ENBL: Tindastoll vs BC CIU",
-      "game_key": "ENBL|BC CIU|Tindastoll|2027-01-19T19:15Z",
-      "directLink": "https://www.youtube.com/watch?v=jFNYXTrMaqU",
-      "url": "https://www.youtube.com/watch?v=jFNYXTrMaqU",
-      "sourceReference": "https://www.youtube.com/@enbleague",
-      "access": "free",
-      "validationTimestamp": "2026-12-27T15:36:20.980057+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-27T15:36:20.980057+00:00). YouTube video 'jFNYXTrMaqU' on approved channel @enbleague: title='Tindastoll v BC CIU |Jan 19, 2027, 7:15 PM | ENBLeague 2026/27', scheduled_start=2027-01-19T19:15:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
-      "evidence": {
-        "free_confirmed": true,
-        "live_confirmed": true
-      },
-      "channel_handle": "@enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
-      "extraction_source": "deterministic_phase0"
+      "source_reference": "https://www.dyn.sport/deinsender/dyn-sport-mix/",
+      "access": "Free",
+      "validated_at": "2026-12-27T18:17:47Z",
+      "validation_notes": "Dyn Sport official free-games page https://www.dyn.sport/deinsender/dyn-sport-mix/ lists 'Do. 31.12.2026, 14:00 Uhr \u00b7 easyCredit BBL: ALBA BERLIN \u2013 ROSTOCK SEAWOLVES' among the current month's free Basketball/Dyn Sport Mix games and states listed games are live free on Dyn Sport Mix partners; the page links the free-tier Pluto TV channel directly at https://pluto.tv/gsa/live-tv/66c6fc06489bab0008b6f9da. ALBA Berlin official schedule https://www.albaberlin.de/spielplan/maenner/spieltermine confirms 'Do, 31.12.2026 14:00 Uhr BBL | 14. Spieltag ALBA BERLIN : ROSTOCK SEAWOLVES'. Checks 1-7 PASS: game-specific free access on Dyn Sport Mix/Pluto TV free tier, live BBL broadcast, approved hosts, basketball, in 10-day window, official broadcaster free-list and club schedule proof."
     }
   ],
   "rejected": [
@@ -1103,6 +869,15 @@
     {
       "reason_code": "rejected_no_scheduled_start",
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "jBEVxIoDSWM",
+      "url": "https://www.youtube.com/watch?v=jBEVxIoDSWM",
+      "title": "Zalgiris Kaunas | BEST PLAYS OF 2026 | EuroLeague",
+      "channel_handle": "euroleague",
+      "channel_id": "UCGr3nR_XH9r6E5b09ZJAT9w"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "bYrou_g7nZU",
       "url": "https://www.youtube.com/watch?v=bYrou_g7nZU",
       "title": "When the RIM keeps saying NO! \ud83d\ude2c",
@@ -1223,15 +998,6 @@
       "video_id": "dlLZ1tTgdA4",
       "url": "https://www.youtube.com/watch?v=dlLZ1tTgdA4",
       "title": "ANOTHER DAY FOR MOSES WRIGHT! | Moses Wright Highlights vs Paris Basketball",
-      "channel_handle": "euroleague",
-      "channel_id": "UCGr3nR_XH9r6E5b09ZJAT9w"
-    },
-    {
-      "reason_code": "rejected_not_a_game",
-      "reason": "not a match broadcast (title names 'Highlights')",
-      "video_id": "Fqj6bN47QMU",
-      "url": "https://www.youtube.com/watch?v=Fqj6bN47QMU",
-      "title": "UNSTOPPABLE SCORING BURST! | Kamar Baldwin Highlights vs Anadolu Efes",
       "channel_handle": "euroleague",
       "channel_id": "UCGr3nR_XH9r6E5b09ZJAT9w"
     },
@@ -3000,8 +2766,8 @@
       "channel_id": "UC7loohQBA9w0eDVeJ2I1cfw"
     },
     {
-      "reason_code": "rejected_start_not_future",
-      "reason": "scheduled start 2026-12-13T15:24:13+00:00 is not greater than now 2026-12-27T15:36:20+00:00",
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "5kUcajFGfVw",
       "url": "https://www.youtube.com/watch?v=5kUcajFGfVw",
       "title": "10. Spieltag: TSV 1880 Wasserburg vs. Falcons Bad Homburg",
@@ -3144,6 +2910,42 @@
       "channel_id": "UC7loohQBA9w0eDVeJ2I1cfw"
     },
     {
+      "reason_code": "rejected_not_a_game",
+      "reason": "not a match broadcast (title names 'Highlights')",
+      "video_id": "zRA80l2Tm2w",
+      "url": "https://www.youtube.com/watch?v=zRA80l2Tm2w",
+      "title": "Highlights: Veolia Towers Hamburg - ALBA BERLIN (Saison 2026/27) EasyCredit BBL | Dyn Basketball",
+      "channel_handle": "dynbasketball",
+      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "WJX4Q8Iii-k",
+      "url": "https://www.youtube.com/watch?v=WJX4Q8Iii-k",
+      "title": "Malte Delow Top 3-pointers vs. Veolia Towers Hamburg",
+      "channel_handle": "dynbasketball",
+      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "tH8KClsUEEU",
+      "url": "https://www.youtube.com/watch?v=tH8KClsUEEU",
+      "title": "Joe Wieskamp Top Blocks vs. Veolia Towers Hamburg",
+      "channel_handle": "dynbasketball",
+      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "mniEZQXBRbk",
+      "url": "https://www.youtube.com/watch?v=mniEZQXBRbk",
+      "title": "Kristofer Krause with the buzzer beater",
+      "channel_handle": "dynbasketball",
+      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
+    },
+    {
       "reason_code": "rejected_no_scheduled_start",
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "B-PIxVolQ0I",
@@ -3243,44 +3045,8 @@
       "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
     },
     {
-      "reason_code": "rejected_not_a_game",
-      "reason": "not a match broadcast (title names 'Highlights')",
-      "video_id": "2tAsgISNFDU",
-      "url": "https://www.youtube.com/watch?v=2tAsgISNFDU",
-      "title": "Highlights: Phoenix Hagen - FC Bayern M\u00fcnchen Basketball (Saison 26/27) easyCredit BBL | Dyn",
-      "channel_handle": "dynbasketball",
-      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
-    },
-    {
       "reason_code": "rejected_no_scheduled_start",
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "9dtlwgYg55c",
-      "url": "https://www.youtube.com/watch?v=9dtlwgYg55c",
-      "title": "Moritz Krimmer nails it from behind the arc",
-      "channel_handle": "dynbasketball",
-      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "VTOT58Gh4Ys",
-      "url": "https://www.youtube.com/watch?v=VTOT58Gh4Ys",
-      "title": "Michael Rataj Top 2-pointers vs. VET-CONCEPT Gladiators Trier",
-      "channel_handle": "dynbasketball",
-      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "XaH2hP_v8n0",
-      "url": "https://www.youtube.com/watch?v=XaH2hP_v8n0",
-      "title": "Jordan Roland Top 3-pointers vs. Ratiopharm Ulm",
-      "channel_handle": "dynbasketball",
-      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
-    },
-    {
-      "reason_code": "rejected_no_two_teams",
-      "reason": "expected exactly two teams parsed from title, got ['Rutronik Stars Keltern - Herner TC (Toyota Damen Basketball Bundesliga 2026/27)']",
       "video_id": "r2wQfdY7Bxs",
       "url": "https://www.youtube.com/watch?v=r2wQfdY7Bxs",
       "title": "Rutronik Stars Keltern - Herner TC (Toyota Damen Basketball Bundesliga 2026/27)",
@@ -3288,8 +3054,8 @@
       "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
     },
     {
-      "reason_code": "rejected_no_two_teams",
-      "reason": "expected exactly two teams parsed from title, got ['ALBA Berlin - Eisv\u00f6gel USC Freiburg (Toyota Damen Basketball Bundesliga 2026/27)']",
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "fBQJkKm_jGQ",
       "url": "https://www.youtube.com/watch?v=fBQJkKm_jGQ",
       "title": "ALBA Berlin - Eisv\u00f6gel USC Freiburg (Toyota Damen Basketball Bundesliga 2026/27)",
@@ -3297,8 +3063,8 @@
       "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
     },
     {
-      "reason_code": "rejected_no_two_teams",
-      "reason": "expected exactly two teams parsed from title, got ['Eigner Angels N\u00f6rdlingen - Saarlouis Royals (Toyota Damen Basketball Bundesliga 2026/27)']",
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "AiN8jZ-jMUE",
       "url": "https://www.youtube.com/watch?v=AiN8jZ-jMUE",
       "title": "Eigner Angels N\u00f6rdlingen - Saarlouis Royals (Toyota Damen Basketball Bundesliga 2026/27)",
@@ -3306,8 +3072,8 @@
       "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
     },
     {
-      "reason_code": "rejected_no_two_teams",
-      "reason": "expected exactly two teams parsed from title, got ['GiroLive Panthers Osnabr\u00fcck - BC Marburg (Toyota Damen Basketball Bundesliga 2026/27)']",
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "MklIr_pkIL4",
       "url": "https://www.youtube.com/watch?v=MklIr_pkIL4",
       "title": "GiroLive Panthers Osnabr\u00fcck - BC Marburg (Toyota Damen Basketball Bundesliga 2026/27)",
@@ -3315,8 +3081,8 @@
       "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
     },
     {
-      "reason_code": "rejected_no_two_teams",
-      "reason": "expected exactly two teams parsed from title, got ['TK Hannover Luchse - halfit LIONS (Toyota Damen Basketball Bundesliga 2026/27)']",
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "aif6Y0rVOJU",
       "url": "https://www.youtube.com/watch?v=aif6Y0rVOJU",
       "title": "TK Hannover Luchse - halfit LIONS (Toyota Damen Basketball Bundesliga 2026/27)",
@@ -3686,6 +3452,114 @@
     {
       "reason_code": "rejected_no_scheduled_start",
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "IpksUP9tSU8",
+      "url": "https://www.youtube.com/watch?v=IpksUP9tSU8",
+      "title": "Pully Lausanne Foxes v BC Dubrava |Feb 3, 2027, 8:00 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "sh0B_su5Grk",
+      "url": "https://www.youtube.com/watch?v=sh0B_su5Grk",
+      "title": "Donar Groningen v HKK Zrinjski 1992 |Feb 3, 2027, 7:30 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "8wtqzCNrbEo",
+      "url": "https://www.youtube.com/watch?v=8wtqzCNrbEo",
+      "title": "Anwil Wloclawek v Fyllingen Lions |Feb 3, 2027, 6:30 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "H0fOqzFRd3A",
+      "url": "https://www.youtube.com/watch?v=H0fOqzFRd3A",
+      "title": "BC CIU v Bristol Flyers |Feb 3, 2027, 6:30 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "R7p-lxVZcsM",
+      "url": "https://www.youtube.com/watch?v=R7p-lxVZcsM",
+      "title": "CSO VOLUNTARI v Alkar Sinj |Feb 2, 2027, 7:00 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "WmmUHPm42vE",
+      "url": "https://www.youtube.com/watch?v=WmmUHPm42vE",
+      "title": "HKK Zrinjski 1992 v CSO VOLUNTARI |Jan 27, 2027, 8:15 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "S8gA31CFxa8",
+      "url": "https://www.youtube.com/watch?v=S8gA31CFxa8",
+      "title": "BC Dubrava v BC Hipocredit |Jan 27, 2027, 7:00 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "htanDTi1mnE",
+      "url": "https://www.youtube.com/watch?v=htanDTi1mnE",
+      "title": "TalTech/ALEXELA v Anwil Wloclawek |Jan 27, 2027, 6:30 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "NpyCW4c-XA0",
+      "url": "https://www.youtube.com/watch?v=NpyCW4c-XA0",
+      "title": "Tindastoll v SYNTAINICS MBC |Jan 26, 2027, 7:15 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "BdGrmatuFsQ",
+      "url": "https://www.youtube.com/watch?v=BdGrmatuFsQ",
+      "title": "Pully Lausanne Foxes v Bristol Flyers |Jan 26, 2027, 8:00 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "nhVnCC3ZKro",
+      "url": "https://www.youtube.com/watch?v=nhVnCC3ZKro",
+      "title": "BC Hipocredit v Hefte Helfen Bulls Kapfenberg |Jan 20, 2027, 6:50 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "jFNYXTrMaqU",
+      "url": "https://www.youtube.com/watch?v=jFNYXTrMaqU",
+      "title": "Tindastoll v BC CIU |Jan 19, 2027, 7:15 PM | ENBLeague 2026/27",
+      "channel_handle": "enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "i_A_qAYkRJ8",
       "url": "https://www.youtube.com/watch?v=i_A_qAYkRJ8",
       "title": "Donar Groningen v BC Spartak Pleven |Jan 19, 2027, 7:30 PM | ENBLeague 2026/27",
@@ -3758,9 +3632,72 @@
     {
       "reason_code": "rejected_no_scheduled_start",
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "pQOI_hjsQ6g",
+      "url": "https://www.youtube.com/watch?v=pQOI_hjsQ6g",
+      "title": "LAQUINTANA NO LOOK \ud83d\udc40 #basketball #video #SerieA",
+      "channel_handle": "legabasket",
+      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "Qau997mA6Kw",
       "url": "https://www.youtube.com/watch?v=Qau997mA6Kw",
       "title": "LIVE | Armani Olimpia Milano vs Maxima Roma | Serie A SisalClub 2026/27 | GameDay 13",
+      "channel_handle": "legabasket",
+      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "5nQb0LzkaP8",
+      "url": "https://www.youtube.com/watch?v=5nQb0LzkaP8",
+      "title": "DELLA VALLE DALL'ARCO \ud83d\udd25\ud83d\udd25\ud83d\udd25 #basketball  #seriea #video",
+      "channel_handle": "legabasket",
+      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "i5J-p0Za2bw",
+      "url": "https://www.youtube.com/watch?v=i5J-p0Za2bw",
+      "title": "VOLA A RIMBALZO JONES \ud83d\ude2e #basketball #video #SerieA",
+      "channel_handle": "legabasket",
+      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "rhiJZWJw_U8",
+      "url": "https://www.youtube.com/watch?v=rhiJZWJw_U8",
+      "title": "WHAT A DUNK \ud83e\udd2f #basketball",
+      "channel_handle": "legabasket",
+      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "FyO1yPSrE9w",
+      "url": "https://www.youtube.com/watch?v=FyO1yPSrE9w",
+      "title": "WHAT A DUNK \ud83d\ude24\ud83d\ude24\ud83d\ude24 #basket",
+      "channel_handle": "legabasket",
+      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "E0OO6--v3QM",
+      "url": "https://www.youtube.com/watch?v=E0OO6--v3QM",
+      "title": "VOLA CAMARA \ud83d\ude80 #basket",
+      "channel_handle": "legabasket",
+      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "v0SgHhlqobQ",
+      "url": "https://www.youtube.com/watch?v=v0SgHhlqobQ",
+      "title": "Mathews da tre \ud83c\udfaf #basket",
       "channel_handle": "legabasket",
       "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
     },
@@ -3828,65 +3765,11 @@
       "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
     },
     {
-      "reason_code": "rejected_not_a_game",
-      "reason": "not a match broadcast (title names 'Highlights')",
-      "video_id": "rNTaR-nxbs4",
-      "url": "https://www.youtube.com/watch?v=rNTaR-nxbs4",
-      "title": "DERBY \ud83d\udfe1\ud83d\udd35 Tezenis Verona - Umana Reyer Venezia | Highlights Serie A SisalClub 2026/27",
-      "channel_handle": "legabasket",
-      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
-    },
-    {
-      "reason_code": "rejected_not_a_game",
-      "reason": "not a match broadcast (title names 'Highlights')",
-      "video_id": "lHm1fUDCPjc",
-      "url": "https://www.youtube.com/watch?v=lHm1fUDCPjc",
-      "title": "ABASS CLUTCH \ud83e\uddcaVirtus Costa Bologna - Bertram Derthona Tortona | Highlights Serie A SisalClub 2026/27",
-      "channel_handle": "legabasket",
-      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
-    },
-    {
       "reason_code": "rejected_no_scheduled_start",
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "rNvwLHb0e7Q",
       "url": "https://www.youtube.com/watch?v=rNvwLHb0e7Q",
       "title": "Virtus Costa Bologna vs Bertram Derthona Tortona | Serie A SisalClub 2026/27 | GameDay 13",
-      "channel_handle": "legabasket",
-      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "qganKAxubw4",
-      "url": "https://www.youtube.com/watch?v=qganKAxubw4",
-      "title": "E vabb\u00e8 buon Natale a tutti \ud83e\udd23\ud83c\udf84 #christmas #video #basketball",
-      "channel_handle": "legabasket",
-      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "Dx2jtg1X9ZQ",
-      "url": "https://www.youtube.com/watch?v=Dx2jtg1X9ZQ",
-      "title": "XMAS SONGS feat. #PallacanestroVarese\ud83c\udf84\ud83e\udd36",
-      "channel_handle": "legabasket",
-      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "ZkJNk6KbmrY",
-      "url": "https://www.youtube.com/watch?v=ZkJNk6KbmrY",
-      "title": "Olimpia Milano \ud83c\udd9a Maxima Roma: si accendono i riflettori sul Forum! Siete pronti? \u2728 #basketball",
-      "channel_handle": "legabasket",
-      "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
-    },
-    {
-      "reason_code": "rejected_not_a_game",
-      "reason": "not a match broadcast (title names 'top 10')",
-      "video_id": "SkRoMdmQ-yg",
-      "url": "https://www.youtube.com/watch?v=SkRoMdmQ-yg",
-      "title": "KLINTMAN CANCELLA IN TUTTO E PER TUTTO \ud83d\ude24 La top 10 della dodicesima giornata",
       "channel_handle": "legabasket",
       "channel_id": "UCKuhExlRMWgfcaD__HtN1yw"
     },
@@ -4109,9 +3992,18 @@
     {
       "reason_code": "rejected_no_scheduled_start",
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "pv9T9ip4Pic",
-      "url": "https://www.youtube.com/watch?v=pv9T9ip4Pic",
-      "title": "OBEJRZYJ NA \u017bYWO \ud83d\udd25 Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski - Euvic GTK Gliwice",
+      "video_id": "3NA-9D7v33Q",
+      "url": "https://www.youtube.com/watch?v=3NA-9D7v33Q",
+      "title": "Paul Scruggs trafia game winnera! \ud83d\udea8 | PGE Basket Liga #shorts #basketball #plkpl #gamewinner",
+      "channel_handle": "basketliga",
+      "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
+    },
+    {
+      "reason_code": "rejected_not_a_game",
+      "reason": "not a match broadcast (title names 'Konferencja prasowa')",
+      "video_id": "dAi4SabXB-I",
+      "url": "https://www.youtube.com/watch?v=dAi4SabXB-I",
+      "title": "Konferencja prasowa: Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski - Euvic GTK Gliwice",
       "channel_handle": "basketliga",
       "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
     },
@@ -4121,6 +4013,24 @@
       "video_id": "yDRKQX025bQ",
       "url": "https://www.youtube.com/watch?v=yDRKQX025bQ",
       "title": "Konferencja prasowa: AMW Arka Gdynia - MKS D\u0105browa G\u00f3rnicza",
+      "channel_handle": "basketliga",
+      "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "pv9T9ip4Pic",
+      "url": "https://www.youtube.com/watch?v=pv9T9ip4Pic",
+      "title": "OBEJRZYJ NA \u017bYWO \ud83d\udd25 Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski - Euvic GTK Gliwice",
+      "channel_handle": "basketliga",
+      "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
+    },
+    {
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "video_id": "w68EKs0bkb0",
+      "url": "https://www.youtube.com/watch?v=w68EKs0bkb0",
+      "title": "SKR\u00d3T | Tasomix Rosiek Stal - Euvic GTK | 12. kolejka",
       "channel_handle": "basketliga",
       "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
     },
@@ -4217,33 +4127,6 @@
     {
       "reason_code": "rejected_no_scheduled_start",
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "o1MUSpO0Vx4",
-      "url": "https://www.youtube.com/watch?v=o1MUSpO0Vx4",
-      "title": "Devin Robinson poster dunk \ud83d\udd25 | PGE Basket Liga #shorts #basketball #dunk #plkpl #poster",
-      "channel_handle": "basketliga",
-      "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "YjrTcSaE9Rk",
-      "url": "https://www.youtube.com/watch?v=YjrTcSaE9Rk",
-      "title": "Conley Garrison - 15 asyst!",
-      "channel_handle": "basketliga",
-      "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "9SiNrew4BMk",
-      "url": "https://www.youtube.com/watch?v=9SiNrew4BMk",
-      "title": "SKR\u00d3T | ORLEN Zastal - King | 12. kolejka",
-      "channel_handle": "basketliga",
-      "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
-    },
-    {
-      "reason_code": "rejected_no_two_teams",
-      "reason": "expected exactly two teams parsed from title, got ['OBEJRZYJ NA \u017bYWO \ud83d\udd25 Enea \u0141aciate Astoria Bydgoszcz - Dziki Warszawa']",
       "video_id": "VoaiVZmhrlk",
       "url": "https://www.youtube.com/watch?v=VoaiVZmhrlk",
       "title": "OBEJRZYJ NA \u017bYWO \ud83d\udd25 Enea \u0141aciate Astoria Bydgoszcz - Dziki Warszawa",
@@ -4256,15 +4139,6 @@
       "video_id": "M1McOUcPvpg",
       "url": "https://www.youtube.com/watch?v=M1McOUcPvpg",
       "title": "Konferencja prasowa: PGE Start Lublin - G\u00f3rnik Zamek Ksi\u0105\u017c Wa\u0142brzych",
-      "channel_handle": "basketliga",
-      "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
-    },
-    {
-      "reason_code": "rejected_not_a_game",
-      "reason": "not a match broadcast (title names 'Konferencja prasowa')",
-      "video_id": "dAi4SabXB-I",
-      "url": "https://www.youtube.com/watch?v=dAi4SabXB-I",
-      "title": "Konferencja prasowa: Tasomix Rosiek Stal Ostr\u00f3w Wielkopolski - Euvic GTK Gliwice",
       "channel_handle": "basketliga",
       "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
     },
@@ -4480,7 +4354,7 @@
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "F7iyCXOLe0I",
       "url": "https://www.youtube.com/watch?v=F7iyCXOLe0I",
-      "title": "\\\"Was w\u00fcrde dein Mathelehrer \u00fcber dich sagen...?\\\" \ud83d\udc68\ud83c\udffb\u200d\ud83c\udfeb\ud83d\ude05",
+      "title": "\"Was w\u00fcrde dein Mathelehrer \u00fcber dich sagen...?\" \ud83d\udc68\ud83c\udffb\u200d\ud83c\udfeb\ud83d\ude05",
       "channel_handle": "skysportde",
       "channel_id": "UCuOwl-VgqBHOzR8hWnonBcA"
     },
@@ -4539,8 +4413,8 @@
       "channel_id": "UCuOwl-VgqBHOzR8hWnonBcA"
     },
     {
-      "reason_code": "rejected_start_not_future",
-      "reason": "scheduled start 2026-12-25T16:55:06+00:00 is not greater than now 2026-12-27T15:36:20+00:00",
+      "reason_code": "rejected_no_scheduled_start",
+      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "-g55yXOdkpk",
       "url": "https://www.youtube.com/watch?v=-g55yXOdkpk",
       "title": "LIVE \ud83d\udd34 NBA Christmas Game \ud83c\udfc0\ud83c\udf84 San Antonio Spurs @ New York Knicks",
