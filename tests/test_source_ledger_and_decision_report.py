@@ -205,13 +205,34 @@ class TestDecisionReport:
             "summary": {"create": 1, "update": 0, "skip": 0, "unchanged": 0},
         }))
         (tmp_path / "applied.json").write_text(json.dumps({
-            "applied": [{"action": "create", "game_key": "k1"}],
+            "dry_run": False,
+            "created": 1,
+            "updated": 0,
+            "failed": [],
         }))
         (tmp_path / "write-mode.json").write_text(json.dumps({"dry_run": False}))
         report = build_report(tmp_path)
         assert report["outcome"] == OUTCOME_SUCCESS_CREATED
         assert report["counts"]["created_events"] == 1
         assert report["counts"]["videos_discovered"] == 1
+
+    def test_dry_run_applied_counters_are_not_created_events(self, tmp_path):
+        (tmp_path / "plan.json").write_text(json.dumps({
+            "plan": [{"action": "create", "game_key": "k1"}],
+            "summary": {"create": 1, "update": 0, "skip": 0, "unchanged": 0},
+        }))
+        (tmp_path / "applied.json").write_text(json.dumps({
+            "dry_run": True,
+            "created": 1,
+            "updated": 0,
+            "failed": [],
+        }))
+        (tmp_path / "write-mode.json").write_text(json.dumps({"dry_run": True}))
+        report = build_report(tmp_path)
+        assert report["counts"]["created_events"] == 0
+        assert report["counts"]["dry_run_planned_events"] == 1
+        assert report["outcome"] == OUTCOME_SUCCESS_DRY_RUN
+        assert report["stages"]["calendar_write"]["status"] == "dry_run"
 
     def test_dry_run_outcome(self, tmp_path):
         (tmp_path / "candidates-deterministic.json").write_text(json.dumps({
@@ -257,7 +278,10 @@ class TestDecisionReport:
             "summary": {"create": 1, "update": 0, "skip": 0, "unchanged": 0},
         }))
         (tmp_path / "applied.json").write_text(json.dumps({
-            "applied": [{"action": "create", "game_key": "k1", "error": "API 403"}],
+            "dry_run": False,
+            "created": 0,
+            "updated": 0,
+            "failed": [{"game_key": "k1", "reason": "API 403"}],
         }))
         (tmp_path / "write-mode.json").write_text(json.dumps({"dry_run": False}))
         report = build_report(tmp_path)

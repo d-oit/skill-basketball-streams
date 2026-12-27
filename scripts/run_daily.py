@@ -540,6 +540,13 @@ def _sporteurope_is_free(item: dict) -> bool:
     return not (item.get("monetizations") or [])
 
 
+def _sporteurope_league(item: dict) -> str:
+    """The Sporteurope league name from `profile.league.name`."""
+    profile = item.get("profile") if isinstance(item.get("profile"), dict) else {}
+    league = profile.get("league") if isinstance(profile.get("league"), dict) else {}
+    return str(league.get("name") or "").strip()
+
+
 def _parse_sporteurope_start(value: object) -> datetime | None:
     if not isinstance(value, str) or not value.strip():
         return None
@@ -606,6 +613,7 @@ def extract_sporteurope_events(
                 "scheduled_start": item.get("content_start_date"),
                 "is_live_now": bool(item.get("currently_live")),
                 "access": "free" if _sporteurope_is_free(item) else "paid",
+                "league": _sporteurope_league(item),
                 # Every row comes from `/next-livestreams`: these are scheduled
                 # or live broadcasts even though the event URL has no `/live`.
                 "live_signal": True,
@@ -1071,6 +1079,7 @@ def build_phase0_evidence(
                     "scheduled_start": game.get("scheduled_start"),
                     "is_live_now": bool(game.get("is_live_now", False)),
                     "access": game.get("access", "free"),
+                    "league": game.get("league", ""),
                 }
                 for game in games
             ]
