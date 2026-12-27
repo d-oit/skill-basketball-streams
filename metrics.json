@@ -1,0 +1,121 @@
+{
+  "audit": {
+    "inconclusive": 0,
+    "judged": 0,
+    "precision": null,
+    "rows": 0,
+    "verified": 0,
+    "wrong": 0
+  },
+  "derived": true,
+  "fixture_recall": {
+    "dropped": 0,
+    "duplicates": 0,
+    "eligible": 0,
+    "fixture_recall": null,
+    "fixtures": 28,
+    "free": 0,
+    "paid": 0,
+    "rows": 28,
+    "surfaced": 6,
+    "surfaced_free": 0,
+    "unknown_access": 28,
+    "unseen": 22,
+    "unseen_keys": [
+      "BBL|ALBA BERLIN|ROSTOCK SEAWOLVES|2026-12-31T13:00Z",
+      "BBL|ALBA BERLIN|Science City Jena|2027-01-03T17:00Z",
+      "BBL|BMA365 Bamberg Baskets|Veolia Towers Hamburg|2027-01-02T17:30Z",
+      "BBL|Basketball Löwen Braunschweig|EWE Baskets Oldenburg|2027-01-03T15:30Z",
+      "BBL|Basketball Löwen Braunschweig|Veolia Towers Hamburg|2026-12-30T17:30Z",
+      "BBL|EWE Baskets Oldenburg|RASTA Vechta|2026-12-30T19:00Z",
+      "BBL|FC Bayern Basketball|MHP RIESEN Ludwigsburg|2026-12-28T19:00Z",
+      "BBL|FC Bayern Basketball|VET-CONCEPT Gladiators Trier|2027-01-04T19:00Z",
+      "BBL|FC Bayern Basketball|ratiopharm ulm|2027-01-02T14:00Z",
+      "BBL|Fitness First Würzburg Baskets|Science City Jena|2026-12-29T19:00Z",
+      "BBL|Fitness First Würzburg Baskets|VET-CONCEPT Gladiators Trier|2027-01-02T17:30Z",
+      "BBL|MHP RIESEN Ludwigsburg|RASTA Vechta|2027-01-02T17:30Z",
+      "BBL|NINERS Chemnitz|SKYLINERS|2027-01-02T19:00Z",
+      "BBL|Phoenix Hagen|SYNTAINICS MBC|2027-01-03T14:00Z",
+      "BBL|Phoenix Hagen|Telekom Baskets Bonn|2026-12-30T19:00Z",
+      "BBL|ROSTOCK SEAWOLVES|Telekom Baskets Bonn|2027-01-02T19:00Z",
+      "BBL|SYNTAINICS MBC|VET-CONCEPT Gladiators Trier|2026-12-29T17:30Z",
+      "Basketball Champions League|ALBA BERLIN|FC Porto|2027-01-06T19:00Z",
+      "Basketball Champions League|BC Juventus Utena|Hapoel Maoz Daniel Holon|2027-01-06T19:00Z",
+      "Basketball Champions League|Cibona|Nanterre 92|2027-01-06T19:00Z",
+      "Basketball Champions League|Pallacanestro Reggiana|RASTA Vechta|2027-01-05T19:00Z",
+      "Basketball Champions League|UCAM Murcia|Windrose Giants Antwerp|2027-01-06T19:30Z"
+    ]
+  },
+  "recall": {
+    "captured": 0,
+    "eligible": 6,
+    "missed": 6,
+    "missed_keys": [
+      "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
+      "BBL|BMA365 Bamberg Baskets|Fitness First Würzburg Baskets|2026-12-27T17:00Z",
+      "BBL|EWE Baskets Oldenburg|Science City Jena|2026-12-27T15:30Z",
+      "Basketball Champions League|Igokea m:tel|Telekom Baskets Bonn|2027-01-05T19:00Z",
+      "Basketball Champions League|Itelyum Varese|Salon Vilpas|2027-01-05T17:30Z",
+      "Basketball Champions League|Legia Warszawa|Sabah BC|2027-01-05T19:00Z"
+    ],
+    "named_games": 6,
+    "observation_named": 6,
+    "outcome_only_named": 0,
+    "recall": 0.0,
+    "rows": 916,
+    "unattributed_urls": 850,
+    "unique_games": 856,
+    "unverifiable": 6,
+    "unverifiable_keys": [
+      "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
+      "BBL|BMA365 Bamberg Baskets|Fitness First Würzburg Baskets|2026-12-27T17:00Z",
+      "BBL|EWE Baskets Oldenburg|Science City Jena|2026-12-27T15:30Z",
+      "Basketball Champions League|Igokea m:tel|Telekom Baskets Bonn|2027-01-05T19:00Z",
+      "Basketball Champions League|Itelyum Varese|Salon Vilpas|2027-01-05T17:30Z",
+      "Basketball Champions League|Legia Warszawa|Sabah BC|2027-01-05T19:00Z"
+    ]
+  },
+  "run_id": "2026-12-27T13:23Z",
+  "source": {
+    "audit_rows": 0,
+    "candidates_rows": 916,
+    "fixtures_rows": 28
+  },
+  "trend": [
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 787,
+      "run_id": "2026-12-27T13:19Z",
+      "unique_games": 787
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 6,
+      "missed": 6,
+      "recall": 0.0,
+      "rows": 129,
+      "run_id": "2026-12-27T13:22Z",
+      "unique_games": 69
+    }
+  ],
+  "ts": "2026-12-27T13:23:22.163910+00:00"
+}
