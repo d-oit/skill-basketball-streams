@@ -75,9 +75,9 @@
     "observation_named": 6,
     "outcome_only_named": 27,
     "recall": 0.424,
-    "rows": 1764,
-    "unattributed_urls": 857,
-    "unique_games": 890,
+    "rows": 2580,
+    "unattributed_urls": 900,
+    "unique_games": 933,
     "unverifiable": 19,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
@@ -101,10 +101,10 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "",
+  "run_id": "2026-12-27T14:46Z",
   "source": {
     "audit_rows": 14,
-    "candidates_rows": 1764,
+    "candidates_rows": 2580,
     "fixtures_rows": 28
   },
   "trend": [
@@ -192,7 +192,41 @@
       "rows": 27,
       "run_id": "2026-12-27T13:40Z",
       "unique_games": 27
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 782,
+      "run_id": "2026-12-27T14:42Z",
+      "unique_games": 782
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 6,
+      "missed": 6,
+      "recall": 0.0,
+      "rows": 34,
+      "run_id": "2026-12-27T14:45Z",
+      "unique_games": 24
     }
   ],
-  "ts": "2026-12-27T13:40:40.917244+00:00"
+  "ts": "2026-12-27T14:46:36.532281+00:00"
 }
