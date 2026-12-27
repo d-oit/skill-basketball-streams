@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 0,
+    "inconclusive": 14,
     "judged": 0,
     "precision": null,
-    "rows": 0,
+    "rows": 14,
     "verified": 0,
     "wrong": 0
   },
@@ -47,38 +47,64 @@
     ]
   },
   "recall": {
-    "captured": 0,
-    "eligible": 6,
-    "missed": 6,
+    "captured": 14,
+    "eligible": 33,
+    "missed": 19,
     "missed_keys": [
       "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
       "BBL|BMA365 Bamberg Baskets|Fitness First Würzburg Baskets|2026-12-27T17:00Z",
       "BBL|EWE Baskets Oldenburg|Science City Jena|2026-12-27T15:30Z",
       "Basketball Champions League|Igokea m:tel|Telekom Baskets Bonn|2027-01-05T19:00Z",
       "Basketball Champions League|Itelyum Varese|Salon Vilpas|2027-01-05T17:30Z",
-      "Basketball Champions League|Legia Warszawa|Sabah BC|2027-01-05T19:00Z"
+      "Basketball Champions League|Legia Warszawa|Sabah BC|2027-01-05T19:00Z",
+      "ENBL|Alkar Sinj|CSO VOLUNTARI|2027-02-02T17:00Z",
+      "ENBL|Anwil Wloclawek|Fyllingen Lions|2027-02-03T17:30Z",
+      "ENBL|Anwil Wloclawek|TalTech/ALEXELA|2027-01-27T16:30Z",
+      "ENBL|BC CIU|Bristol Flyers|2027-02-03T14:30Z",
+      "ENBL|BC CIU|Tindastoll|2027-01-19T19:15Z",
+      "ENBL|BC Dubrava|BC Hipocredit|2027-01-27T18:00Z",
+      "ENBL|BC Dubrava|Pully Lausanne Foxes|2027-02-03T19:00Z",
+      "ENBL|BC Hipocredit|Hefte Helfen Bulls Kapfenberg|2027-01-20T16:50Z",
+      "ENBL|Bristol Flyers|Pully Lausanne Foxes|2027-01-26T19:00Z",
+      "ENBL|CSO VOLUNTARI|HKK Zrinjski 1992|2027-01-27T19:15Z",
+      "ENBL|Donar Groningen|HKK Zrinjski 1992|2027-02-03T18:30Z",
+      "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
+      "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ],
-    "named_games": 6,
+    "named_games": 33,
     "observation_named": 6,
-    "outcome_only_named": 0,
-    "recall": 0.0,
-    "rows": 1737,
-    "unattributed_urls": 884,
+    "outcome_only_named": 27,
+    "recall": 0.424,
+    "rows": 1764,
+    "unattributed_urls": 857,
     "unique_games": 890,
-    "unverifiable": 6,
+    "unverifiable": 19,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
       "BBL|BMA365 Bamberg Baskets|Fitness First Würzburg Baskets|2026-12-27T17:00Z",
       "BBL|EWE Baskets Oldenburg|Science City Jena|2026-12-27T15:30Z",
       "Basketball Champions League|Igokea m:tel|Telekom Baskets Bonn|2027-01-05T19:00Z",
       "Basketball Champions League|Itelyum Varese|Salon Vilpas|2027-01-05T17:30Z",
-      "Basketball Champions League|Legia Warszawa|Sabah BC|2027-01-05T19:00Z"
+      "Basketball Champions League|Legia Warszawa|Sabah BC|2027-01-05T19:00Z",
+      "ENBL|Alkar Sinj|CSO VOLUNTARI|2027-02-02T17:00Z",
+      "ENBL|Anwil Wloclawek|Fyllingen Lions|2027-02-03T17:30Z",
+      "ENBL|Anwil Wloclawek|TalTech/ALEXELA|2027-01-27T16:30Z",
+      "ENBL|BC CIU|Bristol Flyers|2027-02-03T14:30Z",
+      "ENBL|BC CIU|Tindastoll|2027-01-19T19:15Z",
+      "ENBL|BC Dubrava|BC Hipocredit|2027-01-27T18:00Z",
+      "ENBL|BC Dubrava|Pully Lausanne Foxes|2027-02-03T19:00Z",
+      "ENBL|BC Hipocredit|Hefte Helfen Bulls Kapfenberg|2027-01-20T16:50Z",
+      "ENBL|Bristol Flyers|Pully Lausanne Foxes|2027-01-26T19:00Z",
+      "ENBL|CSO VOLUNTARI|HKK Zrinjski 1992|2027-01-27T19:15Z",
+      "ENBL|Donar Groningen|HKK Zrinjski 1992|2027-02-03T18:30Z",
+      "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
+      "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "2026-12-27T13:30Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 0,
-    "candidates_rows": 1737,
+    "audit_rows": 14,
+    "candidates_rows": 1764,
     "fixtures_rows": 28
   },
   "trend": [
@@ -149,7 +175,24 @@
       "rows": 34,
       "run_id": "2026-12-27T13:29Z",
       "unique_games": 34
+    },
+    {
+      "audit": {
+        "inconclusive": 14,
+        "judged": 0,
+        "precision": null,
+        "rows": 14,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 27,
+      "run_id": "2026-12-27T13:40Z",
+      "unique_games": 27
     }
   ],
-  "ts": "2026-12-27T13:30:17.810524+00:00"
+  "ts": "2026-12-27T13:40:40.917244+00:00"
 }
