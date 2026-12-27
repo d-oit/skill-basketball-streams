@@ -16,6 +16,7 @@ import hashlib
 import re
 import subprocess
 import sys
+import urllib.error
 from pathlib import Path
 
 import pytest
@@ -27,6 +28,7 @@ from scripts.install_harness import (
     PINNED_VERSION,
     InstallError,
     binary_at,
+    download,
     install,
     installer_url,
     reported_version,
@@ -264,3 +266,71 @@ class TestTheDocumentedPathIsTheOneCiRuns:
     def test_the_documents_name_the_pinned_version(self):
         for document in DOCUMENTS:
             assert PINNED_VERSION in document.read_text(encoding="utf-8")
+
+
+class TestTransientDownloadFailures:
+    """HTTP 503 from raw.githubusercontent.com must not fail the verify gate."""
+
+    class _Response:
+        def __init__(self, body: bytes):
+            self.body = body
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            return self.body
+
+    def _fail_then_succeed(self, monkeypatch, failures: list[Exception]):
+        calls: list[str] = []
+        sleeps: list[float] = []
+
+        def fake_urlopen(url, timeout=None):
+            calls.append(url)
+            if failures:
+                raise failures.pop(0)
+            return self._Response(b"#!/bin/sh\n")
+
+        monkeypatch.setattr(install_harness.urllib.request, "urlopen", fake_urlopen)
+        monkeypatch.setattr(install_harness.time, "sleep", sleeps.append)
+        return calls, sleeps
+
+    def test_a_503_is_retried_until_the_download_succeeds(self, tmp_path, monkeypatch):
+        url = "https://example.invalid/install.sh"
+        calls, sleeps = self._fail_then_succeed(
+            monkeypatch,
+            [
+                urllib.error.HTTPError(url, 503, "Backend.max_conn reached", None, None),
+                urllib.error.HTTPError(url, 503, "Backend.max_conn reached", None, None),
+            ],
+        )
+        dest = tmp_path / "install.sh"
+        assert download(url, dest) == dest
+        assert dest.read_bytes() == b"#!/bin/sh\n"
+        assert len(calls) == 3
+        assert sleeps == [1.0, 2.0]
+
+    def test_a_missing_url_fails_at_once(self, tmp_path, monkeypatch):
+        url = "https://example.invalid/install.sh"
+        calls, sleeps = self._fail_then_succeed(
+            monkeypatch,
+            [urllib.error.HTTPError(url, 404, "Not Found", None, None)],
+        )
+        with pytest.raises(InstallError) as excinfo:
+            download(url, tmp_path / "install.sh")
+        assert len(calls) == 1
+        assert sleeps == []
+        assert "404" in str(excinfo.value)
+
+    def test_every_failed_attempt_is_reported(self, tmp_path, monkeypatch):
+        url = "https://example.invalid/install.sh"
+        failure = urllib.error.URLError("connection reset")
+        calls, sleeps = self._fail_then_succeed(monkeypatch, [failure] * 10)
+        with pytest.raises(InstallError) as excinfo:
+            download(url, tmp_path / "install.sh")
+        assert len(calls) == 4
+        assert sleeps == [1.0, 2.0, 3.0]
+        assert "connection reset" in str(excinfo.value)

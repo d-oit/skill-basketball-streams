@@ -2,6 +2,22 @@
 
 ### Added
 
+- **`Run the skill` names the command it was running when it gets SIGTERM.**
+  Run 51870260227 (2026-12-26) ended with exit 143 and GitHub said only
+  "Process completed with exit code 143": the transcript was empty, and nothing
+  in the log named which of the step's commands was interrupted. Every command
+  in the step now logs its stage name before it starts, and a `TERM`/`INT` trap
+  prints a `::warning::` annotation with the stage and the command bash was
+  running (`$BASH_COMMAND`). The trap also appends a warning block to the job
+  summary itself, because a cancelled job skips the later `if: always()` steps.
+  The agent run's exit code (124 timeout, 143 SIGTERM, other) and elapsed time
+  are logged, and that code still becomes the step's exit code, so
+  `continue-on-error` behavior is unchanged. The final Job summary step warns
+  when `steps.skill.outcome` is not `success` or candidate extraction failed,
+  and names the last stage started from `.tmp/skill-stage.txt`.
+  `tests/test_agent_run_transcript.py` pins the stages, the trap, the exit code
+  and the summary warning.
+
 - **Sporteurope.TV's Zugang "Nur gratis" + Sportart "Basketball" selection is now part of discovery.** The `/livestreams` filters are client-side only, so the direct-list rung reproduces them from the public `next-livestreams` API (`profile.sport_type.slug == "basketball"`, empty `monetizations`), builds `https://sporteurope.tv/<profile.slug>/<event.slug>` links, and the Phase 0 evidence pre-read places the next-10-day selection under `sporteurope` in `.tmp/phase0-evidence.json` for the daily agent. ProB remains excluded by calendar policy; NBBL/JBBL and valid free Regionalliga rows are discoverable.
 - **Read-only audit for similar existing calendar entries.**
   `scripts/audit_calendar.py` reads a `calendar_io list` export or calls the
@@ -43,6 +59,8 @@
   references are left alone because they are not upstream code that can move.
 
 ### Fixed
+
+- **The harness installer retries a transient download failure.** `do-harness verify` failed twice when `raw.githubusercontent.com` answered HTTP 503 `Backend.max_conn reached` while fetching the pinned `install.sh` (PR #143 run 51926252067 and main run 52083512365). `download()` in `scripts/install_harness.py` now retries HTTP 429/5xx and connection errors up to four attempts with short backoff, while a missing URL still fails at once; the pinned commit and SHA-256 check are unchanged.
 
 - **A silent or stalled agent run is detected in 3 minutes and retried with the fallback model.** GitHub run 51958503317 spent 40 minutes with a zero-byte transcript and then failed at candidate extraction. Root cause: the free OpenCode Zen stream (`opencode/deepseek-v4.1-flash-free`) intermittently accepts a request and never sends a first token — `opencode run --format json` writes nothing, debug logs stop at `llm runtime selected`, and it never exits. Reproduced locally with the exact CI invocation, with a short prompt, and both with and without `--port`; it is intermittent per request, so the PONG probe can pass and the full run still stall. `scripts/agent_guard.py` now owns `.tmp/transcript.json`: it kills an attempt after 180 s without stdout (or when the 40-minute budget ends), retries once with the fallback model (`FALLBACK_MODEL`, `opencode/big-pickle`), gives each attempt a fresh transcript so failed output never mixes with a successful retry, and exits 1 early if both fail. The outer `timeout` remains as a hard backstop. Offline tests cover silent, mid-stream stall, empty-exit, non-zero-exit, same-model retry and total-budget cases with a stub CLI.
 
