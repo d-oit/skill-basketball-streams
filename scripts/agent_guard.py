@@ -22,10 +22,16 @@ Exit codes:
     0  an attempt wrote output and exited 0
     1  no attempt succeeded
     2  usage error (bad flags, no command, or no `{model}` placeholder)
+
+Structured telemetry (issue #148): `--telemetry-out PATH` writes a JSON
+document recording every attempt — model, elapsed time, bytes written, failure
+reason, cancellation source — so a cancelled or timed-out run is
+distinguishable from a valid zero-candidate run in the job summary.
 """
 from __future__ import annotations
 
 import argparse
+import json
 import os
 import queue
 import signal
@@ -33,6 +39,7 @@ import subprocess
 import sys
 import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import NamedTuple
 
@@ -44,6 +51,26 @@ class _Attempt(NamedTuple):
     reason: str
     nbytes: int
     elapsed: float
+    model: str = ""
+    outcome: str = ""
+
+
+def _classify_outcome(reason: str, nbytes: int) -> str:
+    """Map a failure reason to a stable terminal outcome code (issue #148)."""
+    if not reason:
+        return "SUCCESS"
+    lower = reason.lower()
+    if "timed out" in lower or "budget" in lower:
+        return "FAILED_TIMEOUT"
+    if "silent" in lower or "stalled" in lower:
+        return "FAILED_STALL"
+    if "could not start" in lower:
+        return "FAILED_START"
+    if "no output" in lower:
+        return "FAILED_NO_OUTPUT"
+    if "exited" in lower:
+        return "FAILED_EXIT"
+    return "FAILED_UNKNOWN"
 
 
 def _signal_group(proc: subprocess.Popen, graceful: bool) -> None:
@@ -207,6 +234,11 @@ def build_parser() -> argparse.ArgumentParser:
         default="",
         help="model id for one retry after a failure or stall (empty: no retry)",
     )
+    parser.add_argument(
+        "--telemetry-out",
+        default="",
+        help="write structured attempt telemetry JSON here (issue #148)",
+    )
     parser.add_argument("command", nargs=argparse.REMAINDER, help="command after `--`")
     return parser
 
@@ -240,9 +272,37 @@ def main(argv: list[str] | None = None) -> int:
     deadline = time.monotonic() + args.max_seconds
     last_reason = "no attempt succeeded"
     ran = 0
+    telemetry_attempts: list[dict] = []
+    started_at = datetime.now(timezone.utc).isoformat()
+    final_outcome = "FAILED_UNKNOWN"
+
+    def _write_telemetry() -> None:
+        if not args.telemetry_out:
+            return
+        payload = {
+            "started_at": started_at,
+            "finished_at": datetime.now(timezone.utc).isoformat(),
+            "outcome": final_outcome,
+            "max_seconds": args.max_seconds,
+            "stall_seconds": args.stall_seconds,
+            "attempts": telemetry_attempts,
+        }
+        target = Path(args.telemetry_out)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+
     for number, model in enumerate(attempts, 1):
         if time.monotonic() >= deadline:
             last_reason = f"total budget of {args.max_seconds:.1f}s exhausted"
+            telemetry_attempts.append({
+                "attempt": number,
+                "model": model,
+                "outcome": "FAILED_BUDGET_EXHAUSTED",
+                "reason": last_reason,
+                "elapsed_seconds": 0.0,
+                "bytes": 0,
+            })
+            final_outcome = "FAILED_BUDGET_EXHAUSTED"
             break
         if number > 1:
             previous = attempts[number - 2]
@@ -258,13 +318,24 @@ def main(argv: list[str] | None = None) -> int:
         attempt = _run_attempt(
             cmd, transcript, args.stall_seconds, deadline, args.kill_grace
         )
+        outcome = "SUCCESS" if attempt.ok else _classify_outcome(attempt.reason, attempt.nbytes)
+        telemetry_attempts.append({
+            "attempt": number,
+            "model": model,
+            "outcome": outcome,
+            "reason": attempt.reason,
+            "elapsed_seconds": round(attempt.elapsed, 1),
+            "bytes": attempt.nbytes,
+        })
         if attempt.ok:
+            final_outcome = "SUCCESS"
             print(
                 f"OK: agent_guard: model={model} wrote {attempt.nbytes} bytes "
                 f"in {attempt.elapsed:.1f}s -> {transcript}",
                 file=sys.stderr,
                 flush=True,
             )
+            _write_telemetry()
             return 0
         last_reason = attempt.reason
         print(
@@ -274,11 +345,15 @@ def main(argv: list[str] | None = None) -> int:
             flush=True,
         )
 
+    final_outcome = (
+        telemetry_attempts[-1]["outcome"] if telemetry_attempts else "FAILED_NO_ATTEMPTS"
+    )
     print(
         f"FAIL: agent_guard: {ran} attempt(s) failed; last: {last_reason}",
         file=sys.stderr,
         flush=True,
     )
+    _write_telemetry()
     return 1
 
 
