@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 136,
+    "inconclusive": 151,
     "judged": 0,
     "precision": null,
-    "rows": 136,
+    "rows": 151,
     "verified": 0,
     "wrong": 0
   },
@@ -75,9 +75,9 @@
     "observation_named": 9,
     "outcome_only_named": 13,
     "recall": 0.0,
-    "rows": 8900,
-    "unattributed_urls": 1314,
-    "unique_games": 1390,
+    "rows": 9885,
+    "unattributed_urls": 1362,
+    "unique_games": 1438,
     "unverifiable": 22,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
@@ -104,81 +104,13 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "2026-12-28T19:22Z",
+  "run_id": "2026-12-28T22:55Z",
   "source": {
-    "audit_rows": 136,
-    "candidates_rows": 8900,
+    "audit_rows": 151,
+    "candidates_rows": 9885,
     "fixtures_rows": 28
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 15,
-        "judged": 0,
-        "precision": null,
-        "rows": 15,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-28T16:01Z",
-      "unique_games": 0
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 859,
-      "run_id": "2026-12-28T16:28Z",
-      "unique_games": 859
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 2,
-      "missed": 2,
-      "recall": 0.0,
-      "rows": 15,
-      "run_id": "2026-12-28T16:34Z",
-      "unique_games": 11
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 49,
-      "run_id": "2026-12-28T16:54Z",
-      "unique_games": 49
-    },
     {
       "audit": {
         "inconclusive": 18,
@@ -317,6 +249,57 @@
     },
     {
       "audit": {
+        "inconclusive": 15,
+        "judged": 0,
+        "precision": null,
+        "rows": 15,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-28T19:32Z",
+      "unique_games": 0
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 861,
+      "run_id": "2026-12-28T22:51Z",
+      "unique_games": 861
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 4,
+      "missed": 4,
+      "recall": 0.0,
+      "rows": 28,
+      "run_id": "2026-12-28T22:54Z",
+      "unique_games": 22
+    },
+    {
+      "audit": {
         "inconclusive": 0,
         "judged": 0,
         "precision": null,
@@ -348,7 +331,24 @@
       "rows": 14,
       "run_id": "league-watch-2026-12-28T00:05Z",
       "unique_games": 14
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 96,
+      "run_id": "league-watch-2026-12-28T22:49Z",
+      "unique_games": 96
     }
   ],
-  "ts": "2026-12-28T19:22:20.281084+00:00"
+  "ts": "2026-12-28T22:55:24.127059+00:00"
 }
