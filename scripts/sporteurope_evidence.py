@@ -12,9 +12,12 @@ This module turns that discovery into compact evidence for the existing
 `runtime-daily` planner. It never writes a calendar event and it never calls
 the site's paid endpoints. Each selected URL is rendered by the pinned Scrim
 binary inside `scripts/scrim_sandbox.py`; a page is accepted only when its
-visible title names the event and the page carries Basketball plus a media
-marker (Video-Livestream, `<video>`, `.m3u8`, `.mpd` or schema.org `VideoObject`). Scrim does not play media, so this
-evidence is explicitly *not* stream proof.
+visible title names the event, the page carries Basketball plus a media
+marker (Video-Livestream, `<video>`, `.m3u8`, `.mpd` or schema.org
+`VideoObject`), and the main asset says `UPCOMING` or `LIVE` at the same start
+instant as the API row. Scrim does not play media, so this evidence is
+explicitly *not* playback proof, but it is enough to mark a Sporteurope
+candidate `VERIFIED` rather than `[UNVERIFIED]`.
 
 Two modes:
 
@@ -53,8 +56,10 @@ from pathlib import Path
 
 try:
     from scrim_sandbox import fetch_many
+    from team_tokens import split_teams, text_names_all
 except ImportError:  # imported as a package module
     from scripts.scrim_sandbox import fetch_many  # type: ignore
+    from scripts.team_tokens import split_teams, text_names_all  # type: ignore
 
 API_ROOT = "https://api.sporteurope.tv/api/web/public/next-livestreams"
 LISTING_URL = "https://sporteurope.tv/livestreams"
@@ -229,8 +234,9 @@ def build_verification_payload(
         "failures": failures,
         "note": (
             "Scrim-rendered verification of the Sporteurope free-Basketball "
-            "selection; each game names the event and carries Basketball plus a "
-            "media marker, not proof that media playback succeeds."
+            "selection; each game names the event, carries Basketball plus a "
+            "media marker, and shows UPCOMING/LIVE at the API start, not proof "
+            "that media playback succeeds."
         ),
     }
 
@@ -263,6 +269,37 @@ def update_evidence(
     return evidence
 
 
+def _title_names_event(expected_title: object, actual_title: object) -> bool:
+    """Does the rendered title name the exact event, allowing club suffixes?
+
+    The API occasionally shortens a club name (`Hertener Löwen e.`) while the
+    page spells it out (`Hertener Löwen e. V.`). Substring matching would drop
+    that valid page, so fall back to the same token-aware team comparison used
+    everywhere else. Both sides still have to name the clubs; a generic or
+    unrelated title does not pass.
+    """
+    expected = normalize(str(expected_title or ""))
+    actual = normalize(str(actual_title or ""))
+    if expected and expected in actual:
+        return True
+    return text_names_all(actual_title, split_teams(expected_title))
+
+
+def _same_instant(left: object, right: object) -> bool:
+    """Compare a page's ISO timestamp with the API's start instant."""
+    def parsed(value: object) -> dt.datetime | None:
+        try:
+            moment = dt.datetime.fromisoformat(str(value or "").replace("Z", "+00:00"))
+        except ValueError:
+            return None
+        return moment if moment.tzinfo else moment.replace(tzinfo=dt.timezone.utc)
+
+    one, two = parsed(left), parsed(right)
+    if one is None or two is None:
+        return False
+    return abs((one - two).total_seconds()) <= 60
+
+
 def verify_events(
     events: list[dict],
     *,
@@ -283,8 +320,8 @@ def verify_events(
     failures: list[dict] = []
     for event in events:
         row = by_url.get(event["url"])
-        expected = normalize(TITLE_SUFFIX_RE.sub("", event["title"]))
-        actual = normalize(row.title if row else "")
+        expected = TITLE_SUFFIX_RE.sub("", str(event.get("title") or ""))
+        actual = row.title if row else ""
         missing: list[str] = []
         if row is None:
             missing.append("no Scrim result")
@@ -295,12 +332,18 @@ def verify_events(
                 missing.append("navigation failed")
             if not expected:
                 missing.append("expected title is empty")
-            elif expected not in actual:
+            elif not _title_names_event(expected, actual):
                 missing.append("visible title does not name the event")
             if not row.basketball_marker:
                 missing.append("Basketball marker missing")
             if not row.stream_marker:
                 missing.append("media marker missing (Video-Livestream, <video>, .m3u8, .mpd or VideoObject)")
+            status = str(getattr(row, "event_status", "") or "").strip().upper()
+            if status not in {"UPCOMING", "LIVE"}:
+                missing.append("event page does not show UPCOMING or LIVE")
+            page_start = str(getattr(row, "event_start", "") or "").strip()
+            if not _same_instant(page_start, event.get("start") or event.get("scheduled_start")):
+                missing.append("event page start does not match the API start")
         if missing:
             failures.append(
                 {
@@ -315,6 +358,8 @@ def verify_events(
             {
                 **event,
                 "page_title": row.title,
+                "page_start": page_start,
+                "page_status": status.lower(),
                 "page_verified": True,
                 "basketball_marker": True,
                 "video_livestream_marker": True,
@@ -348,7 +393,8 @@ def build_payload(
         "failures": failures,
         "note": (
             "Scrim-rendered discovery evidence; it confirms the event page, its "
-            "Basketball label and a Video-Livestream/VideoObject marker, not a "
+            "Basketball label, a Video-Livestream/VideoObject marker, and the "
+            "main asset's UPCOMING/LIVE status at the API start, not a "
             "playable media stream."
         ),
     }

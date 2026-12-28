@@ -27,9 +27,12 @@ access claims, no stream URLs are invented.
 
 For YouTube videos on approved channels, free access is grounded in the
 platform itself (YouTube is free, no paywall) and the channel's approved
-status. The candidate state is UNVERIFIED — the planner's eligibility gate
-(`scripts/upsert_events.py`) still applies in full, including duplicate
-detection, time-window validation, and future-timestamp checks.
+status, so those candidates stay UNVERIFIED and rely on the planner's
+eligibility gate (`scripts/upsert_events.py`) for duplicate detection,
+time-window validation, and future-timestamp checks. A Sporteurope row is
+different: the official `Nur Gratis` + `Basketball` listing, the Scrim-rendered
+event page, its exact start, and its rendered `UPCOMING`/`LIVE` status together
+confirm free access and the live stream, so that candidate is VERIFIED.
 
 Usage:
     python3 scripts/extract_from_evidence.py --evidence .tmp/phase0-evidence.json --out .tmp/candidates-deterministic.json
@@ -369,17 +372,23 @@ def extract_from_evidence(
         verified_at = verification.get("verified_at") or recorded_at
 
         # Scrim is the free-access/page evidence for this row. A raw API row
-        # without it is not a candidate, no matter what the filter said.
+        # without it is not a candidate, no matter what the filter said. The
+        # page must also declare the exact event as UPCOMING or LIVE: a
+        # rendered page alone does not prove the broadcast is still ahead.
+        page_status = str(game.get("page_status") or "").strip().lower()
         if not (
             game.get("page_verified") is True
             and game.get("basketball_marker") is True
             and game.get("video_livestream_marker") is True
+            and page_status in {"upcoming", "live"}
         ):
             rejected.append({
                 "reason_code": REASON_SPORTEUROPE_UNVERIFIED,
                 "reason": (
-                    "Sporteurope row has no Scrim page verification "
-                    "(page_verified/basketball_marker/video_livestream_marker)"
+                    "Sporteurope row has no Scrim page verification for an "
+                    "UPCOMING/LIVE event "
+                    "(page_verified/basketball_marker/video_livestream_marker/"
+                    "page_status)"
                 ),
                 "url": url,
                 "title": title,
@@ -473,7 +482,7 @@ def extract_from_evidence(
             "competition": api_league,
             "teams": teams,
             "start": start,
-            "state": "UNVERIFIED",
+            "state": "VERIFIED",
             "summary": f"{league}: {' vs '.join(teams)}",
             "game_key": game_key,
             "directLink": url,
@@ -488,13 +497,16 @@ def extract_from_evidence(
                 f"is_live_now={is_live_now}. Free access grounded in the "
                 f"Sporteurope 'Nur gratis' filter; Scrim verified the event page "
                 f"at {verified_at} with page_title="
-                f"{game.get('page_title', '')!r}, Basketball and media markers. "
+                f"{game.get('page_title', '')!r}, Basketball and media markers, "
+                f"and page_status={page_status!r} for the exact start. "
                 f"Listing: {game.get('listingReference') or 'https://sporteurope.tv/livestreams'}."
             ),
             "evidence": {"free_confirmed": True, "live_confirmed": True},
-            # Machine-readable Scrim marker, not prose: upsert_events requires
-            # this plus a sporteurope.tv sourceReference for any ProB candidate.
+            # Machine-readable Scrim markers, not prose: upsert_events requires
+            # page_verified plus a sporteurope.tv sourceReference for any ProB
+            # candidate, and page_status proves the exact event is still ahead.
             "page_verified": True,
+            "page_status": page_status,
             "extraction_source": "deterministic_phase0",
         })
         if is_live_now:

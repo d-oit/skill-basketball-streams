@@ -2,6 +2,12 @@
 
 _No unreleased changes yet._
 
+## [1.17.1] - 2026-12-28
+
+### Fixed
+
+- **Sporteurope rows are `VERIFIED` only after the rendered page shows the exact event as `UPCOMING` or `LIVE`.** The deterministic extractor hardcoded `state: UNVERIFIED`, so a game that had already passed the official `Nur Gratis` + `Basketball` selection and Scrim page verification still appeared as `[UNVERIFIED]` with the Banana colour. The Scrim sandbox now reads the main `asset-meta` status and start instant, `sporteurope_evidence.py` requires both to match the API row, and `extract_from_evidence.py` marks the row `VERIFIED`. A sidebar `UPCOMING` card for another game cannot satisfy the check, and a page whose main badge is `HIGHLIGHTS` or `REPLAY` is rejected. The visible-title check also accepts API abbreviations such as `Hertener Löwen e.` against the page's `Hertener Löwen e. V.` via the shared token comparison. Verified locally on 2026-12-28: all 14 Sporteurope calendar links rendered with `UPCOMING` and matching starts; 14/14 became `VERIFIED`.
+
 ## [1.17.0] - 2026-12-28
 
 ### Added

@@ -21,7 +21,7 @@ the same checks.
 - No mention of paywall, subscription, or payment
 - No keywords: "Abo", "kostenpflichtig", "pay-per-view", "subscription"
 - Sporteurope.TV NBBL/JBBL games are covered by the current 2025/26–2026/27 no-paywall agreement
-- A Sporteurope.TV ProB game is listed by the official `Nur Gratis` + `Basketball` selection and its page passes the Scrim verification (visible title + Basketball + media marker) for that exact game
+- A Sporteurope.TV ProB game is listed by the official `Nur Gratis` + `Basketball` selection and its page passes the Scrim verification (visible title + Basketball + media marker + `UPCOMING`/`LIVE` status at the API start) for that exact game
 - Sky Sport: an official Sky Sport page, article or stream listing states that this exact game is free (`kostenlos`, `kostenloser Stream`, `ohne Abo`, `free`) with matching teams and date
 
 **Fail criteria**:
@@ -73,6 +73,7 @@ listing:
 - For YouTube: `liveBroadcastContent` is `live`/`upcoming`, an active "LIVE"
   badge, or an upcoming live broadcast listed on the page
 - Scheduled future event with live stream planned
+- Sporteurope.TV: the event page's main asset badge says `UPCOMING` (or `LIVE`) and its header start matches the API start; a page that only carries a sidebar card for another upcoming game does not pass
 
 **Fail criteria**:
 - Contains: "highlights", "replay", "zusammenfassung", "on demand", "wiederholung"
@@ -161,6 +162,7 @@ quarantine cadence.
 - YouTube pages contain "Live" or "LIVE" text
 - For `/live` URLs: page shows live or upcoming live stream
 - For approved channels: scheduled live stream is listed
+- Sporteurope.TV: the rendered event page's own `asset-meta` block shows `UPCOMING`/`LIVE` and the same start instant as the API row; that page status is the Check 7 evidence
 
 **Fail criteria**:
 - Page is just a channel homepage with no live content

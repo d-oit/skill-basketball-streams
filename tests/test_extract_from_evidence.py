@@ -40,6 +40,7 @@ def _evidence(channels: list[dict], sporteurope_games: list[dict] | None = None)
         row.setdefault("page_verified", True)
         row.setdefault("basketball_marker", True)
         row.setdefault("video_livestream_marker", True)
+        row.setdefault("page_status", "upcoming")
         row.setdefault("page_title", f"{row.get('title', '')} live")
         row.setdefault("sourceReference", row.get("url", ""))
         row.setdefault("listingReference", "https://sporteurope.tv/livestreams")
@@ -193,10 +194,29 @@ class TestValidCandidateExtraction:
         result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
         assert len(result["candidates"]) == 1
         assert result["candidates"][0]["league"] == "Sporteurope"
+        assert result["candidates"][0]["state"] == "VERIFIED"
+        assert result["candidates"][0]["page_status"] == "upcoming"
         assert (
             result["candidates"][0]["sourceReference"]
             == "https://sporteurope.tv/livestream/12345"
         )
+
+    def test_sporteurope_page_without_upcoming_status_is_rejected(self):
+        evidence = _evidence(
+            [],
+            sporteurope_games=[
+                {
+                    "url": "https://sporteurope.tv/livestream/12345",
+                    "title": "NBBL Team A vs Team B",
+                    "scheduled_start": "2026-11-13T18:00:00+00:00",
+                    "is_live_now": False,
+                    "page_status": "",
+                },
+            ],
+        )
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert result["candidates"] == []
+        assert result["rejected"][0]["reason_code"] == REASON_SPORTEUROPE_UNVERIFIED
 
 
 class TestSporteuropeLeaguePolicy:
