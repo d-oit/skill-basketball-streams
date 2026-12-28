@@ -214,8 +214,9 @@ The workflow's complete query set is in `config/youtube-live-queries.json`.
 The DBBL queries are not optional decoration: `@dbblbasketball` and
 `@dynbasketball` are approved, and no other query can surface them. A source
 with no query that reaches it is a source the runtime never sees.
-ProB is excluded from search and calendar eligibility because it is not free of
-charge under this calendar's access policy. Regionalliga and other unlisted
+ProB is not a YouTube search target and no query asks for it; a ProB game is
+eligible only through the official Sporteurope `Nur Gratis` + `Basketball`
+selection and Scrim page verification. Regionalliga and other unlisted
 league streams remain discovery leads and need current, event-specific
 free-access evidence before promotion.
 

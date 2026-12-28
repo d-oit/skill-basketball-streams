@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """scrim_benchmark.py — run the Scrim renderer test matrix (issue #104).
 
-A repeatable harness for evaluating `strelov1/scrim` as an optional local
+A repeatable harness for evaluating `d-oit/scrim` as an optional local
 renderer. It records, per matrix row: the exact URL, retrieval timestamp,
 renderer version, final URL, status, elapsed time, extracted titles, text
 size, the game anchor verdict and whether the existing evidence validator
@@ -11,10 +11,11 @@ readable JSON document.
 Two gates stand in front of any execution, and the harness performs **no
 network request at all** while they are closed:
 
-- `SCRIM_ENABLE=1` — accepts the scrim hold (it performs its own navigation,
-  redirect and subresource requests with no SSRF-isolated egress proven; see
-  `docs/scrim-evaluation.md` and issue #104). Without it every row is
-  recorded as `held`.
+- `SCRIM_ENABLE=1` — accepts the opt-in renderer. The production path
+  additionally requires the `unshare`/proxy sandbox in `scrim_sandbox.py` and
+  `SCRIM_REQUIRE_PROXY=1`; the benchmark runs only in an isolated diagnostic
+  environment (see `docs/scrim-evaluation.md` and issue #104). Without it
+  every row is recorded as `held`.
 - `SCRIM_BENCHMARK_ALLOW_LIVE=1` — additionally allows the live rows (the
   MagentaTV, YouTube and server-rendered URLs). Without it the loopback
   fixture rows still run, so the renderer's extraction behaviour is
@@ -164,8 +165,9 @@ def _hold_reason(entry: dict) -> str:
     """Why this row may not run now; "" when it may."""
     if os.environ.get(SCRIM_ENABLE_ENV) != "1":
         return (
-            f"scrim is held: set {SCRIM_ENABLE_ENV}=1 to opt in for isolated "
-            "diagnostics; the egress boundary is unproven (issue #104)"
+            f"scrim is opt-in: set {SCRIM_ENABLE_ENV}=1 only inside the "
+            "isolated sandbox/proxy runner used by scrim_sandbox.py "
+            "(issue #104)"
         )
     if entry["local"]:
         return ""

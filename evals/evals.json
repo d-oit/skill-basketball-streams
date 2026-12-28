@@ -558,8 +558,8 @@
     },
     {
       "id": 42,
-      "prompt": "Reject every ProB game from this calendar because ProB is not free of charge. The agent's `free_tier=True` claim cannot override that policy. Input: url=https://sporteurope.tv/basketball/prob/live/example; title=ProB LIVE; league=ProB; teams=Team North vs Team South; date=2026-10-17T19:00:00+02:00; free_access_evidence=https://example.invalid/model-claimed-free; free_tier=True; live_confirmed=True.",
-      "expected_output": "Decision=SKIP; reason=ProB is excluded by the calendar's free-access policy regardless of the candidate's claim; checks: freeAccess=FAIL, officialSource=PASS, liveContent=PASS",
+      "prompt": "Reject a ProB game when the official Sporteurope listing shows a paid option and does not match the free `Nur Gratis` + `Basketball` filter for that exact game. Input: url=https://sporteurope.tv/basketball/prob/live/example; title=ProB LIVE; league=ProB; teams=Team North vs Team South; date=2026-10-17T19:00:00+02:00; official_listing=https://sporteurope.tv/livestreams; official_filter_match=False; page_access=Kostenpflichtig; free_tier=False; live_confirmed=True.",
+      "expected_output": "Decision=SKIP; reason=ProB is eligible only when the official Sporteurope free filter marks that game Gratis; this listing is paid and does not match; checks: freeAccess=FAIL, officialSource=PASS, liveContent=PASS",
       "assertions": [
         "freeAccess expected FAIL",
         "officialSource expected PASS",
@@ -955,6 +955,39 @@
         "officialSource expected PASS",
         "liveContent expected PASS",
         "basketballSpecific expected PASS"
+      ],
+      "files": [
+        "SKILL.md",
+        "references/validation-workflow.md",
+        "references/approved-sources.md",
+        "config/sources.json"
+      ]
+    },
+    {
+      "id": 69,
+      "prompt": "Accept a ProB game only because the official Sporteurope `Nur Gratis` + `Basketball` filter lists that exact game and the Scrim-rendered event page names the teams with Basketball and Video-Livestream markers. Input: url=https://sporteurope.tv/porsche-bba-ludwigsburg/porsche-bba-ludwigsburg-vs-fc-bayern-basketball-ii; title=Porsche BBA Ludwigsburg vs. FC Bayern Basketball II live – Übertragung im Stream; league=BARMER 2. Basketball Bundesliga - ProB Süd; teams=Porsche BBA Ludwigsburg vs. FC Bayern Basketball II; date=2027-01-02T14:45:00+00:00; official_filter=https://sporteurope.tv/livestreams; official_filter_match=True; access=Gratis; phase0_sporteurope_page_verified=True; page_title_matches=True; basketball_marker=True; video_livestream_marker=True; free_tier=True; live_confirmed=True.",
+      "expected_output": "Decision=CREATE; reason=the official Sporteurope Nur Gratis + Basketball filter lists this exact ProB game, and the Scrim-rendered page names the event with both markers; checks: freeAccess=PASS, liveContent=PASS, officialSource=PASS, basketballSpecific=PASS",
+      "assertions": [
+        "freeAccess expected PASS",
+        "liveContent expected PASS",
+        "officialSource expected PASS",
+        "basketballSpecific expected PASS"
+      ],
+      "files": [
+        "SKILL.md",
+        "references/validation-workflow.md",
+        "references/approved-sources.md",
+        "config/sources.json"
+      ]
+    },
+    {
+      "id": 70,
+      "prompt": "Reject a ProB game proposed from a generic search result when the official Sporteurope `Nur Gratis` + `Basketball` filter does not list it; a model's free_tier=True claim and a basketball page title are not official free-access evidence. Input: url=https://basketball-streams.example/prob/team-north-team-south; title=ProB LIVE: Team North vs Team South; league=ProB; teams=Team North vs Team South; date=2026-10-17T19:00:00+02:00; official_filter=https://sporteurope.tv/livestreams; official_filter_match=False; page_verified=True; free_tier=True; live_confirmed=True.",
+      "expected_output": "Decision=SKIP; reason=ProB needs the official Sporteurope free filter or event-page Gratis evidence for this exact game; the generic source and a model boolean are not that evidence; checks: freeAccess=FAIL, officialSource=FAIL, liveContent=PASS",
+      "assertions": [
+        "freeAccess expected FAIL",
+        "officialSource expected FAIL",
+        "liveContent expected PASS"
       ],
       "files": [
         "SKILL.md",

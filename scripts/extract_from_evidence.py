@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -57,7 +58,6 @@ try:  # direct CLI execution: `python3 scripts/extract_from_evidence.py`
         load_allowed_handles,
         parse_iso,
     )
-    from upsert_events import PROB_LABEL_RE
     from upsert_events import game_key as build_game_key
 except ImportError:  # imported as a package module, e.g. scripts.extract_from_evidence
     from scripts.game_content import not_a_game_reason  # type: ignore
@@ -69,7 +69,6 @@ except ImportError:  # imported as a package module, e.g. scripts.extract_from_e
         load_allowed_handles,
         parse_iso,
     )
-    from scripts.upsert_events import PROB_LABEL_RE  # type: ignore
     from scripts.upsert_events import game_key as build_game_key  # type: ignore
 
 # Stable machine-readable rejection reason codes (issue #147/#149).
@@ -81,7 +80,14 @@ REASON_NOT_LIVE = "rejected_not_live_broadcast"
 REASON_CHANNEL_NOT_APPROVED = "rejected_channel_not_approved"
 REASON_BAD_URL = "rejected_bad_url_shape"
 REASON_NO_LEAGUE = "rejected_no_league"
-REASON_PROB_EXCLUDED = "rejected_prob_excluded"
+REASON_SPORTEUROPE_UNVERIFIED = "rejected_sporteurope_unverified"
+REASON_PROA_EXCLUDED = "rejected_proa_excluded"
+
+# ProA 2026/27 is paid by policy; the Sporteurope free filter does not override
+# it. ProB is different: it is admissible when the official Nur gratis filter
+# lists that exact game and Scrim verified its event page.
+PROA_LABEL_RE = re.compile(r"\bpro[\s-]*a\b", re.IGNORECASE)
+
 
 # League inference from approved channel handles. A channel dedicated to one
 # league is deterministic evidence of that league; a multi-league channel is
@@ -326,15 +332,39 @@ def extract_from_evidence(
         scheduled_start = game.get("scheduled_start")
         is_live_now = bool(game.get("is_live_now", False))
         api_league = str(game.get("league") or "").strip()
+        verification = sporteurope.get("verification") or {}
+        verified_at = verification.get("verified_at") or recorded_at
 
-        # The calendar excludes ProB regardless of its free claim. Use the
-        # Sporteurope API league name so the decision is made before planning.
-        if PROB_LABEL_RE.search(api_league):
+        # Scrim is the free-access/page evidence for this row. A raw API row
+        # without it is not a candidate, no matter what the filter said.
+        if not (
+            game.get("page_verified") is True
+            and game.get("basketball_marker") is True
+            and game.get("video_livestream_marker") is True
+        ):
             rejected.append({
-                "reason_code": REASON_PROB_EXCLUDED,
+                "reason_code": REASON_SPORTEUROPE_UNVERIFIED,
                 "reason": (
-                    f"Sporteurope league {api_league!r} is ProB; ProB is excluded "
-                    "by the calendar's free-access policy"
+                    "Sporteurope row has no Scrim page verification "
+                    "(page_verified/basketball_marker/video_livestream_marker)"
+                ),
+                "url": url,
+                "title": title,
+                "league": api_league,
+                "channel_handle": "",
+                "channel_id": "",
+                "video_id": "",
+            })
+            continue
+
+        # ProA 2026/27 is paid by policy. This is a deliberate guard even
+        # though the official free filter should not return a paid ProA game.
+        if PROA_LABEL_RE.search(api_league):
+            rejected.append({
+                "reason_code": REASON_PROA_EXCLUDED,
+                "reason": (
+                    f"Sporteurope league {api_league!r} is ProA; ProA is paid "
+                    "by the calendar's access policy"
                 ),
                 "url": url,
                 "title": title,
@@ -404,6 +434,10 @@ def extract_from_evidence(
         seen_game_keys.add(game_key)
         candidates.append({
             "league": league,
+            # The canonical title league stays "Sporteurope"; this machine field
+            # preserves the API competition so the planner's ProB gate can see
+            # the row without parsing validationNotes.
+            "competition": api_league,
             "teams": teams,
             "start": start,
             "state": "UNVERIFIED",
@@ -411,17 +445,23 @@ def extract_from_evidence(
             "game_key": game_key,
             "directLink": url,
             "url": url,
-            "sourceReference": "https://sporteurope.tv/livestreams",
+            "sourceReference": game.get("sourceReference") or url,
             "access": "free",
             "validationTimestamp": recorded_at,
             "validationNotes": (
                 f"Deterministic extraction from phase-0 Sporteurope evidence "
                 f"(recorded_at={recorded_at}). Title={title!r}, "
                 f"API league={api_league!r}, scheduled_start={scheduled_start}, "
-                f"is_live_now={is_live_now}. Free access grounded in Sporteurope "
-                f"'Nur gratis' filter."
+                f"is_live_now={is_live_now}. Free access grounded in the "
+                f"Sporteurope 'Nur gratis' filter; Scrim verified the event page "
+                f"at {verified_at} with page_title="
+                f"{game.get('page_title', '')!r}, Basketball and media markers. "
+                f"Listing: {game.get('listingReference') or 'https://sporteurope.tv/livestreams'}."
             ),
             "evidence": {"free_confirmed": True, "live_confirmed": True},
+            # Machine-readable Scrim marker, not prose: upsert_events requires
+            # this plus a sporteurope.tv sourceReference for any ProB candidate.
+            "page_verified": True,
             "extraction_source": "deterministic_phase0",
         })
         if is_live_now:

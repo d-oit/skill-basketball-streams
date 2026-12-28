@@ -7,14 +7,16 @@ ordering is a safety property, not a detail: the runtime lists existing events
 duplicate an event it is about to create.
 
 The planner's runtime entry point also enforces candidate eligibility before
-reconciliation: ProB is excluded; start time must fall strictly after the
-captured `--now` and no later than its ten-day cutoff (a live-now candidate
+reconciliation: start time must fall strictly after the captured `--now` and no
+later than its ten-day cutoff (a live-now candidate
 marked `is_live_now: true` may start up to six hours before `--now`, so a
 broadcast that went live while the run was in progress can still be written);
 and free/live status
 must be explicitly supported by evidence flags, a direct stream URL, a source
 reference, free-access wording, a validation timestamp and explanatory notes.
-An `UNVERIFIED` state cannot substitute for any of those facts.
+An `UNVERIFIED` state cannot substitute for any of those facts. A ProB candidate
+additionally needs `page_verified: true` and a `sporteurope.tv` sourceReference:
+the official free filter and Scrim's event-page check, not a model claim.
 
 Reconciliation rules:
 
@@ -135,9 +137,6 @@ ACTION_SKIP = "skip"
 # It is not a skip: the event *is* ours to maintain, it just needs no write. See
 # the reconciliation table above and `plan_upsert`.
 ACTION_UNCHANGED = "unchanged"
-# The calendar's current access policy excludes all ProB games. This is a hard
-# planner rule so a model-provided `free_confirmed: true` cannot promote one.
-PROB_LABEL_RE = re.compile(r"\bpro[\s-]*b\b", re.IGNORECASE)
 # A live-now stream can have started before the planner runs. The window is
 # bounded so a stale `is_live_now` reading cannot write a finished game.
 LIVE_NOW_MAX_AGE = timedelta(hours=6)
@@ -633,12 +632,6 @@ def eligibility_reason(
     window_days: int = 10,
 ) -> str | None:
     """Return why a candidate cannot be written to the upcoming-game calendar."""
-    labels = " ".join(
-        str(candidate.get(key) or "") for key in ("competition", "summary")
-    )
-    if PROB_LABEL_RE.search(f"{league} {labels}"):
-        return "ProB is excluded by the calendar's free-access policy"
-
     start = parse_dt(candidate.get("start") or candidate.get("startTime"))
     if start is None:
         return "candidate start is missing or is not a valid ISO-8601 datetime"
@@ -685,6 +678,23 @@ def eligibility_reason(
         return "candidate access field indicates paid or subscription access"
     if not re.search(r"\b(free|gratis|kostenlos)\b", access):
         return "candidate access field does not explicitly say the stream is free"
+
+    # ProB is admissible only through the official Sporteurope free selection
+    # and a Scrim-verified event page. The machine marker comes from
+    # extract_from_evidence.py; prose in validationNotes is not evidence.
+    identity = (
+        f"{league} {candidate.get('competition') or ''} "
+        f"{candidate.get('summary') or ''}"
+    )
+    if re.search(r"\bpro[\s-]*b\b", identity, re.IGNORECASE):
+        host = (urlparse(str(links.get("source_reference"))).hostname or "").lower()
+        if coerce_flag(candidate.get("page_verified")) is not True or not (
+            host == "sporteurope.tv" or host.endswith(".sporteurope.tv")
+        ):
+            return (
+                "ProB requires the official Sporteurope free selection and "
+                "Scrim page verification for this exact game"
+            )
 
     validated_at = parse_dt(links.get("validated_at"))
     if validated_at is None:

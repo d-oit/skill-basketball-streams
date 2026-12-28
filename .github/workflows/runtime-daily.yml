@@ -831,6 +831,39 @@ jobs:
           }
           python3 -c "from patchright.sync_api import sync_playwright; print('render rung: patchright ready')"
 
+      # Ubuntu 24.04 restricts unprivileged user namespaces through AppArmor,
+      # which makes the fail-closed `unshare -Urn` sandbox fail before Scrim can
+      # run. The runner is ephemeral and only this job uses the setting, so lift
+      # the restriction here and prove the exact primitive works before paying
+      # for a Rust build. A failure is red: falling through would silently turn
+      # off the Sporteurope verification layer.
+      - name: Enable the isolated Scrim namespace
+        run: |
+          set -euo pipefail
+          restriction=/proc/sys/kernel/apparmor_restrict_unprivileged_userns
+          if [ -f "$restriction" ] && [ "$(cat "$restriction")" = "1" ]; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+          if [ -f /proc/sys/kernel/unprivileged_userns_clone ]; then
+            sudo sysctl -w kernel.unprivileged_userns_clone=1
+          fi
+          unshare -Urn true
+
+      # Scrim is the second local renderer, used to verify the Sporteurope
+      # free-Basketball rows Phase 0 already selected. Its acquisition is a
+      # committed digest-checked source build, not a release tag or a downloaded
+      # script. The resulting binary is only ever launched by
+      # scripts/scrim_sandbox.py inside `unshare -Urn` with a policy proxy; a
+      # build failure is a red step, not a silent fallback.
+      - name: Build the pinned Scrim renderer
+        id: scrim
+        timeout-minutes: 15
+        run: |
+          set -euo pipefail
+          BIN=$(python3 scripts/install_scrim.py --dest .tmp/scrim --print-bin)
+          echo "bin=$BIN" >> "$GITHUB_OUTPUT"
+          echo "Scrim ready at $BIN"
+
       # Evidence, not a gate: probe the newest verified stream through a Tor
       # circuit whose exit is in Germany (free; no account). A failed Tor install
       # or bootstrap is recorded as unavailable, never as a geo block, and it does
@@ -953,6 +986,21 @@ jobs:
             stage phase0-evidence-fallback
             python3 -c "import json,datetime,pathlib;pathlib.Path('.tmp/phase0-evidence.json').write_text(json.dumps({'recorded_at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'youtube': {'channels': [], 'error': 'pre-read failed this run'}, 'magenta_arena': {'url': 'https://www.magenta.tv/sport', 'rendered_at': None, 'markers': {}, 'text': '', 'games': [], 'error': 'pre-read failed this run'}, 'sporteurope': {'url': 'https://sporteurope.tv/livestreams', 'api': 'https://api.sporteurope.tv/api/web/public/next-livestreams?page={page}&per_page=50&lang=de', 'filters': {'access': 'free', 'sport': 'basketball'}, 'fetched_at': None, 'games': [], 'error': 'pre-read failed this run'}}) + chr(10), encoding='utf-8')"
           fi
+          # Verify the Sporteurope API rows before deterministic extraction.
+          # `--update-evidence` replaces `sporteurope.games` with the verified
+          # subset; extraction rejects any raw row that lacks page_verified.
+          stage sporteurope-scrim
+          if ! python3 scripts/sporteurope_evidence.py \
+            --evidence .tmp/phase0-evidence.json \
+            --scrim "${{ steps.scrim.outputs.bin }}" \
+            --out .tmp/sporteurope-verification.json \
+            --work-dir .tmp/sporteurope-scrim \
+            --timeout 45 \
+            --concurrency 2 \
+            --update-evidence \
+            --allow-failures; then
+            echo "::warning::Scrim Sporteurope verification failed; unverified Sporteurope rows will be rejected"
+          fi
           # ── Issue #147/#149: deterministic extraction + source ledger. ──
           # Candidate extraction must not depend on the LLM returning one
           # correctly fenced JSON block. These run BEFORE the agent stage and
@@ -1039,7 +1087,7 @@ jobs:
 
             Bot-blocked surfaces were pre-read for you: the attached phase0-evidence.json was recorded on the runner minutes before this run (see its recorded_at). Under youtube.channels are the newest videos per approved handle with watch-page scheduled_start/is_live_now proof; under magenta_arena is the patchright-rendered magenta.tv/sport page (free-block markers plus every per-game /tv/ link). webfetch cannot read either surface from your runtime, so START from this file instead of re-fetching it: validate each entry through Checks 1-5 yourself against readable sources (league schedule pages, club and federation announcements), and cite the file's recorded evidence verbatim — URL, title, scheduled start or arena markers plus its recorded_at — in validationNotes as your Check 6/7 proof for exactly those URLs. Do not re-fetch these URLs with webfetch (it returns boilerplate or the SPA shell for them) and do not treat that as a failed Check 6. A URL absent from that file has no recorded proof: validate it the normal way, and never invent stream evidence. \`.tmp/\` is gitignored, so \`glob\` will never list this file — that is not absence: the file is attached to this prompt and on disk at \`.tmp/phase0-evidence.json\`, so read it by that exact path, treat a completed \`read\` as proof of presence, and never declare it absent afterwards. Only if both the attachment and the exact-path read fail, fall back to webfetch-only discovery exactly as before — and still end with the fenced json block.
 
-            The attached phase0-evidence.json also has a \`sporteurope\` section: the Sporteurope.TV livestreams matching Zugang 'Nur gratis' and Sportart 'Basketball'. Those filters are client-side only, so the runner read the public next-livestreams API and kept \`profile.sport_type.slug == 'basketball'\` with empty \`monetizations\`; each entry carries url, title, scheduled_start, is_live_now, access and league (the API profile.league.name), plus the section's fetched_at. Treat these as the same pre-read evidence: validate Checks 1-5 yourself and cite fetched_at verbatim as Check 6/7 proof for exactly those URLs. If the section is missing or names an error, fetch https://api.sporteurope.tv/api/web/public/next-livestreams?page=1&per_page=50&lang=de (and next pages) with webfetch and apply the same predicates. ProB remains excluded by policy; NBBL/JBBL and game-specific free Regionalliga games from this selection may be proposed.
+            The attached phase0-evidence.json also has a sporteurope section: the Sporteurope.TV livestreams matching Zugang 'Nur gratis' and Sportart 'Basketball'. Those filters are client-side only, so the runner read the public next-livestreams API and kept profile.sport_type.slug == 'basketball' with empty monetizations, then rendered every selected event page with pinned Scrim 0.3.0 inside an isolated network namespace. Only rows whose visible page title names the event and whose page still carries Basketball and a Video-Livestream/VideoObject media marker remain in sporteurope.games; each verified row carries url, title, scheduled_start, is_live_now, access, league, page_title, sourceReference, listingReference and the section's verification.verified_at timestamp. Treat only those rows as same-run pre-read evidence: validate Checks 1-5 yourself and cite verification.verified_at verbatim as Check 6/7 proof for exactly those URLs. Scrim does not play media, so this is discovery/page evidence, never playback proof. If the section is missing or names an error, or a game lacks page_verified, do not propose it. ProB is admissible only when the official Nur gratis + Basketball filter lists that exact game and Scrim verified its page; a ProB free_tier claim or a generic search result is not that evidence. For a ProB candidate also set page_verified=true and sourceReference to that official event page; the planner rejects ProB without both. ProA remains paid. NBBL/JBBL and game-specific free Regionalliga games from this selection may be proposed.
 
             You are also the ONLY channel the planner has. The runtime agent is denied 'edit' and 'bash', so it cannot write a file, and scripts/extract_candidates.py reads the final answer out of your transcript. It accepts a fenced \`\`\`json block and NOTHING else - a markdown table, prose, or a tool result are all invisible to it.
 
@@ -1049,7 +1097,7 @@ jobs:
             {\"candidates\": [], \"source_leads\": []}
             \`\`\`
 
-            Rules that are refused rather than repaired: exactly two teams, a start that parses as an ISO-8601 datetime, and a state of VERIFIED or UNVERIFIED - 'WRONG' is an audit verdict, never a proposal. Use NOW_UTC verbatim as validationTimestamp on every candidate: the planner skips any candidate stamped in the future, and rounding up to the hour trips it. Every candidate must include directLink to the actual stream, sourceReference to the official game or broadcaster page, access explicitly marked Free/Gratis/Kostenlos, validationTimestamp in ISO-8601, validationNotes describing the page evidence, and evidence.free_confirmed=true plus evidence.live_confirmed=true. Boolean claims alone never qualify. For a stream that is live now (phase0-evidence is_live_now=true, or watch page isLiveNow=true, with no end time), also set is_live_now=true and give its real start in start; the planner accepts that start up to 6 hours before now only when is_live_now is true. Never set is_live_now for an ended broadcast or a regular upload. Verify free vs paid per game, never per platform: Sky Sport and DAZN are approved per game, so a game an official Sky Sport page, article or the Sky Sport YouTube listing states is free for THIS game (for example a Sky Sport NBA game on @SkySportDE or skysport.de) passes Check 1, while a paid Sky/WOW/DAZN game or one without a game-specific free statement is rejected. If the source says paid, subscription, pay-per-view, or Dyn-Livestream, if free access is unclear or cannot be tied to this game, or if the game is ProB, do not emit a candidate. Missing or invalid proof means the planner skips the candidate. One entry per game you decided to store, including the ones already on the calendar. If you found nothing, emit exactly {\"candidates\": [], \"source_leads\": []} - an empty array, not an omitted block, because a missing block is what a failed run looks like." \
+            Rules that are refused rather than repaired: exactly two teams, a start that parses as an ISO-8601 datetime, and a state of VERIFIED or UNVERIFIED - 'WRONG' is an audit verdict, never a proposal. Use NOW_UTC verbatim as validationTimestamp on every candidate: the planner skips any candidate stamped in the future, and rounding up to the hour trips it. Every candidate must include directLink to the actual stream, sourceReference to the official game or broadcaster page, access explicitly marked Free/Gratis/Kostenlos, validationTimestamp in ISO-8601, validationNotes describing the page evidence, and evidence.free_confirmed=true plus evidence.live_confirmed=true. Boolean claims alone never qualify. For a stream that is live now (phase0-evidence is_live_now=true, or watch page isLiveNow=true, with no end time), also set is_live_now=true and give its real start in start; the planner accepts that start up to 6 hours before now only when is_live_now is true. Never set is_live_now for an ended broadcast or a regular upload. Verify free vs paid per game, never per platform: Sky Sport and DAZN are approved per game, so a game an official Sky Sport page, article or the Sky Sport YouTube listing states is free for THIS game (for example a Sky Sport NBA game on @SkySportDE or skysport.de) passes Check 1, while a paid Sky/WOW/DAZN game or one without a game-specific free statement is rejected. If the source says paid, subscription, pay-per-view, or Dyn-Livestream, if free access is unclear or cannot be tied to this game, do not emit a candidate. ProB is not rejected merely for being ProB: accept it only when the official Sporteurope listing's Nur Gratis + Basketball filter, or the official Sporteurope event page's own access field, marks THIS game Gratis and Scrim verified its page. A ProB free_tier claim, a generic search result, or any other source is not that evidence; a paid ProA game remains rejected. Missing or invalid proof means the planner skips the candidate. One entry per game you decided to store, including the ones already on the calendar. If you found nothing, emit exactly {\"candidates\": [], \"source_leads\": []} - an empty array, not an omitted block, because a missing block is what a failed run looks like." \
             --file SKILL.md \
             --file .tmp/youtube-live-searches.json \
             --file .tmp/source-hints.json \
@@ -1283,12 +1331,11 @@ jobs:
           now = datetime.fromisoformat(os.environ["RUN_NOW"].replace("Z", "+00:00"))
           cutoff = now + timedelta(days=7)
           print(f"Eligibility window (UTC): start > `{now.isoformat()}` and <= `{cutoff.isoformat()}`.")
-          print("ProB candidates are excluded by the free-access policy.")
+          print("ProB is eligible only when the official Sporteurope `Nur Gratis` + `Basketball` evidence marks that game free and Scrim verified its page; a ProB candidate without it is rejected.")
           ineligible = [
               row for row in plan["plan"]
               if row.get("reason", "").startswith(
                   (
-                      "ProB is excluded",
                       "candidate start",
                       "candidate evidence",
                       "candidate has",

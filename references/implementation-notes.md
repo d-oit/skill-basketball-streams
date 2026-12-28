@@ -47,7 +47,7 @@ For YouTube, use only the prebuilt Live-filter URLs in
 `config/youtube-live-queries.json`; never use these generic search queries to
 discover YouTube broadcasts. Focus on official domains in approved-sources.md,
 and require current, game-specific free-access evidence for Regionalliga
-streams. ProB is excluded from this calendar as not free of charge. Sky Sport
+streams. A ProB game needs the official Sporteurope `Nur Gratis` + `Basketball` selection and Scrim page verification for that exact game. Sky Sport
 is checked per game: a game announced free on `sport.sky.de`, `skysport.de` or
 `@SkySportDE` passes Check 1; a paid Sky/WOW game is rejected.
 
@@ -58,7 +58,8 @@ Sporteurope.tv's `/livestreams` filters Zugang "Nur gratis" and Sportart
 `sporteurope`, keep `profile.sport_type.slug == "basketball"` with an empty
 `monetizations` list, and build links as
 `https://sporteurope.tv/<profile.slug>/<event.slug>`. This is the per-game free
-marker for the NBBL/JBBL and Regionalliga rows it lists; ProB stays excluded.
+marker for the NBBL/JBBL and Regionalliga rows it lists; a ProB row is admissible
+only after the same official selection and Scrim page verification.
 
 ## Team Name Variations
 
@@ -75,7 +76,7 @@ marker for the NBBL/JBBL and Regionalliga rows it lists; ProB stays excluded.
 - FIBA
 - ProA (German second division)
 - NBA
-- ProB is recognized as basketball vocabulary but excluded from this calendar
+- ProB (basketball vocabulary; eligible only with the official Sporteurope free selection and Scrim verification)
 
 ## Exclusion Keywords (reject)
 

@@ -938,6 +938,52 @@ partially updating the corpus (an in-place refresh would delete the stored files
 of the pages that failed), so the workflow warns, names the page in the log, and
 files nothing — one dead URL must not look like a finding about the gate.
 
+### Sporteurope free-Basketball verification (Scrim)
+
+Phase 0 records the official `sporteurope.tv/livestreams` filter **Nur Gratis +
+Basketball** as `phase0-evidence.json` → `sporteurope.games`. `run_daily.py`
+owns that API selection (`profile.sport_type.slug == "basketball"` and empty
+`monetizations`) and its ten-day window. It is only the selection, not evidence:
+the daily workflow then runs `scripts/sporteurope_evidence.py --evidence
+.tmp/phase0-evidence.json --update-evidence` before deterministic extraction.
+That command:
+
+1. normalizes the `sporteurope.games` rows `run_daily.py` selected;
+2. renders every selected event page with the pinned Scrim **0.3.0** binary from
+   `scripts/install_scrim.py`;
+3. accepts a page only when the visible title names the event and the page
+   carries the Basketball plus a media marker (`Video-Livestream`, `<video`,
+   `.m3u8`, `.mpd`, or schema.org `VideoObject`);
+4. replaces `sporteurope.games` with that verified subset and records
+   `sporteurope.verification` (`renderer`, `verified_at`, counts, and any
+   failures). It also writes the same per-run detail to
+   `.tmp/sporteurope-verification.json`;
+5. exits red when any page fails, unless `--allow-failures` is passed. The daily
+   step passes it so one dead event page cannot discard the other verified
+   games, but a failed row is printed as `WARN:`, kept in
+   `verification.failures`, and removed from the evidence. It can never become a
+   candidate.
+
+`extract_from_evidence.py` independently requires `page_verified`,
+`basketball_marker` and `video_livestream_marker` on every Sporteurope row, and
+rejects ProA. `upsert_events.py` repeats the ProB half at the write gate: a
+candidate whose league, competition or summary names ProB needs `page_verified: true`
+and a `sporteurope.tv` source reference, so an LLM-proposed ProB row cannot be
+written on the strength of prose. A ProB game is admissible only when this
+official selection lists the exact game and Scrim verified its page; a ProB
+claim from any other source is rejected. ProA remains paid.
+
+Scrim runs through `scripts/scrim_sandbox.py`, never directly: one
+`unshare -Urn` namespace per URL, a host-side SSRF-filtering `CONNECT` proxy
+over a Unix socket, and `SCRIM_REQUIRE_PROXY=1`. The workflow enables
+unprivileged user namespaces first, because Ubuntu 24.04's AppArmor default
+otherwise makes the sandbox fail closed. A binary that is absent, off-pin, or
+unable to run is a red step.
+
+This is **discovery evidence, not stream proof**: Scrim does not play media.
+`SKILL.md` Step 2.8 says how the agent uses a row, and
+`docs/scrim-evaluation.md` records the boundary and the 2026-12-28 measurement.
+
 ## Licensing — read before adding a rung
 
 This repository is MIT. `nodriver` is the strongest anti-bot tool (zero blocked targets in the

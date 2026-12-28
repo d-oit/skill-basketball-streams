@@ -9,9 +9,9 @@ surface asks for is a game the calendar can never hold:
 4. `config/direct-lists.json` — keyless free listing pages.
 
 These tests pin the *coverage* (which free options are asked for), not the
-results (which no offline test can fetch). ProB stays excluded everywhere:
-it is not free of charge, so a query promising it would manufacture
-eligibility failures rather than coverage.
+results (which no offline test can fetch). ProB is not a search-query target:
+the official Sporteurope filter supplies it game by game, so a generic query
+would manufacture paid candidates rather than coverage.
 """
 from __future__ import annotations
 
@@ -55,7 +55,9 @@ class TestYouTubeQueries:
 
     def test_no_paid_only_promises(self):
         lowered = [q.lower() for q in _youtube_config()["queries"]]
-        assert not any("prob" in q for q in lowered), "ProB is excluded: not free of charge"
+        assert not any("prob" in q for q in lowered), (
+            "ProB must come from the official Sporteurope free filter, not a search query"
+        )
 
     def test_sky_sport_and_nba_queries_are_asked_for(self):
         """Sky Sport has free NBA games, so a query must reach them."""

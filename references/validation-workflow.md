@@ -21,6 +21,7 @@ the same checks.
 - No mention of paywall, subscription, or payment
 - No keywords: "Abo", "kostenpflichtig", "pay-per-view", "subscription"
 - Sporteurope.TV NBBL/JBBL games are covered by the current 2025/26–2026/27 no-paywall agreement
+- A Sporteurope.TV ProB game is listed by the official `Nur Gratis` + `Basketball` selection and its page passes the Scrim verification (visible title + Basketball + media marker) for that exact game
 - Sky Sport: an official Sky Sport page, article or stream listing states that this exact game is free (`kostenlos`, `kostenloser Stream`, `ohne Abo`, `free`) with matching teams and date
 
 **Fail criteria**:
@@ -28,7 +29,7 @@ the same checks.
 - Requires registration/payment before viewing
 - YouTube stream is members-only or otherwise paywalled
 - Contains pricing information
-- Sporteurope.TV ProA 2026/27 is paid; ProB is excluded from this calendar as not free of charge
+- Sporteurope.TV ProA 2026/27 is paid. A ProB game without the official `Nur Gratis` + `Basketball` selection and Scrim page verification for that exact game fails Check 1
 
 ### PGE Basket Liga (Poland) — selected YouTube games only
 

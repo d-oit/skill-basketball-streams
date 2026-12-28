@@ -1,6 +1,16 @@
 ## [Unreleased]
 
+_No unreleased changes yet._
+
+## [1.16.0] - 2026-12-28
+
 ### Added
+
+- **Sporteurope free-Basketball pages are verified with pinned Scrim before they can become calendar candidates.** The official `/livestreams` filter Zugang "Nur gratis" + Sportart "Basketball" is still selected from the public `next-livestreams` API by the existing Phase 0 pre-read. `scripts/sporteurope_evidence.py --evidence .tmp/phase0-evidence.json --update-evidence` then renders every selected event page through pinned Scrim 0.3.0 in `scripts/scrim_sandbox.py` — a fresh `unshare -Urn` network namespace, an SSRF-filtering `CONNECT` proxy over a Unix socket, and no direct egress. A game survives only when the visible title names it and the page carries Basketball plus a media marker (`Video-Livestream`, `<video>`, `.m3u8`, `.mpd` or schema.org `VideoObject`); the verified subset replaces `sporteurope.games` and carries `verification.verified_at`. `extract_from_evidence.py` independently rejects any row without `page_verified`, `basketball_marker` and `video_livestream_marker`. This is page evidence, never playback proof. Measured 2026-12-28: 58/58 selected pages verified, and a 10-day runtime-shaped run produced 14 verified rows with 0 proxy denials.
+
+- **ProB is no longer rejected merely for being ProB.** It is eligible only when the official Sporteurope free filter lists that exact game and Scrim verifies its page; a paid ProB row, a generic-source ProB claim, and ProA remain rejected. `upsert_events.py` no longer carries a blanket ProB exclusion; it now requires `page_verified: true` and a `sporteurope.tv` sourceReference for any ProB candidate. Evals 42, 69 and 70 encode the boundary: paid ProB and generic-source ProB are skipped, an officially listed and page-verified ProB game is created.
+
+- **Scrim 0.3.0 is pinned by source digest and built locally.** `scripts/install_scrim.py` downloads the codeload archive for commit `2c61e8d87769eb45c9a08dfb6d8b7786539debb9`, verifies its SHA-256 before extraction, rejects absolute and `..` members plus unsafe links, builds with `cargo build --release --locked`, and requires the binary to report `scrim 0.3.0`. A failed digest or version stops before any Scrim process starts. `scripts/scrim_sandbox.py` is the only production launcher.
 
 - **Deterministic candidate extraction from phase-0 evidence (issue #147).**
   `scripts/extract_from_evidence.py` reads `.tmp/phase0-evidence.json` and
@@ -67,7 +77,7 @@
   `tests/test_agent_run_transcript.py` pins the stages, the trap, the exit code
   and the summary warning.
 
-- **Sporteurope.TV's Zugang "Nur gratis" + Sportart "Basketball" selection is now part of discovery.** The `/livestreams` filters are client-side only, so the direct-list rung reproduces them from the public `next-livestreams` API (`profile.sport_type.slug == "basketball"`, empty `monetizations`), builds `https://sporteurope.tv/<profile.slug>/<event.slug>` links, and the Phase 0 evidence pre-read places the next-10-day selection under `sporteurope` in `.tmp/phase0-evidence.json` for the daily agent. ProB remains excluded by calendar policy; NBBL/JBBL and valid free Regionalliga rows are discoverable.
+- **Sporteurope.TV's Zugang "Nur gratis" + Sportart "Basketball" selection is now part of discovery.** The `/livestreams` filters are client-side only, so the direct-list rung reproduces them from the public `next-livestreams` API (`profile.sport_type.slug == "basketball"`, empty `monetizations`), builds `https://sporteurope.tv/<profile.slug>/<event.slug>` links, and the Phase 0 evidence pre-read places the next-10-day selection under `sporteurope` in `.tmp/phase0-evidence.json` for the daily agent. ProB then becomes admissible only when that official selection lists the exact game and Scrim verifies its event page (below); NBBL/JBBL and valid free Regionalliga rows are discoverable.
 - **Read-only audit for similar existing calendar entries.**
   `scripts/audit_calendar.py` reads a `calendar_io list` export or calls the
   list-only calendar path, keeps entries in the same 10-day forward window as
@@ -79,6 +89,8 @@
   without adding a calendar call, credential or write path to that report step.
 
 ### Changed
+
+- **The daily workflow verifies Sporteurope pages before deterministic extraction.** `runtime-daily.yml` enables unprivileged user namespaces, builds the pinned Scrim binary once, and runs `sporteurope_evidence.py --update-evidence` inside the `Run the skill` step after the Phase 0 fallback and before `extract_from_evidence.py`. The agent prompt now describes only the verified `sporteurope.games` subset. The step passes `--allow-failures` so one dead event page cannot discard the other verified games, but every failed page is printed as `WARN:`, recorded in `verification.failures`, and removed from the evidence; raw API rows can never reach the planner. The existing planner and calendar write gate are unchanged.
 
 - **Every workflow pins the Node 24 majors of the actions it runs.** The runner
   force-runs a Node 20 action on Node 24 and annotates each job that does
@@ -108,6 +120,8 @@
   references are left alone because they are not upstream code that can move.
 
 ### Fixed
+
+- **A failed Scrim navigation is not read as a valid page.** Scrim 0.3.0 still exits 0 on a failed navigation and puts `Navigation failed: …` in the returned document (d-oit/scrim#11, with the fix in the still-open d-oit/scrim#12). `scrim_sandbox.py` scans for that diagnostic and marks the row `navigation_failed`; it never accepts exit 0 alone. Keep the check when the pin moves.
 
 - **The harness installer retries a transient download failure.** `do-harness verify` failed twice when `raw.githubusercontent.com` answered HTTP 503 `Backend.max_conn reached` while fetching the pinned `install.sh` (PR #143 run 51926252067 and main run 52083512365). `download()` in `scripts/install_harness.py` now retries HTTP 429/5xx and connection errors up to four attempts with short backoff, while a missing URL still fails at once; the pinned commit and SHA-256 check are unchanged.
 
