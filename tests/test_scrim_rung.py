@@ -1,4 +1,4 @@
-"""Tests for the experimental, opt-in, held Scrim rung and its benchmark.
+"""Tests for the experimental, opt-in, isolated Scrim rung and its benchmark.
 
 Entirely offline: the rung is exercised through stub binaries (small scripts
 that stand in for `scrim`), and the benchmark harness runs only its loopback
@@ -23,6 +23,8 @@ from scripts.render_ladder import (
     HOST_LADDERS,
     SCRIM_ENABLE_ENV,
     SCRIM_PINNED_VERSION,
+    SCRIM_PROXY_ENV,
+    SCRIM_REQUIRE_PROXY_ENV,
     LICENCE_MIT,
     FetchResult,
     Rung,
@@ -53,7 +55,7 @@ def _write_stub(
     body: str = EVIDENCE_HTML,
     *,
     shell_for_vite: bool = False,
-    version: str = "0.1.1",
+    version: str = SCRIM_PINNED_VERSION,
     exit_code: int = 0,
     stderr: str = "",
     sleep: float = 0.0,
@@ -114,6 +116,8 @@ def _reset_scrim_state(monkeypatch):
     monkeypatch.delenv("SCRIM_BENCHMARK_ALLOW_LIVE", raising=False)
     monkeypatch.delenv("SCRIM_ALLOW_LOCAL", raising=False)
     monkeypatch.delenv("SCRIM_BIN", raising=False)
+    monkeypatch.delenv(SCRIM_PROXY_ENV, raising=False)
+    monkeypatch.delenv(SCRIM_REQUIRE_PROXY_ENV, raising=False)
     ScrimRung._version = None
     yield
     ScrimRung._version = None
@@ -176,7 +180,7 @@ class TestScrimGates:
         _enable(monkeypatch, stub, enable=False)
         result = ScrimRung().fetch("https://www.magenta.tv/")
         assert result.skipped
-        assert "held" in result.error and "issue #104" in result.error
+        assert "opt-in" in result.error and "isolated" in result.error
 
     def test_a_version_off_the_pin_is_a_skip(self, monkeypatch, tmp_path):
         stub = _write_stub(tmp_path, version="9.9.9")
@@ -184,6 +188,24 @@ class TestScrimGates:
         result = ScrimRung().fetch("https://www.magenta.tv/")
         assert result.skipped
         assert "9.9.9" in result.error and SCRIM_PINNED_VERSION in result.error
+
+    def test_require_proxy_refuses_to_run_without_one(self, monkeypatch, tmp_path):
+        stub = _write_stub(tmp_path)
+        _enable(monkeypatch, stub, **{SCRIM_REQUIRE_PROXY_ENV: "1"})
+        result = ScrimRung().fetch("https://www.magenta.tv/")
+        assert result.skipped
+        assert "SCRIM_PROXY" in result.error
+
+    def test_explicit_proxy_reaches_the_renderer(self, monkeypatch, tmp_path):
+        stub = _write_stub(tmp_path, dump_env=True)
+        _enable(
+            monkeypatch, stub,
+            **{SCRIM_REQUIRE_PROXY_ENV: "1", SCRIM_PROXY_ENV: "http://127.0.0.1:3128"},
+        )
+        result = ScrimRung().fetch("https://www.magenta.tv/")
+        assert "SCRIM_PROXY" in result.html
+        assert "SCRIM_REQUIRE_PROXY" in result.html
+        assert "FIRECRAWL_API_KEY" not in result.html
 
     @pytest.mark.parametrize(
         "url",
@@ -320,7 +342,7 @@ class TestBenchmarkHarness:
         assert all(
             states[row["id"]] == "held" for row in MATRIX if not row["local"]
         )
-        assert report["scrim"]["version"] == "0.1.1"
+        assert report["scrim"]["version"] == SCRIM_PINNED_VERSION
         assert report["decision"] == "measured"
 
     def test_row_records_the_issue_contract_fields(self, tmp_path):

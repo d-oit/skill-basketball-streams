@@ -1,97 +1,124 @@
-# Scrim as an experimental renderer — evaluation record (issue #104)
+# Scrim as an isolated discovery renderer — evaluation record (issue #104)
 
-Status: **HELD — no-go for the production ladder.** Scrim stays an opt-in,
-off-by-default diagnostic rung. This document records why, what was measured,
-and what would have to change for a different decision.
+Status: **GO for isolated discovery only.** Scrim is pinned at **0.3.0** and is
+used by `scripts/sporteurope_evidence.py` through `scripts/scrim_sandbox.py`.
+It is not a default render-ladder rung, it is not a media player, and a Scrim
+result is never stream proof.
+
+This document records the original hold, what changed in 0.3.0, and the exact
+boundary the production use relies on.
 
 ## What Scrim is
 
-[strelov1/scrim](https://github.com/strelov1/scrim) is a minimal MIT-licensed
-headless browser: DOM extraction and JavaScript execution (QuickJS/V8), no
-layout, no paint, **no media playback, no DRM, no canvas/WebGL, no
-media-network inspection**. Pinned here at **v0.1.1** (`SCRIM_PINNED_VERSION`
-in `scripts/render_ladder.py`); a different `scrim --version` is a reported
-skip, never a silent upgrade.
+[d-oit/scrim](https://github.com/d-oit/scrim) (originally `strelov1/scrim`) is a
+minimal MIT-licensed headless browser: DOM extraction and JavaScript execution,
+no layout, no paint, **no media playback, no DRM, no canvas/WebGL, no
+media-network inspection**. This repository pins the reviewed commit
+`2c61e8d87769eb45c9a08dfb6d8b7786539debb9` and requires the built binary to
+report `scrim 0.3.0`; a different version is refused, never silently used.
 
-## The hold (do not lift without reading this)
+`scripts/install_scrim.py` owns acquisition: it downloads the codeload archive
+for that commit, verifies its SHA-256 **before extraction**, rejects absolute
+paths, `..` components and unsafe links, builds with `cargo build --release
+--locked`, and checks the binary's own `--version`.
 
-Scrim creates its own `ureq::Agent` instances and performs **all** navigation,
-redirect, prefetch and subresource requests itself. There is no documented
-proxy configuration and no fail-closed request-policy hook. The review in
-do-web-doc-resolver #718 found no way to force every outbound connection
-through an SSRF-aware egress proxy with no direct-network bypass.
+## Why 0.1.1 was held
 
-Consequences, all enforced in code:
+The original review found that Scrim created its own `ureq::Agent` instances and
+performed every navigation, redirect, prefetch and subresource request itself,
+with no documented proxy configuration or fail-closed request-policy hook. The
+top-level URL could be SSRF-checked, but subresource requests could not. That is
+why 0.1.1 was `opt_in = True`, absent from every default/host ladder, and
+refused unless `SCRIM_ENABLE=1`.
 
-- `ScrimRung` is `opt_in = True` and appears in **no** default or host ladder
-  (`DEFAULT_LADDER`, `HOST_LADDERS` are untouched; pinned by tests).
-- The rung refuses to run unless `SCRIM_ENABLE=1` — an explicit acceptance of
-  the unproven egress boundary. Without it the attempt is a reported `skipped`
-  and the ladder climbs on, so the hold can never break other rungs.
-- The top-level URL passes an SSRF guard (`ssrf_guard_reason`): http(s) only,
-  and every resolved address must be public — loopback, private, link-local
-  (which covers cloud metadata endpoints), reserved, multicast and unspecified
-  addresses are refused. Loopback is admitted only behind
-  `SCRIM_ALLOW_LOCAL=1`, which `scripts/scrim_benchmark.py` sets for its
-  fixture rows and nothing else. **This guard covers the top-level URL only;
-  it proves nothing about subresource requests** — that is exactly why the
-  hold exists.
-- The scrim process is launched as an argv list (no shell, so page-controlled
-  strings are never interpolated), with `stdin` closed, a least-privilege
-  environment (only process plumbing such as `PATH`/`TMPDIR` — no credential
-  or proxy variables), a hard per-attempt timeout that kills the process, and
-  a 2,000,000-character output cap that is reported as part of the error.
+A Scrim result without validated stream evidence was also classified
+`no-evidence` by `attempt_state()`; the hold never let it become a discovered
+stream.
+
+## What 0.3.0 changed
+
+Scrim 0.3.0 honours `SCRIM_PROXY` for the document **and every subresource
+request**. `SCRIM_REQUIRE_PROXY=1` makes a missing proxy a refusal rather than a
+silent direct connection.
+
+That is the transport half. The README is explicit that the caller must still
+block direct egress. `scripts/scrim_sandbox.py` supplies that half:
+
+1. One fresh `unshare -Urn` network namespace per URL, with only loopback;
+2. a host-side HTTP `CONNECT` proxy on a Unix socket that resolves the target,
+   refuses any non-public address (loopback, private, link-local, reserved,
+   multicast, unspecified) and any port other than 80/443;
+3. a loopback TCP forwarder inside the namespace, so Scrim reaches only the
+   policy proxy over `SCRIM_PROXY`;
+4. `SCRIM_ENABLE=1`, `SCRIM_REQUIRE_PROXY=1`, stdin closed, a least-privilege
+   environment, a hard timeout, and a result that is accepted only when Scrim
+   exits 0 and produced a readable page.
+
+The parent still applies `ssrf_guard_reason()` to the top-level URL before it
+starts a namespace; the proxy re-checks every resulting `CONNECT` target. A
+sandbox that cannot start, a proxy denial, a navigation failure, a missing page
+title or a missing marker is a **failed row**, never a pass.
+
+The pinned 0.3.0 still exits **0** on a failed navigation: it prints
+`Navigation failed: …` as page content (d-oit/scrim#11, fixed by the still-open
+PR d-oit/scrim#12). `scrim_sandbox.py` therefore does not trust exit 0 alone —
+it scans the returned document for that diagnostic and marks the row
+`navigation_failed`. Keep that check when the pin moves; it is defence in depth,
+not a workaround to remove.
+
+## What Scrim is allowed to claim
+
+`scripts/sporteurope_evidence.py` uses Scrim for the public
+`https://sporteurope.tv/livestreams` filter **Nur Gratis + Basketball**. Its
+API-side predicates are `monetizations == []` and
+`profile.sport_type.slug == "basketball"`. Scrim renders each selected event
+page and accepts it only when:
+
+- the visible `<title>` names the event;
+- the page still carries a Basketball marker;
+- the page carries a media marker (`Video-Livestream`, `<video`, `.m3u8`,
+  `.mpd`, or a schema.org `VideoObject`).
+
+That establishes the event page and its title/label. It does **not** establish
+that a player will start, that DRM or geo rules allow playback, or that the
+broadcast is live at the event's start. Those remain the normal Check 1-7
+judgements, and the evidence file says so in its own `note`.
+
+The runtime consumes this as same-run phase-0 evidence:
+`.tmp/phase0-evidence.json` → `sporteurope.games`. It never writes a calendar
+event itself; the existing planner and write gate remain the only write path.
 
 ## What was measured
 
-The repeatable harness is `scripts/scrim_benchmark.py`; its fixture pages live
-in `tests/fixtures/scrim/` (hand-authored inputs, served loopback-only). It
-implements the issue's test matrix and records per row: URL, retrieval
-timestamp, renderer version, final URL, status, elapsed time, extracted
-titles, text size, game-anchor verdict, and the verdict of the existing
-evidence validator (`FetchResult.has_stream_evidence()`), in one JSON
-document (`--json`, optionally `--out FILE`).
+Local check on **2026-12-28**, against the live listing:
 
-Gates: with no environment set the harness performs **no network request** and
-records every row `held`. With `SCRIM_ENABLE=1` the loopback fixture rows run.
-The live rows additionally require `SCRIM_BENCHMARK_ALLOW_LIVE=1` and may only
-be set inside an SSRF-isolated runner — per the hold they were **not** run for
-this record; MagentaTV/YouTube comparison against Patchright therefore remains
-open.
+- the UI filter **Nur Gratis + Basketball** returned **59** free Basketball
+  cards;
+- the 58 stored cards from the same check were rendered through the sandbox:
+  **58/58** Scrim runs exited 0 and exposed the expected event page title;
+- 56 of those pages carried the explicit `Video-Livestream` marker and two
+  carried a schema.org `VideoObject`; the `VideoObject` form was then added to
+  the accepted media markers;
+- a 10-day runtime-shaped evidence run produced **14 verified, 0 failed**
+  events, with **0 proxy denials** (155 allow decisions).
 
-Recorded run (`docs/scrim-benchmark-results.json`, scrim 0.1.1, built from the
-pinned tag, loopback fixture rows only):
-
-| Row | Result | Elapsed |
-|---|---|---|
-| `server-rendered-fixture` | `evidence` — full media + live-state conjunction extracted, game anchor matched | 26 ms |
-| `spa-hydration` (module-script hydration) | `evidence` — hydration executed, evidence extracted, anchor matched | 26 ms |
-| `vite-dynamic-import` | `ok-no-evidence` — the documented limitation (dynamic `import()` from a classic inline script fails to resolve) confirmed: the page stays an SSR shell | 22 ms |
-| 4 live rows | `held` — not run outside an isolated runner | — |
-
-Interpretation: on pages it can hydrate, Scrim extracts exactly what the
-existing validator needs, fast and cheap (a process launch per fetch, no
-browser). The Vite-style limitation is real and material — Vite-built SPAs
-(SvelteKit, Astro) would serve their shell only, which the validator correctly
-classifies as **no evidence**, never a stream.
+The original 0.1.1 matrix in `docs/scrim-benchmark-results.json` is retained as
+a historical measurement. Its `vite-dynamic-import` limitation is still real:
+Vite-built SPAs may serve only their shell, and a shell is correctly classified
+as no evidence.
 
 ## Decision rule and current decision
 
-Per the issue, Scrim may enter a default host-specific ladder only if it
-extracts the required evidence on relevant pages, meets or beats the current
-renderer path's evidence-validation success rate, improves latency or resource
-use, and does not weaken source validation. **None of that can be evaluated
-while the live rows are unrunnable**: the deciding rows (MagentaTV SPA vs
-Patchright) are exactly the ones the hold forbids.
+Scrim may be used on the automatic path only for the narrow, observed purpose
+above, and the conditions are non-negotiable:
 
-Decision: **no-go** — keep `scrim` opt-in and held; it is available as a
-diagnostic renderer for isolated environments only. Re-evaluate when:
+1. the binary is pinned and digest-checked;
+2. it runs only inside the sandbox/proxy shape, with no direct egress;
+3. its output is discovery evidence, never stream proof;
+4. a failed render removes that row from the evidence, rather than being
+   repaired into a candidate.
 
-1. scrim grows a documented proxy/request-policy hook (or an isolated runner
-   is proven to intercept all of its egress), lifting the hold; then
-2. a full run of `scripts/scrim_benchmark.py` (including live rows) shows
-   extraction on the MagentaTV pages that Patchright handles, at a latency or
-   resource advantage, with the evidence validator unchanged.
-
-A Scrim result without validated stream evidence is classified `no-evidence`
-by the shared `attempt_state()` — it can never become a discovered stream.
+Decision: **GO for isolated discovery**, **NO-GO for media proof or a default
+ladder rung**. Re-evaluate if Scrim starts playing media, if the proxy contract
+changes, or if the Sporteurope page shape makes the title/Basketball/media
+markers stop discriminating.

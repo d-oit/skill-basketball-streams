@@ -320,23 +320,30 @@ class TestTheTranscriptDirectoryExists:
             "the directory has to exist before the command that writes into it"
         )
 
-    def test_no_earlier_step_touches_dot_tmp(self):
-        """The `mkdir` is load-bearing only because it is the first one.
+    def test_only_reviewed_earlier_steps_touch_dot_tmp(self):
+        """The `mkdir` is the first creator of the *agent transcript*.
 
-        If a future edit adds an earlier `.tmp` writer, this test says so — rather
-        than letting a removed `mkdir` look harmless because some other step
-        happens to create the directory.
+        The pinned Scrim build deliberately writes `.tmp/scrim` before the
+        agent runs. Any other earlier `.tmp` writer still fails this test, so a
+        removed `mkdir` cannot look harmless because some unrelated step
+        happened to create the directory.
         """
+        allowed_names = (
+            "- name: Enable the isolated Scrim namespace\n",
+            "- name: Build the pinned Scrim renderer\n",
+        )
         steps = _runtime_steps()
         agent = steps.index(_agent_step())
         earlier = [
             step
             for step in steps[:agent]
-            if ".tmp/" in _script(step) or "mkdir -p .tmp" in _script(step)
+            if (".tmp/" in _script(step) or "mkdir -p .tmp" in _script(step))
+            and not any(name in step for name in allowed_names)
         ]
         assert earlier == [], (
-            "an earlier step now creates or writes `.tmp`; re-check whether the "
-            "`mkdir -p .tmp` in `Run the skill` is still the one that matters"
+            "an unreviewed earlier step now creates or writes `.tmp`; re-check "
+            "whether the `mkdir -p .tmp` in `Run the skill` is still the one "
+            "that matters"
         )
 
 

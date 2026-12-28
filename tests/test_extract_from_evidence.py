@@ -21,7 +21,8 @@ from scripts.extract_from_evidence import (
     REASON_NO_TEAMS,
     REASON_NOT_A_GAME,
     REASON_NOT_LIVE,
-    REASON_PROB_EXCLUDED,
+    REASON_PROA_EXCLUDED,
+    REASON_SPORTEUROPE_UNVERIFIED,
     REASON_START_PAST,
     extract_from_evidence,
 )
@@ -33,13 +34,29 @@ RECORDED_AT = "2026-11-12T07:45:00+00:00"
 
 
 def _evidence(channels: list[dict], sporteurope_games: list[dict] | None = None) -> dict:
+    games = []
+    for game in sporteurope_games or []:
+        row = dict(game)
+        row.setdefault("page_verified", True)
+        row.setdefault("basketball_marker", True)
+        row.setdefault("video_livestream_marker", True)
+        row.setdefault("page_title", f"{row.get('title', '')} live")
+        row.setdefault("sourceReference", row.get("url", ""))
+        row.setdefault("listingReference", "https://sporteurope.tv/livestreams")
+        games.append(row)
     return {
         "recorded_at": RECORDED_AT,
         "youtube": {"channels": channels},
         "magenta_arena": {"url": "https://www.magenta.tv/sport", "games": []},
         "sporteurope": {
             "url": "https://sporteurope.tv/livestreams",
-            "games": sporteurope_games or [],
+            "games": games,
+            "verification": {
+                "renderer": "scrim",
+                "verified_at": RECORDED_AT,
+                "verified": len(games),
+                "failed": 0,
+            },
         },
     }
 
@@ -128,9 +145,13 @@ class TestValidCandidateExtraction:
         result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
         assert len(result["candidates"]) == 1
         assert result["candidates"][0]["league"] == "Sporteurope"
+        assert (
+            result["candidates"][0]["sourceReference"]
+            == "https://sporteurope.tv/livestream/12345"
+        )
 
 
-class TestSporteuropeProBPolicy:
+class TestSporteuropeLeaguePolicy:
     @pytest.mark.parametrize(
         "league",
         [
@@ -139,7 +160,7 @@ class TestSporteuropeProBPolicy:
             "Pro B",
         ],
     )
-    def test_prob_league_is_rejected_even_when_the_api_row_is_free(self, league):
+    def test_free_prob_with_scrim_verification_becomes_candidate(self, league):
         evidence = _evidence(
             [],
             sporteurope_games=[
@@ -154,13 +175,51 @@ class TestSporteuropeProBPolicy:
             ],
         )
         result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert len(result["candidates"]) == 1
+        assert result["candidates"][0]["page_verified"] is True
+        assert result["candidates"][0]["competition"] == league
+        assert result["rejected"] == []
+
+    def test_sporteurope_row_without_scrim_verification_is_rejected(self):
+        evidence = _evidence(
+            [],
+            sporteurope_games=[
+                {
+                    "url": "https://sporteurope.tv/team-a/team-a-vs-team-b",
+                    "title": "Team A vs. Team B",
+                    "scheduled_start": "2026-11-13T18:00:00+00:00",
+                    "is_live_now": False,
+                    "access": "free",
+                    "league": "JBBL",
+                    "page_verified": False,
+                },
+            ],
+        )
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
         assert result["candidates"] == []
         assert len(result["rejected"]) == 1
-        rejection = result["rejected"][0]
-        assert rejection["reason_code"] == REASON_PROB_EXCLUDED
-        assert rejection["league"] == league
+        assert result["rejected"][0]["reason_code"] == REASON_SPORTEUROPE_UNVERIFIED
 
-    def test_non_prob_league_still_becomes_candidate(self):
+    def test_proa_is_rejected_even_with_verification(self):
+        evidence = _evidence(
+            [],
+            sporteurope_games=[
+                {
+                    "url": "https://sporteurope.tv/team-a/team-a-vs-team-b",
+                    "title": "Team A vs. Team B",
+                    "scheduled_start": "2026-11-13T18:00:00+00:00",
+                    "is_live_now": False,
+                    "access": "free",
+                    "league": "BARMER 2. Basketball Bundesliga - ProA",
+                },
+            ],
+        )
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert result["candidates"] == []
+        assert len(result["rejected"]) == 1
+        assert result["rejected"][0]["reason_code"] == REASON_PROA_EXCLUDED
+
+    def test_non_proa_league_still_becomes_candidate(self):
         evidence = _evidence(
             [],
             sporteurope_games=[

@@ -951,7 +951,7 @@ class TestCli:
         )
         assert result.returncode == 0
 
-    def test_runtime_plan_skips_prob_and_dates_outside_the_next_seven_days(self, tmp_path):
+    def test_runtime_plan_allows_free_prob_and_skips_dates_outside_the_next_seven_days(self, tmp_path):
         now = "2026-10-13T19:00:00Z"
         candidates = [
             _candidate(
@@ -959,6 +959,9 @@ class TestCli:
                 start="2026-10-13T20:00:00Z",
                 state="VERIFIED",
                 summary="ProB: Team North vs Team South",
+                directLink="https://sporteurope.tv/prob/team-north-vs-team-south",
+                sourceReference="https://sporteurope.tv/prob/team-north-vs-team-south",
+                page_verified=True,
                 evidence={"free_confirmed": True, "live_confirmed": True},
             ),
             _candidate(start="2026-10-13T18:59:59Z"),
@@ -986,14 +989,13 @@ class TestCli:
         assert result.returncode == 0, result.stderr
         payload = json.loads(result.stdout)
         assert payload["summary"] == {
-            "create": 2,
+            "create": 3,
             "update": 0,
             "unchanged": 0,
-            "skip": 5,
+            "skip": 4,
         }
         plan = payload["plan"]
-        assert "ProB is excluded" in plan[0]["reason"]
-        assert plan[0]["action"] == ACTION_SKIP
+        assert plan[0]["action"] == ACTION_CREATE  # ProB is free on the official filter
         assert plan[1]["action"] == ACTION_SKIP
         assert "not after now" in plan[1]["reason"]
         assert plan[2]["action"] == ACTION_SKIP
@@ -1004,6 +1006,67 @@ class TestCli:
         assert plan[5]["action"] == ACTION_CREATE  # the seven-day endpoint is inclusive
         assert plan[6]["action"] == ACTION_SKIP
         assert "beyond the next 7 days" in plan[6]["reason"]
+
+    @pytest.mark.parametrize(
+        "overrides",
+        [
+            {
+                "league": "ProB",
+                "summary": "ProB: Team North vs Team South",
+                "sourceReference": "https://basketball-streams.example/prob/team-north-team-south",
+                "page_verified": False,
+            },
+            {
+                "league": "Sporteurope",
+                "summary": "Sporteurope: ProB Team North vs Team South",
+                "sourceReference": "https://basketball-streams.example/prob/team-north-team-south",
+                "page_verified": True,
+            },
+        ],
+    )
+    def test_free_prob_without_the_official_scrim_marker_is_skipped(
+        self, tmp_path, overrides
+    ):
+        now = "2026-10-13T19:00:00Z"
+        candidate = _candidate(
+            start="2026-10-13T20:00:00Z",
+            **overrides,
+        )
+        existing_file, candidate_file = self._write(tmp_path, [], [candidate])
+        result = _run(
+            [
+                "--existing", str(existing_file),
+                "--candidates", str(candidate_file),
+                "--now", now,
+                "--json",
+            ]
+        )
+        assert result.returncode == 0, result.stderr
+        plan = json.loads(result.stdout)["plan"]
+        assert plan[0]["action"] == ACTION_SKIP
+        assert "official Sporteurope free selection" in plan[0]["reason"]
+
+    def test_paid_prob_is_still_skipped_by_the_access_field(self, tmp_path):
+        now = "2026-10-13T19:00:00Z"
+        candidate = _candidate(
+            league="ProB",
+            start="2026-10-13T20:00:00Z",
+            access="Kostenpflichtig",
+            summary="ProB: Team North vs Team South",
+        )
+        existing_file, candidate_file = self._write(tmp_path, [], [candidate])
+        result = _run(
+            [
+                "--existing", str(existing_file),
+                "--candidates", str(candidate_file),
+                "--now", now,
+                "--json",
+            ]
+        )
+        assert result.returncode == 0, result.stderr
+        plan = json.loads(result.stdout)["plan"]
+        assert plan[0]["action"] == ACTION_SKIP
+        assert "access field indicates paid" in plan[0]["reason"]
 
     def test_runtime_plan_requires_a_current_time(self, tmp_path):
         existing_file, candidate_file = self._write(tmp_path, [], [_candidate()])

@@ -18,11 +18,12 @@ Three designed-in properties matter more than the individual rungs:
 3. **AGPL tooling can never be a default rung.** `assert_shippable()` is called
    on every ladder the module builds, and a test asserts the default ladder
    contains zero AGPL entries, so `nodriver` cannot be quietly promoted.
-4. **`scrim` is opt-in AND held.** It is MIT, but it performs navigation,
-   redirects and subresource requests through its own `ureq` agents with no
-   proxy hook, so per-request SSRF control is impossible until an isolated
-   egress runner exists (issue #104). `SCRIM_ENABLE=1` is a deliberate
-   acceptance of that gap, and the rung stays out of every default ladder.
+4. **`scrim` is opt-in AND isolated.** It is MIT and, since v0.3.0, routes
+   every navigation, redirect and subresource request through `SCRIM_PROXY`.
+   That is the transport half only: the caller must still block direct egress
+   (see `scripts/scrim_sandbox.py`). `SCRIM_ENABLE=1` is the explicit
+   acceptance, and the rung stays out of every default ladder because a render
+   is discovery evidence, never stream proof.
 
 Rungs, cheapest-and-most-permissive first:
 
@@ -35,7 +36,7 @@ Rungs, cheapest-and-most-permissive first:
 | `patchright` | local | Apache-2.0 | yes | on |
 | `camoufox` | local | MPL-2.0 | yes | on |
 | `nodriver` | local | **AGPL-3.0** | yes | **opt-in only** |
-| `scrim` | local | MIT | yes | **opt-in, held** |
+| `scrim` | local | MIT | yes | **opt-in, isolated only** |
 
 `urllib` exists so the ladder is **never empty**: this repo is stdlib-only by
 intent (`requirements-dev.txt` installs pytest and nothing else), so without it
@@ -725,32 +726,35 @@ class NodriverRung(LocalRung):
             )
 
 
-# --- Scrim: experimental, opt-in, held (issue #104) --------------------------
+# --- Scrim: experimental, opt-in, isolated (issue #104) ----------------------
 #
-# `strelov1/scrim` is a minimal MIT headless browser: DOM extraction and JS
-# execution, no layout, no paint, no media playback. The evaluation wants it as
-# a *diagnostic* renderer only. Two gates sit in front of it:
+# `d-oit/scrim` is a minimal MIT headless browser: DOM extraction and JS
+# execution, no layout, no paint, no media playback. Since v0.3.0 every
+# document, redirect, prefetch and subresource request honours `SCRIM_PROXY`,
+# but the README still requires that proxy to sit behind a sandbox or network
+# namespace which blocks direct egress. Two gates therefore remain:
 #
 # 1. `opt_in = True` — `--allow-opt-in` (or an explicit `rungs=` list), like
 #    nodriver. It never appears in DEFAULT_LADDER or HOST_LADDERS.
-# 2. The hold: scrim builds its own `ureq::Agent`s and performs every
-#    navigation, redirect, prefetch and subresource request itself, with no
-#    documented proxy configuration or fail-closed request-policy hook (review
-#    in do-web-doc-resolver #718). The SSRF guard below therefore covers only
-#    the top-level URL — subresource requests cannot be validated — so the rung
-#    refuses to run until `SCRIM_ENABLE=1` accepts exactly that.
+# 2. Explicit acceptance: `SCRIM_ENABLE=1`, and when
+#    `SCRIM_REQUIRE_PROXY=1` is set, a non-empty `SCRIM_PROXY` is mandatory.
+#    The proxy carries the SSRF policy; the caller must still block direct
+#    egress. `scripts/scrim_sandbox.py` is the committed runner for that shape.
 #
-# The binary is pinned because a benchmark result is only reproducible against
+# The binary is pinned because an extraction result is only reproducible against
 # one renderer version; a different `scrim --version` is a reported skip, not a
 # silent upgrade.
-SCRIM_PINNED_VERSION = "0.1.1"
+SCRIM_PINNED_VERSION = "0.3.0"
 SCRIM_BIN_ENV = "SCRIM_BIN"
 SCRIM_ENABLE_ENV = "SCRIM_ENABLE"
 SCRIM_ALLOW_LOCAL_ENV = "SCRIM_ALLOW_LOCAL"
+SCRIM_PROXY_ENV = "SCRIM_PROXY"
+SCRIM_REQUIRE_PROXY_ENV = "SCRIM_REQUIRE_PROXY"
 MAX_SCRIM_CHARS = 2_000_000
 SCRIM_ENV_KEEP = (
     "PATH", "HOME", "LANG", "LC_ALL", "TMPDIR",
     "SSL_CERT_FILE", "SSL_CERT_DIR", "SYSTEMROOT", "COMSPEC",
+    SCRIM_PROXY_ENV, SCRIM_REQUIRE_PROXY_ENV,
 )
 
 
@@ -780,8 +784,8 @@ def _scrim_release_version(binary: str) -> str:
 def _scrim_env() -> dict:
     """A least-privilege environment for the scrim process.
 
-    Only process plumbing is forwarded, so no credential, key or proxy setting
-    of the caller can leak into the renderer.
+    Only process plumbing and the explicit `SCRIM_PROXY` are forwarded, so no
+    credential or ambient proxy setting of the caller leaks into the renderer.
     """
     import os
 
@@ -799,8 +803,8 @@ def ssrf_guard_reason(url: str) -> str:
     http(s) only, and *every* address the host resolves to must be public —
     loopback, private, link-local (which covers cloud metadata endpoints),
     reserved, multicast and unspecified addresses are all refused. This guards
-    only the URL handed to the rung; scrim's own subresource requests are out
-    of its reach, which is precisely the hold above.
+    the URL handed to the rung; subresource requests are guarded by the
+    SSRF-filtering proxy that `scripts/scrim_sandbox.py` requires.
     """
     import ipaddress
     import socket
@@ -834,7 +838,7 @@ def ssrf_guard_reason(url: str) -> str:
 
 
 class ScrimRung(LocalRung):
-    """strelov1/scrim, pinned — experimental, opt-in, and held (issue #104).
+    """d-oit/scrim, pinned — experimental, opt-in, and isolated (issue #104).
 
     One-shot `scrim fetch <url> --dump html`: the dump goes to stdout, errors
     to stderr, exit 0/1. Scrim exposes no HTTP status in this mode and cannot
@@ -865,9 +869,17 @@ class ScrimRung(LocalRung):
             )
         if os.environ.get(SCRIM_ENABLE_ENV) != "1":
             return (
-                "scrim is held (issue #104): it performs its own navigation and "
-                "subresource requests with no SSRF-isolated egress proven; set "
-                f"{SCRIM_ENABLE_ENV}=1 only for isolated diagnostics"
+                "scrim is opt-in: set "
+                f"{SCRIM_ENABLE_ENV}=1 only inside an isolated egress runner "
+                "(SCRIM_PROXY plus a network namespace or equivalent)"
+            )
+        if (
+            os.environ.get(SCRIM_REQUIRE_PROXY_ENV) == "1"
+            and not os.environ.get(SCRIM_PROXY_ENV)
+        ):
+            return (
+                f"{SCRIM_REQUIRE_PROXY_ENV}=1 but {SCRIM_PROXY_ENV} is unset; "
+                "refusing to let scrim connect directly"
             )
         version = self._release_version(binary)
         if version and version != SCRIM_PINNED_VERSION:
@@ -1216,7 +1228,7 @@ def main() -> None:
     parser.add_argument(
         "--allow-opt-in",
         action="store_true",
-        help="include opt-in rungs such as the AGPL-3.0 nodriver and the held scrim",
+        help="include opt-in rungs such as the AGPL-3.0 nodriver and the isolated scrim",
     )
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT)
     parser.add_argument(
