@@ -1,114 +1,24 @@
 {
   "sporteurope.tv": {
     "source": "sporteurope.tv",
-    "attempts": 533,
-    "creates": 42,
+    "attempts": 747,
+    "creates": 56,
     "rejects": 0,
-    "skips": 491,
+    "skips": 691,
     "blocked": 0,
-    "hit_rate": 0.079
+    "hit_rate": 0.075
   },
   "365scores.com": {
     "source": "365scores.com",
-    "attempts": 14,
+    "attempts": 18,
     "creates": 0,
     "rejects": 0,
-    "skips": 14,
+    "skips": 18,
     "blocked": 0,
     "hit_rate": 0.0
   },
   "67.225.254.37:3963": {
     "source": "67.225.254.37:3963",
-    "attempts": 3,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 3,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "about.fiba.basketball": {
-    "source": "about.fiba.basketball",
-    "attempts": 30,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 30,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "aiscore.com": {
-    "source": "aiscore.com",
-    "attempts": 1,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 1,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "aktionen.sporteurope.tv": {
-    "source": "aktionen.sporteurope.tv",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "albaberlin.de": {
-    "source": "albaberlin.de",
-    "attempts": 90,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 90,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "aol.com": {
-    "source": "aol.com",
-    "attempts": 8,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 8,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "aol.de": {
-    "source": "aol.de",
-    "attempts": 30,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 30,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "apps.apple.com": {
-    "source": "apps.apple.com",
-    "attempts": 16,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 16,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "archysport.com": {
-    "source": "archysport.com",
-    "attempts": 5,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 5,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "ardmediathek.de": {
-    "source": "ardmediathek.de",
-    "attempts": 6,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 6,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "aut.ee": {
-    "source": "aut.ee",
     "attempts": 4,
     "creates": 0,
     "rejects": 0,
@@ -116,44 +26,89 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "bamberg.basketball": {
-    "source": "bamberg.basketball",
-    "attempts": 25,
+  "about.fiba.basketball": {
+    "source": "about.fiba.basketball",
+    "attempts": 42,
     "creates": 0,
     "rejects": 0,
-    "skips": 25,
+    "skips": 42,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "basketball-bund.de": {
-    "source": "basketball-bund.de",
-    "attempts": 59,
+  "aiscore.com": {
+    "source": "aiscore.com",
+    "attempts": 2,
     "creates": 0,
     "rejects": 0,
-    "skips": 59,
+    "skips": 2,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "basketball-stars.tv": {
-    "source": "basketball-stars.tv",
-    "attempts": 3,
+  "aktionen.sporteurope.tv": {
+    "source": "aktionen.sporteurope.tv",
+    "attempts": 21,
     "creates": 0,
     "rejects": 0,
-    "skips": 3,
+    "skips": 21,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "basketball-world.news": {
-    "source": "basketball-world.news",
-    "attempts": 27,
+  "albaberlin.de": {
+    "source": "albaberlin.de",
+    "attempts": 124,
     "creates": 0,
     "rejects": 0,
-    "skips": 27,
+    "skips": 124,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "basketball.realgm.com": {
-    "source": "basketball.realgm.com",
+  "aol.com": {
+    "source": "aol.com",
+    "attempts": 10,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 10,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "aol.de": {
+    "source": "aol.de",
+    "attempts": 38,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 38,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "apps.apple.com": {
+    "source": "apps.apple.com",
+    "attempts": 22,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 22,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "archysport.com": {
+    "source": "archysport.com",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "ardmediathek.de": {
+    "source": "ardmediathek.de",
+    "attempts": 8,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 8,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "aut.ee": {
+    "source": "aut.ee",
     "attempts": 5,
     "creates": 0,
     "rejects": 0,
@@ -161,35 +116,53 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
+  "bamberg.basketball": {
+    "source": "bamberg.basketball",
+    "attempts": 31,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 31,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "basketball-bund.de": {
+    "source": "basketball-bund.de",
+    "attempts": 80,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 80,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "basketball-stars.tv": {
+    "source": "basketball-stars.tv",
+    "attempts": 4,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 4,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "basketball-world.news": {
+    "source": "basketball-world.news",
+    "attempts": 40,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 40,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "basketball.realgm.com": {
+    "source": "basketball.realgm.com",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
   "basketballimtv.de": {
     "source": "basketballimtv.de",
-    "attempts": 2,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 2,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "basketballsphere.com": {
-    "source": "basketballsphere.com",
-    "attempts": 2,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 2,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "baskets-jena.de": {
-    "source": "baskets-jena.de",
-    "attempts": 14,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 14,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "bbcs.youtrack.cloud": {
-    "source": "bbcs.youtrack.cloud",
     "attempts": 3,
     "creates": 0,
     "rejects": 0,
@@ -197,35 +170,71 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "bblprofis.de": {
-    "source": "bblprofis.de",
-    "attempts": 46,
+  "basketballsphere.com": {
+    "source": "basketballsphere.com",
+    "attempts": 3,
     "creates": 0,
     "rejects": 0,
-    "skips": 46,
+    "skips": 3,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "baskets-jena.de": {
+    "source": "baskets-jena.de",
+    "attempts": 20,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 20,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "bbcs.youtrack.cloud": {
+    "source": "bbcs.youtrack.cloud",
+    "attempts": 4,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 4,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "bblprofis.de": {
+    "source": "bblprofis.de",
+    "attempts": 65,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 65,
     "blocked": 0,
     "hit_rate": 0.0
   },
   "bcl.staylive.tv": {
     "source": "bcl.staylive.tv",
-    "attempts": 9,
+    "attempts": 11,
     "creates": 0,
     "rejects": 0,
-    "skips": 9,
+    "skips": 11,
     "blocked": 0,
     "hit_rate": 0.0
   },
   "bender.bsplayer.com": {
     "source": "bender.bsplayer.com",
-    "attempts": 1,
+    "attempts": 2,
     "creates": 0,
     "rejects": 0,
-    "skips": 1,
+    "skips": 2,
     "blocked": 0,
     "hit_rate": 0.0
   },
   "bild.de": {
     "source": "bild.de",
+    "attempts": 3,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 3,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "blackheroesfoundation.org": {
+    "source": "blackheroesfoundation.org",
     "attempts": 1,
     "creates": 0,
     "rejects": 0,
@@ -235,51 +244,6 @@
   },
   "broadbandtvnews.com": {
     "source": "broadbandtvnews.com",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "calovo.de": {
-    "source": "calovo.de",
-    "attempts": 3,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 3,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "championsleague.basketball": {
-    "source": "championsleague.basketball",
-    "attempts": 74,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 74,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "championstream.de": {
-    "source": "championstream.de",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "cms.magentasport.de": {
-    "source": "cms.magentasport.de",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "couchultras.com": {
-    "source": "couchultras.com",
     "attempts": 21,
     "creates": 0,
     "rejects": 0,
@@ -287,233 +251,8 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "dazn.com": {
-    "source": "dazn.com",
-    "attempts": 329,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 329,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "dazngroup.com": {
-    "source": "dazngroup.com",
-    "attempts": 10,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 10,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "directv.com": {
-    "source": "directv.com",
-    "attempts": 2,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 2,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "dosbnewmedia.de": {
-    "source": "dosbnewmedia.de",
-    "attempts": 30,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 30,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "dslweb.de": {
-    "source": "dslweb.de",
-    "attempts": 11,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 11,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "dwdl.de": {
-    "source": "dwdl.de",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "dyn.media": {
-    "source": "dyn.media",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "dyn.sport": {
-    "source": "dyn.sport",
-    "attempts": 153,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 153,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "dynmedia.com": {
-    "source": "dynmedia.com",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "easl.basketball": {
-    "source": "easl.basketball",
-    "attempts": 5,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 5,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "easycredit-bbl.de": {
-    "source": "easycredit-bbl.de",
-    "attempts": 30,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 30,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "enbleague.eu": {
-    "source": "enbleague.eu",
-    "attempts": 60,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 60,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "euroleague.net": {
-    "source": "euroleague.net",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "euroleague.tv": {
-    "source": "euroleague.tv",
-    "attempts": 50,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 50,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "euroleaguebasketball.net": {
-    "source": "euroleaguebasketball.net",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "eurosport.de": {
-    "source": "eurosport.de",
-    "attempts": 3,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 3,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "eurosport.no": {
-    "source": "eurosport.no",
-    "attempts": 2,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 2,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "eurosport.ro": {
-    "source": "eurosport.ro",
-    "attempts": 5,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 5,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "ewe-baskets.de": {
-    "source": "ewe-baskets.de",
-    "attempts": 12,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 12,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "fcbayern.com": {
-    "source": "fcbayern.com",
-    "attempts": 42,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 42,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "fiba.basketball": {
-    "source": "fiba.basketball",
-    "attempts": 45,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 45,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "fibalivestats.dcd.shared.geniussports.com": {
-    "source": "fibalivestats.dcd.shared.geniussports.com",
-    "attempts": 1,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 1,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "flashscore.com": {
-    "source": "flashscore.com",
-    "attempts": 6,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 6,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "flashscore.de": {
-    "source": "flashscore.de",
-    "attempts": 2,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 2,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "flashscoreusa.com": {
-    "source": "flashscoreusa.com",
-    "attempts": 11,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 11,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "flohoops.com": {
-    "source": "flohoops.com",
+  "calovo.de": {
+    "source": "calovo.de",
     "attempts": 4,
     "creates": 0,
     "rejects": 0,
@@ -521,17 +260,134 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "fubo.tv": {
-    "source": "fubo.tv",
-    "attempts": 44,
+  "championsleague.basketball": {
+    "source": "championsleague.basketball",
+    "attempts": 100,
     "creates": 0,
     "rejects": 0,
-    "skips": 44,
+    "skips": 100,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "go3.lt": {
-    "source": "go3.lt",
+  "championstream.de": {
+    "source": "championstream.de",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "cms.magentasport.de": {
+    "source": "cms.magentasport.de",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "couchultras.com": {
+    "source": "couchultras.com",
+    "attempts": 27,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 27,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "dazn.com": {
+    "source": "dazn.com",
+    "attempts": 459,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 459,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "dazngroup.com": {
+    "source": "dazngroup.com",
+    "attempts": 14,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 14,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "dfbplay.tv": {
+    "source": "dfbplay.tv",
+    "attempts": 1,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 1,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "directv.com": {
+    "source": "directv.com",
+    "attempts": 3,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 3,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "dosbnewmedia.de": {
+    "source": "dosbnewmedia.de",
+    "attempts": 42,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 42,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "dslweb.de": {
+    "source": "dslweb.de",
+    "attempts": 18,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 18,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "dwdl.de": {
+    "source": "dwdl.de",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "dyn.media": {
+    "source": "dyn.media",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "dyn.sport": {
+    "source": "dyn.sport",
+    "attempts": 215,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 215,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "dynmedia.com": {
+    "source": "dynmedia.com",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "easl.basketball": {
+    "source": "easl.basketball",
     "attempts": 6,
     "creates": 0,
     "rejects": 0,
@@ -539,8 +395,197 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
+  "easycredit-bbl.de": {
+    "source": "easycredit-bbl.de",
+    "attempts": 45,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 45,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "enbleague.eu": {
+    "source": "enbleague.eu",
+    "attempts": 84,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 84,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "euroleague.net": {
+    "source": "euroleague.net",
+    "attempts": 20,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 20,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "euroleague.tv": {
+    "source": "euroleague.tv",
+    "attempts": 68,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 68,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "euroleaguebasketball.com": {
+    "source": "euroleaguebasketball.com",
+    "attempts": 1,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 1,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "euroleaguebasketball.net": {
+    "source": "euroleaguebasketball.net",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "eurosport.de": {
+    "source": "eurosport.de",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "eurosport.no": {
+    "source": "eurosport.no",
+    "attempts": 3,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 3,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "eurosport.ro": {
+    "source": "eurosport.ro",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "ewe-baskets.de": {
+    "source": "ewe-baskets.de",
+    "attempts": 15,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 15,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "fcbayern.com": {
+    "source": "fcbayern.com",
+    "attempts": 60,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 60,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "fiba.basketball": {
+    "source": "fiba.basketball",
+    "attempts": 61,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 61,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "fibalivestats.dcd.shared.geniussports.com": {
+    "source": "fibalivestats.dcd.shared.geniussports.com",
+    "attempts": 3,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 3,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "flashscore.com": {
+    "source": "flashscore.com",
+    "attempts": 9,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 9,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "flashscore.de": {
+    "source": "flashscore.de",
+    "attempts": 3,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 3,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "flashscoreusa.com": {
+    "source": "flashscoreusa.com",
+    "attempts": 15,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 15,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "flohoops.com": {
+    "source": "flohoops.com",
+    "attempts": 5,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 5,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "fubo.tv": {
+    "source": "fubo.tv",
+    "attempts": 61,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 61,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "go3.lt": {
+    "source": "go3.lt",
+    "attempts": 9,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 9,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
   "goal.com": {
     "source": "goal.com",
+    "attempts": 3,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 3,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "hamburgtowers.de": {
+    "source": "hamburgtowers.de",
+    "attempts": 12,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 12,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "hbbtv.nets-sr.com": {
+    "source": "hbbtv.nets-sr.com",
     "attempts": 2,
     "creates": 0,
     "rejects": 0,
@@ -548,35 +593,26 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "hamburgtowers.de": {
-    "source": "hamburgtowers.de",
-    "attempts": 10,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 10,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "hbbtv.nets-sr.com": {
-    "source": "hbbtv.nets-sr.com",
-    "attempts": 1,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 1,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
   "ie1-rgxsbg.sbgcdn.com": {
     "source": "ie1-rgxsbg.sbgcdn.com",
-    "attempts": 1,
+    "attempts": 2,
     "creates": 0,
     "rejects": 0,
-    "skips": 1,
+    "skips": 2,
     "blocked": 0,
     "hit_rate": 0.0
   },
   "joyn.de": {
     "source": "joyn.de",
+    "attempts": 3,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 3,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "justwatch.com": {
+    "source": "justwatch.com",
     "attempts": 1,
     "creates": 0,
     "rejects": 0,
@@ -586,87 +622,15 @@
   },
   "kalender.videoschiri.com": {
     "source": "kalender.videoschiri.com",
-    "attempts": 15,
+    "attempts": 20,
     "creates": 0,
     "rejects": 0,
-    "skips": 15,
+    "skips": 20,
     "blocked": 0,
     "hit_rate": 0.0
   },
   "lbatv.com": {
     "source": "lbatv.com",
-    "attempts": 9,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 9,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "legabasket.it": {
-    "source": "legabasket.it",
-    "attempts": 12,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 12,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "legiakosz.com": {
-    "source": "legiakosz.com",
-    "attempts": 5,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 5,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "live.2basketballbundesliga.de": {
-    "source": "live.2basketballbundesliga.de",
-    "attempts": 6,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 6,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "liveimtv.de": {
-    "source": "liveimtv.de",
-    "attempts": 4,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 4,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "liveleagues.st": {
-    "source": "liveleagues.st",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "livescore.com": {
-    "source": "livescore.com",
-    "attempts": 6,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 6,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "livescorehunter.com": {
-    "source": "livescorehunter.com",
-    "attempts": 6,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 6,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "livesport.com": {
-    "source": "livesport.com",
     "attempts": 11,
     "creates": 0,
     "rejects": 0,
@@ -674,314 +638,26 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "livesportsontv.com": {
-    "source": "livesportsontv.com",
-    "attempts": 46,
+  "legabasket.it": {
+    "source": "legabasket.it",
+    "attempts": 16,
     "creates": 0,
     "rejects": 0,
-    "skips": 46,
+    "skips": 16,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "livetv-de2.com": {
-    "source": "livetv-de2.com",
-    "attempts": 3,
+  "legiakosz.com": {
+    "source": "legiakosz.com",
+    "attempts": 6,
     "creates": 0,
     "rejects": 0,
-    "skips": 3,
+    "skips": 6,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "livetv.lifestyle": {
-    "source": "livetv.lifestyle",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "m.aiscore.com": {
-    "source": "m.aiscore.com",
-    "attempts": 5,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 5,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "m.dongqiudi.com": {
-    "source": "m.dongqiudi.com",
-    "attempts": 2,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 2,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "magenta.tv": {
-    "source": "magenta.tv",
-    "attempts": 435,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 435,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "magentasport.de": {
-    "source": "magentasport.de",
-    "attempts": 116,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 116,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "matchora.st": {
-    "source": "matchora.st",
-    "attempts": 5,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 5,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "mdr.de": {
-    "source": "mdr.de",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "mecze24.pl": {
-    "source": "mecze24.pl",
-    "attempts": 5,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 5,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "morgenpost.de": {
-    "source": "morgenpost.de",
-    "attempts": 3,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 3,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "msn.com": {
-    "source": "msn.com",
-    "attempts": 22,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 22,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "nbbl-basketball.de": {
-    "source": "nbbl-basketball.de",
-    "attempts": 45,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 45,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "nbl.basketball.bg": {
-    "source": "nbl.basketball.bg",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "nbl.com.au": {
-    "source": "nbl.com.au",
-    "attempts": 45,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 45,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "netzwelt.de": {
-    "source": "netzwelt.de",
-    "attempts": 20,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 20,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "news.de": {
-    "source": "news.de",
-    "attempts": 57,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 57,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "nowtv.it": {
-    "source": "nowtv.it",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "oddspedia.com": {
-    "source": "oddspedia.com",
-    "attempts": 4,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 4,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "official-vip.com": {
-    "source": "official-vip.com",
-    "attempts": 4,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 4,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "pallacanestrovarese.it": {
-    "source": "pallacanestrovarese.it",
-    "attempts": 10,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 10,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "protipster.com": {
-    "source": "protipster.com",
-    "attempts": 4,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 4,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "seawolves.de": {
-    "source": "seawolves.de",
-    "attempts": 3,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 3,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "sky.at": {
-    "source": "sky.at",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "sky.co.nz": {
-    "source": "sky.co.nz",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "sky.de": {
-    "source": "sky.de",
-    "attempts": 30,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 30,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "skysports.com": {
-    "source": "skysports.com",
-    "attempts": 68,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 68,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "snai.it": {
-    "source": "snai.it",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "sofascore.com": {
-    "source": "sofascore.com",
-    "attempts": 21,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 21,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "solidsport.com": {
-    "source": "solidsport.com",
-    "attempts": 3,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 3,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "sport.sky.ch": {
-    "source": "sport.sky.ch",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "sport.sky.de": {
-    "source": "sport.sky.de",
-    "attempts": 85,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 85,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "sport1.de": {
-    "source": "sport1.de",
-    "attempts": 26,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 26,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "sportaz.st": {
-    "source": "sportaz.st",
-    "attempts": 5,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 5,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "sportbild.bild.de": {
-    "source": "sportbild.bild.de",
+  "live.2basketballbundesliga.de": {
+    "source": "live.2basketballbundesliga.de",
     "attempts": 9,
     "creates": 0,
     "rejects": 0,
@@ -989,26 +665,44 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "sportbuzzer.de": {
-    "source": "sportbuzzer.de",
-    "attempts": 1,
+  "liveimtv.de": {
+    "source": "liveimtv.de",
+    "attempts": 8,
     "creates": 0,
     "rejects": 0,
-    "skips": 1,
+    "skips": 8,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "sportdeutschland.tv": {
-    "source": "sportdeutschland.tv",
-    "attempts": 1,
+  "liveleagues.st": {
+    "source": "liveleagues.st",
+    "attempts": 21,
     "creates": 0,
     "rejects": 0,
-    "skips": 1,
+    "skips": 21,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "sportmediaset.mediaset.it": {
-    "source": "sportmediaset.mediaset.it",
+  "livescore.com": {
+    "source": "livescore.com",
+    "attempts": 8,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 8,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "livescorehunter.com": {
+    "source": "livescorehunter.com",
+    "attempts": 10,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 10,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "livesport.com": {
+    "source": "livesport.com",
     "attempts": 15,
     "creates": 0,
     "rejects": 0,
@@ -1016,26 +710,107 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "sports.justwatch.com": {
-    "source": "sports.justwatch.com",
-    "attempts": 85,
+  "livesportsontv.com": {
+    "source": "livesportsontv.com",
+    "attempts": 63,
     "creates": 0,
     "rejects": 0,
-    "skips": 85,
+    "skips": 63,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "sportschau.de": {
-    "source": "sportschau.de",
-    "attempts": 18,
+  "livetv-de2.com": {
+    "source": "livetv-de2.com",
+    "attempts": 4,
     "creates": 0,
     "rejects": 0,
-    "skips": 18,
+    "skips": 4,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "spox.com": {
-    "source": "spox.com",
+  "livetv.lifestyle": {
+    "source": "livetv.lifestyle",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "m.aiscore.com": {
+    "source": "m.aiscore.com",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "m.dongqiudi.com": {
+    "source": "m.dongqiudi.com",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "magenta.tv": {
+    "source": "magenta.tv",
+    "attempts": 609,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 609,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "magentasport.de": {
+    "source": "magentasport.de",
+    "attempts": 162,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 162,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "matchora.st": {
+    "source": "matchora.st",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "mdr.de": {
+    "source": "mdr.de",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "mecze24.pl": {
+    "source": "mecze24.pl",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "morgenpost.de": {
+    "source": "morgenpost.de",
+    "attempts": 4,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 4,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "msn.com": {
+    "source": "msn.com",
     "attempts": 30,
     "creates": 0,
     "rejects": 0,
@@ -1043,89 +818,35 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "streamwert.de": {
-    "source": "streamwert.de",
-    "attempts": 5,
+  "nbbl-basketball.de": {
+    "source": "nbbl-basketball.de",
+    "attempts": 63,
     "creates": 0,
     "rejects": 0,
-    "skips": 5,
+    "skips": 63,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "telekom-baskets-bonn.de": {
-    "source": "telekom-baskets-bonn.de",
-    "attempts": 34,
+  "nbl.basketball.bg": {
+    "source": "nbl.basketball.bg",
+    "attempts": 21,
     "creates": 0,
     "rejects": 0,
-    "skips": 34,
+    "skips": 21,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "telekom.com": {
-    "source": "telekom.com",
-    "attempts": 2,
+  "nbl.com.au": {
+    "source": "nbl.com.au",
+    "attempts": 62,
     "creates": 0,
     "rejects": 0,
-    "skips": 2,
+    "skips": 62,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "telekomsport.de": {
-    "source": "telekomsport.de",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "thesportscommons.com": {
-    "source": "thesportscommons.com",
-    "attempts": 8,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 8,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "tickets.hamburgtowers.de": {
-    "source": "tickets.hamburgtowers.de",
-    "attempts": 1,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 1,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "tips.gg": {
-    "source": "tips.gg",
-    "attempts": 4,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 4,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "tlz.de": {
-    "source": "tlz.de",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "tntsports.co.uk": {
-    "source": "tntsports.co.uk",
-    "attempts": 20,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 20,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "tv.youtube.com": {
-    "source": "tv.youtube.com",
+  "netzwelt.de": {
+    "source": "netzwelt.de",
     "attempts": 27,
     "creates": 0,
     "rejects": 0,
@@ -1133,62 +854,26 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "uber-arena.de": {
-    "source": "uber-arena.de",
-    "attempts": 8,
+  "news.de": {
+    "source": "news.de",
+    "attempts": 77,
     "creates": 0,
     "rejects": 0,
-    "skips": 8,
+    "skips": 77,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "wc.sportwetten24.com": {
-    "source": "wc.sportwetten24.com",
-    "attempts": 4,
+  "nowtv.it": {
+    "source": "nowtv.it",
+    "attempts": 21,
     "creates": 0,
     "rejects": 0,
-    "skips": 4,
+    "skips": 21,
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "web.basketball.scb.world": {
-    "source": "web.basketball.scb.world",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "wheresports.com": {
-    "source": "wheresports.com",
-    "attempts": 15,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 15,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "world-today-news.com": {
-    "source": "world-today-news.com",
-    "attempts": 3,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 3,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "wowtv.de": {
-    "source": "wowtv.de",
-    "attempts": 13,
-    "creates": 0,
-    "rejects": 0,
-    "skips": 13,
-    "blocked": 0,
-    "hit_rate": 0.0
-  },
-  "wuerzburg-baskets.de": {
-    "source": "wuerzburg-baskets.de",
+  "oddspedia.com": {
+    "source": "oddspedia.com",
     "attempts": 5,
     "creates": 0,
     "rejects": 0,
@@ -1196,17 +881,35 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "www.euroleaguebasketball.net": {
-    "source": "www.euroleaguebasketball.net",
-    "attempts": 15,
+  "official-vip.com": {
+    "source": "official-vip.com",
+    "attempts": 5,
     "creates": 0,
     "rejects": 0,
-    "skips": 0,
-    "blocked": 15,
+    "skips": 5,
+    "blocked": 0,
     "hit_rate": 0.0
   },
-  "xscores.com": {
-    "source": "xscores.com",
+  "pallacanestrovarese.it": {
+    "source": "pallacanestrovarese.it",
+    "attempts": 13,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 13,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "protipster.com": {
+    "source": "protipster.com",
+    "attempts": 7,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 7,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "scores24.live": {
+    "source": "scores24.live",
     "attempts": 3,
     "creates": 0,
     "rejects": 0,
@@ -1214,30 +917,426 @@
     "blocked": 0,
     "hit_rate": 0.0
   },
-  "youtube.com": {
-    "source": "youtube.com",
-    "attempts": 9310,
+  "seawolves.de": {
+    "source": "seawolves.de",
+    "attempts": 4,
     "creates": 0,
     "rejects": 0,
-    "skips": 9310,
+    "skips": 4,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sky.at": {
+    "source": "sky.at",
+    "attempts": 22,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 22,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sky.co.nz": {
+    "source": "sky.co.nz",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sky.de": {
+    "source": "sky.de",
+    "attempts": 42,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 42,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "skysports.com": {
+    "source": "skysports.com",
+    "attempts": 98,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 98,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "snai.it": {
+    "source": "snai.it",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sofascore.com": {
+    "source": "sofascore.com",
+    "attempts": 28,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 28,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "solidsport.com": {
+    "source": "solidsport.com",
+    "attempts": 4,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 4,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sport.sky.ch": {
+    "source": "sport.sky.ch",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sport.sky.de": {
+    "source": "sport.sky.de",
+    "attempts": 116,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 116,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sport1.de": {
+    "source": "sport1.de",
+    "attempts": 35,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 35,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sportaz.st": {
+    "source": "sportaz.st",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sportbild.bild.de": {
+    "source": "sportbild.bild.de",
+    "attempts": 13,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 13,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sportbuzzer.de": {
+    "source": "sportbuzzer.de",
+    "attempts": 2,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 2,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sportdeutschland.tv": {
+    "source": "sportdeutschland.tv",
+    "attempts": 2,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 2,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sportmediaset.mediaset.it": {
+    "source": "sportmediaset.mediaset.it",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sports.justwatch.com": {
+    "source": "sports.justwatch.com",
+    "attempts": 119,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 119,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "sportschau.de": {
+    "source": "sportschau.de",
+    "attempts": 25,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 25,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "spox.com": {
+    "source": "spox.com",
+    "attempts": 41,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 41,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "streamwert.de": {
+    "source": "streamwert.de",
+    "attempts": 6,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 6,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "telekom-baskets-bonn.de": {
+    "source": "telekom-baskets-bonn.de",
+    "attempts": 46,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 46,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "telekom.com": {
+    "source": "telekom.com",
+    "attempts": 3,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 3,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "telekomsport.de": {
+    "source": "telekomsport.de",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "thesportscommons.com": {
+    "source": "thesportscommons.com",
+    "attempts": 14,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 14,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "tickets.hamburgtowers.de": {
+    "source": "tickets.hamburgtowers.de",
+    "attempts": 2,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 2,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "tips.gg": {
+    "source": "tips.gg",
+    "attempts": 5,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 5,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "tlz.de": {
+    "source": "tlz.de",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "tntsports.co.uk": {
+    "source": "tntsports.co.uk",
+    "attempts": 30,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 30,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "tod.tv": {
+    "source": "tod.tv",
+    "attempts": 1,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 1,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "tv.youtube.com": {
+    "source": "tv.youtube.com",
+    "attempts": 36,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 36,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "tvmovie.de": {
+    "source": "tvmovie.de",
+    "attempts": 1,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 1,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "twitch.tv": {
+    "source": "twitch.tv",
+    "attempts": 1,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 1,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "uber-arena.de": {
+    "source": "uber-arena.de",
+    "attempts": 10,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 10,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "verein.hamburgtowers.de": {
+    "source": "verein.hamburgtowers.de",
+    "attempts": 1,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 1,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "vetconceptgladiators.de": {
+    "source": "vetconceptgladiators.de",
+    "attempts": 1,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 1,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "watch.dfbtvplus.de": {
+    "source": "watch.dfbtvplus.de",
+    "attempts": 1,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 1,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "wc.sportwetten24.com": {
+    "source": "wc.sportwetten24.com",
+    "attempts": 5,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 5,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "web.basketball.scb.world": {
+    "source": "web.basketball.scb.world",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 21,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "wheresports.com": {
+    "source": "wheresports.com",
+    "attempts": 20,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 20,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "world-today-news.com": {
+    "source": "world-today-news.com",
+    "attempts": 4,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 4,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "wowtv.de": {
+    "source": "wowtv.de",
+    "attempts": 18,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 18,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "wuerzburg-baskets.de": {
+    "source": "wuerzburg-baskets.de",
+    "attempts": 7,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 7,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "www.euroleaguebasketball.net": {
+    "source": "www.euroleaguebasketball.net",
+    "attempts": 21,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 0,
+    "blocked": 21,
+    "hit_rate": 0.0
+  },
+  "xscores.com": {
+    "source": "xscores.com",
+    "attempts": 4,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 4,
+    "blocked": 0,
+    "hit_rate": 0.0
+  },
+  "youtube.com": {
+    "source": "youtube.com",
+    "attempts": 13140,
+    "creates": 0,
+    "rejects": 0,
+    "skips": 13140,
     "blocked": 0,
     "hit_rate": 0.0
   },
   "zattoo.com": {
     "source": "zattoo.com",
-    "attempts": 15,
+    "attempts": 21,
     "creates": 0,
     "rejects": 0,
-    "skips": 15,
+    "skips": 21,
     "blocked": 0,
     "hit_rate": 0.0
   },
   "zivosports.tv": {
     "source": "zivosports.tv",
-    "attempts": 10,
+    "attempts": 12,
     "creates": 0,
     "rejects": 0,
-    "skips": 10,
+    "skips": 12,
     "blocked": 0,
     "hit_rate": 0.0
   }
