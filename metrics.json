@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 151,
+    "inconclusive": 153,
     "judged": 0,
     "precision": null,
-    "rows": 151,
+    "rows": 153,
     "verified": 0,
     "wrong": 0
   },
@@ -44,9 +44,9 @@
     ]
   },
   "recall": {
-    "captured": 0,
-    "eligible": 22,
-    "missed": 22,
+    "captured": 1,
+    "eligible": 24,
+    "missed": 23,
     "missed_keys": [
       "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
       "BBL|BMA365 Bamberg Baskets|Fitness First Würzburg Baskets|2026-12-27T17:00Z",
@@ -69,16 +69,17 @@
       "ENBL|CSO VOLUNTARI|HKK Zrinjski 1992|2027-01-27T19:15Z",
       "ENBL|Donar Groningen|HKK Zrinjski 1992|2027-02-03T18:30Z",
       "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
+      "EuroLeague|Dubai Basketball|FC Bayern München|2027-01-08T16:00Z",
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ],
-    "named_games": 76,
+    "named_games": 78,
     "observation_named": 9,
-    "outcome_only_named": 13,
-    "recall": 0.0,
-    "rows": 9885,
-    "unattributed_urls": 1362,
+    "outcome_only_named": 15,
+    "recall": 0.042,
+    "rows": 9931,
+    "unattributed_urls": 1360,
     "unique_games": 1438,
-    "unverifiable": 22,
+    "unverifiable": 23,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
       "BBL|BMA365 Bamberg Baskets|Fitness First Würzburg Baskets|2026-12-27T17:00Z",
@@ -101,33 +102,17 @@
       "ENBL|CSO VOLUNTARI|HKK Zrinjski 1992|2027-01-27T19:15Z",
       "ENBL|Donar Groningen|HKK Zrinjski 1992|2027-02-03T18:30Z",
       "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
+      "EuroLeague|Dubai Basketball|FC Bayern München|2027-01-08T16:00Z",
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "2026-12-28T22:55Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 151,
-    "candidates_rows": 9885,
+    "audit_rows": 153,
+    "candidates_rows": 9931,
     "fixtures_rows": 28
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 18,
-        "judged": 0,
-        "precision": null,
-        "rows": 18,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-28T16:55Z",
-      "unique_games": 0
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -300,6 +285,23 @@
     },
     {
       "audit": {
+        "inconclusive": 2,
+        "judged": 0,
+        "precision": null,
+        "rows": 2,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 46,
+      "run_id": "2026-12-28T23:14Z",
+      "unique_games": 46
+    },
+    {
+      "audit": {
         "inconclusive": 0,
         "judged": 0,
         "precision": null,
@@ -350,5 +352,5 @@
       "unique_games": 96
     }
   ],
-  "ts": "2026-12-28T22:55:24.127059+00:00"
+  "ts": "2026-12-28T23:14:45.691618+00:00"
 }
