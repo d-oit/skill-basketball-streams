@@ -130,6 +130,54 @@ class TestValidCandidateExtraction:
         result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
         assert len(result["candidates"]) == 1
 
+    def test_dyn_hyphen_pairing_becomes_candidate(self):
+        evidence = _evidence([
+            _channel("dynbasketball", "UCCZUPWzG8DALMNwAVy5OEZQ", [
+                _video(
+                    "r2wQfdY7Bxs",
+                    "Rutronik Stars Keltern - Herner TC "
+                    "(Toyota Damen Basketball Bundesliga 2026/27)",
+                    "2026-11-13T17:15:00+00:00",
+                ),
+            ]),
+        ])
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert len(result["candidates"]) == 1
+        candidate = result["candidates"][0]
+        assert candidate["league"] == "DBBL"
+        assert candidate["teams"] == ["Rutronik Stars Keltern", "Herner TC"]
+
+    def test_aycorp_individual_game_drops_channel_suffix(self):
+        evidence = _evidence([
+            _channel("aycorpsports", "UCpJXOJYrJhXzgGcjL9Qdeiw", [
+                _video(
+                    "aycorpGame1",
+                    "JACKSON vs. DEXTER - Basketball 2026/27 - AYCORP SPORTS",
+                    "2026-11-13T18:00:00+00:00",
+                ),
+            ]),
+        ])
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert len(result["candidates"]) == 1
+        candidate = result["candidates"][0]
+        assert candidate["league"] == "High School Basketball"
+        assert candidate["teams"] == ["JACKSON", "DEXTER"]
+
+    def test_aycorp_tournament_block_is_not_a_single_game(self):
+        evidence = _evidence([
+            _channel("aycorpsports", "UCpJXOJYrJhXzgGcjL9Qdeiw", [
+                _video(
+                    "aycorpBlock",
+                    "BLOOMFIELD CHRISTMAS TOURNAMENT 2026 DAY 2 (Games 1-4) "
+                    " - Basketball 2026 - AYCORP SPORTS",
+                    "2026-11-13T18:00:00+00:00",
+                ),
+            ]),
+        ])
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert result["candidates"] == []
+        assert result["rejected"][0]["reason_code"] == REASON_NO_TEAMS
+
     def test_sporteurope_free_game_becomes_candidate(self):
         evidence = _evidence(
             [],

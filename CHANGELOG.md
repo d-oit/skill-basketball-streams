@@ -2,6 +2,19 @@
 
 _No unreleased changes yet._
 
+## [1.17.0] - 2026-12-28
+
+### Added
+
+- **`@aycorpsports` is an approved YouTube source.** Operator-requested AYCORP Sports (`UCpJXOJYrJhXzgGcjL9Qdeiw`) carries regional US high-school and Christmas-tournament basketball live and free on public YouTube. It is registered in `config/sources.json`, `config/youtube-live-queries.json` and the Tier 6 allow-list; because it is not a German league, every game still passes the full seven-check pipeline. Verified 2026-12-28 with two live and two upcoming broadcasts.
+- **`@dynbasketball` and `@aycorpsports` join the in-day league watch.** Both are flagged `"watch": true`, so `league-watch.yml` re-polls their `/streams` tabs and RSS feeds at 12:30, 16:30 and 20:30 UTC instead of waiting for the next daily run. AYCORP uses the `basketball_nba` title filter to drop non-basketball uploads before watch-page enrichment; Dyn has no filter.
+
+### Changed
+
+- **Channel IDs are mapped for watch-page lookups.** `scripts/youtube_tab.py` resolves `@dynbasketball` (`UCCZUPWzG8DALMNwAVy5OEZQ`) and `@aycorpsports` (`UCpJXOJYrJhXzgGcjL9Qdeiw`) directly, and `DEFAULT_ALLOWED_HANDLES` includes AYCORP.
+- **Deterministic extraction understands both channels' title conventions.** `scripts/extract_from_evidence.py` now reads Dyn's `Team A - Team B (competition)` titles and strips AYCORP's `- Basketball 2026/27 - AYCORP SPORTS` suffix before applying the existing exactly-two-teams rule. AYCORP tournament-day blocks (`DAY 2 (Games 1-4)`) still name no pairing and stay rejected; the change does not guess teams or widen the dash rule to other channels.
+- **Documentation and tests pin the expanded allow-list and watched-channel set.** `references/approved-sources.md`, `references/youtube-live-search.md`, `docs/runtime.md`, `SKILL.md` and `README.md` name the new channels; the YouTube and league-watch tests assert the channel IDs, filters and watched set.
+
 ## [1.16.0] - 2026-12-28
 
 ### Added

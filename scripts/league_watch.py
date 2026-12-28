@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-"""league_watch.py — a cheap in-day discovery pass for the approved league channels.
+"""league_watch.py — a cheap in-day discovery pass for the approved late channels.
 
-Why this exists. The runtime runs **once** a day (`30 8 * * *`), and the two
-approved league channels publish their scheduled broadcasts late: `@legabasket`
+Why this exists. The runtime runs **once** a day (`30 8 * * *`), and several
+approved channels publish their scheduled broadcasts late: `@legabasket`
 (LBA Serie A) and `@basketliga` (PGE Basket Liga) typically create the broadcast
-placeholder 1–3 days before tip, but the time of day varies. Measured
+placeholder 1–3 days before tip, but the time of day varies, while
+`@dynbasketball` and `@aycorpsports` can announce a live game only hours before
+it starts. Measured
 2026-12-10: `@legabasket` published the playlist entry for Pallacanestro Varese
 vs Maxima Roma (tip 2026-12-13 11:30 CET) at **16:34 UTC** — eight hours after
 that morning's run. The next run was ~16 hours later, and an Italian Sunday game
@@ -14,9 +16,9 @@ rejects the placeholder permanently.
 
 So this script is the second (and third) pair of eyes. It polls only the
 channels flagged `"watch": true` in `config/youtube-live-queries.json` —
-`@legabasket`, `@basketliga`, and `@SkySportDE` through the
-`"basketball_nba"` title filter because Sky's channel also carries football and
-other sports. It makes `urllib` fetches of RSS, `/streams` and up to
+`@legabasket`, `@basketliga`, `@dynbasketball`, `@aycorpsports`, and
+`@SkySportDE` through the `"basketball_nba"` title filter because Sky's channel
+also carries football and other sports. It makes `urllib` fetches of RSS, `/streams` and up to
 `--max-watch` watch pages per handle, no search API and no model call — and
 answers one question:
 
@@ -40,7 +42,7 @@ Two design rules, both learned in this repository:
    identity (`handle/video_id`) was never seen, when `scheduled_start` differs
    from what the state recorded, or when `is_live_now` flips. A retitled video
    is not news, and dispatching a full run for it would spend quota on nothing.
-3. **A new upload is not a new broadcast.** Both channels post highlights,
+3. **A new upload is not a new broadcast.** These channels post highlights,
    interviews and full-game VODs, and `@basketliga` does it after every round.
    Only a row carrying `scheduled_start` or `is_live_now` can become a calendar
    event — the runtime's live-only gate rejects the rest before Check 1 — so
@@ -57,9 +59,10 @@ Two design rules, both learned in this repository:
    already been dispatched `MAX_DISPATCH_ATTEMPTS` times is dropped instead of
    retried — an unbounded retry loop spends a full run's quota per pass to fail
    identically (measured 2026-12-24…26, eight consecutive timeouts).
-5. **A general-sports channel is filtered before it costs anything.**
+5. **A multi-sport channel is filtered before it costs anything.**
    `@SkySportDE` carries football, tennis and other Sky sports beside its free
-   basketball/NBA games. A channel with `"watch_filter": "basketball_nba"`
+   basketball/NBA games; `@aycorpsports` also posts football and volleyball. A
+   channel with `"watch_filter": "basketball_nba"`
    keeps only titles naming basketball, the NBA or an NBA team before watch-page
    enrichment and before the state/diff, so other sports neither spend the
    watch-page budget nor dispatch the runtime.
@@ -153,11 +156,12 @@ _PENDING_FIELDS = (
     "is_live_now",
 )
 
-# Title filter for a watched channel that carries several sports (Sky Sport).
-# It is deliberately narrower than `relevance.py`: Sky carries football, and
-# relevance's club vocabulary includes Bayern, Barcelona, Madrid and Milano,
-# which would let football titles through. Basketball/NBA words and NBA team
-# names are enough for the Sky channel; other sports drop before watch fetches.
+# Title filter for a watched channel that carries several sports (Sky Sport,
+# AYCORP Sports). It is deliberately narrower than `relevance.py`: Sky carries
+# football, and relevance's club vocabulary includes Bayern, Barcelona, Madrid
+# and Milano, which would let football titles through. Basketball/NBA words and
+# NBA team names are enough for these channels; other sports drop before watch
+# fetches.
 BASKETBALL_NBA_RE = re.compile(
     r"(?<![a-z0-9])(?:"
     r"[a-zäöüß]*basketball|basket|hoops|nba|🏀|"
@@ -654,7 +658,7 @@ def _output_safe(text: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Poll the approved league channels between daily runs and "
+        description="Poll the approved late channels between daily runs and "
         "report whether anything new appeared.",
     )
     parser.add_argument(
