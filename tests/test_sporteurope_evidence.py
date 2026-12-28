@@ -93,6 +93,8 @@ def test_verify_events_requires_the_event_title_and_basketball_marker(monkeypatc
         title = "Team A vs Team B live – Übertragung im Stream"
         basketball_marker = True
         stream_marker = True
+        event_start = "2027-01-02T14:45:00.000000Z"
+        event_status = "UPCOMING"
         navigation_failed = False
         error = ""
         html_bytes = 1234
@@ -105,6 +107,30 @@ def test_verify_events_requires_the_event_title_and_basketball_marker(monkeypatc
     assert len(verified) == 1 and not failures
     assert verified[0]["page_verified"] is True
     assert verified[0]["video_livestream_marker"] is True
+    assert verified[0]["page_status"] == "upcoming"
+    assert verified[0]["page_start"] == "2027-01-02T14:45:00.000000Z"
+
+    class WrongStatus(Row):
+        event_status = "HIGHLIGHTS"
+
+    monkeypatch.setattr(evidence, "fetch_many", lambda *args, **kwargs: [WrongStatus()])
+    verified, failures = evidence.verify_events(
+        events, scrim="/bin/false", work_dir=evidence.Path("/tmp/unused"),
+        timeout=1, concurrency=1,
+    )
+    assert not verified and failures
+    assert "does not show UPCOMING or LIVE" in failures[0]["error"]
+
+    class WrongStart(Row):
+        event_start = "2027-01-03T14:45:00.000000Z"
+
+    monkeypatch.setattr(evidence, "fetch_many", lambda *args, **kwargs: [WrongStart()])
+    verified, failures = evidence.verify_events(
+        events, scrim="/bin/false", work_dir=evidence.Path("/tmp/unused"),
+        timeout=1, concurrency=1,
+    )
+    assert not verified and failures
+    assert "start does not match" in failures[0]["error"]
 
     class Wrong(Row):
         title = "Some other game live"
@@ -117,6 +143,16 @@ def test_verify_events_requires_the_event_title_and_basketball_marker(monkeypatc
     assert not verified and failures
     assert failures[0]["page_title"] == "Some other game live"
     assert "visible title does not name the event" in failures[0]["error"]
+
+    class ExpandedClubName(Row):
+        title = "Team A e. V. vs Team B live – Übertragung im Stream"
+
+    monkeypatch.setattr(evidence, "fetch_many", lambda *args, **kwargs: [ExpandedClubName()])
+    verified, failures = evidence.verify_events(
+        events, scrim="/bin/false", work_dir=evidence.Path("/tmp/unused"),
+        timeout=1, concurrency=1,
+    )
+    assert len(verified) == 1 and not failures
 
     class NoMedia(Row):
         stream_marker = False

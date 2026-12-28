@@ -952,9 +952,11 @@ That command:
 1. normalizes the `sporteurope.games` rows `run_daily.py` selected;
 2. renders every selected event page with the pinned Scrim **0.3.0** binary from
    `scripts/install_scrim.py`;
-3. accepts a page only when the visible title names the event and the page
+3. accepts a page only when the visible title names the event, the page
    carries the Basketball plus a media marker (`Video-Livestream`, `<video`,
-   `.m3u8`, `.mpd`, or schema.org `VideoObject`);
+   `.m3u8`, `.mpd`, or schema.org `VideoObject`), and the page's main
+   `asset-meta` block says `UPCOMING` or `LIVE` at the same start instant as
+   the API row;
 4. replaces `sporteurope.games` with that verified subset and records
    `sporteurope.verification` (`renderer`, `verified_at`, counts, and any
    failures). It also writes the same per-run detail to
@@ -966,8 +968,10 @@ That command:
    candidate.
 
 `extract_from_evidence.py` independently requires `page_verified`,
-`basketball_marker` and `video_livestream_marker` on every Sporteurope row, and
-rejects ProA. `upsert_events.py` repeats the ProB half at the write gate: a
+`basketball_marker`, `video_livestream_marker` and `page_status` in
+`{upcoming, live}` on every Sporteurope row, and rejects ProA. A row that
+passes that complete page contract is `VERIFIED`; it is no longer written as
+`[UNVERIFIED]`. `upsert_events.py` repeats the ProB half at the write gate: a
 candidate whose league, competition or summary names ProB needs `page_verified: true`
 and a `sporteurope.tv` source reference, so an LLM-proposed ProB row cannot be
 written on the strength of prose. A ProB game is admissible only when this

@@ -61,6 +61,17 @@ ALLOWED_PORTS = frozenset({80, 443})
 MAX_HEADER = 16_384
 TITLE_RE = re.compile(r"<title[^>]*>(.*?)</title>", re.IGNORECASE | re.DOTALL)
 BASKETBALL_MARKER = "basketball"
+# The main Sporteurope asset carries its state in the page header:
+#   <p class="mb-0 asset-meta__date"><time ...>...</time>
+#     <app-asset-badges ...><span ...> UPCOMING </span>...
+# Related asset cards use different classes, so this anchor deliberately does
+# not match a sidebar "UPCOMING" badge belonging to another game.
+MAIN_EVENT_STATUS_RE = re.compile(
+    r'<p[^>]*class="[^"]*\basset-meta__date\b[^"]*"[^>]*>.*?'
+    r'<time[^>]*datetime="([^"]+)"[^>]*>.*?</time>.*?'
+    r'<app-asset-badges\b.*?<span[^>]*>\s*(?:<!---->\s*)?([A-Za-z]+)\s*</span>',
+    re.IGNORECASE | re.DOTALL,
+)
 
 
 def page_title(html: str) -> str:
@@ -72,9 +83,12 @@ def page_title(html: str) -> str:
 
 def page_summary(html: str) -> dict:
     body = html or ""
+    main_event = MAIN_EVENT_STATUS_RE.search(body)
     return {
         "title": page_title(body),
         "basketball_marker": BASKETBALL_MARKER in body.lower(),
+        "event_start": main_event.group(1).strip() if main_event else "",
+        "event_status": main_event.group(2).strip().upper() if main_event else "",
         "stream_marker": (
             "video-livestream" in body.lower()
             or "<video" in body.lower()
@@ -370,6 +384,8 @@ class SandboxResult:
     elapsed_seconds: float
     html_bytes: int
     stream_marker: bool = False
+    event_start: str = ""
+    event_status: str = ""
 
     def as_dict(self) -> dict:
         return self.__dict__.copy()
@@ -436,6 +452,8 @@ def fetch_many(
             elapsed_seconds=float(row.get("elapsed_seconds") or 0.0),
             html_bytes=int(row.get("html_bytes") or 0),
             stream_marker=bool(row.get("stream_marker")),
+            event_start=str(row.get("event_start") or ""),
+            event_status=str(row.get("event_status") or ""),
         )
 
     try:

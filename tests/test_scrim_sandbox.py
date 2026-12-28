@@ -9,6 +9,25 @@ import scripts.scrim_sandbox as sandbox
 
 HTML = "<html><head><title>Team A vs Team B live</title></head><body>Basketball</body></html>"
 
+MAIN_EVENT = (
+    '<p class="mb-0 asset-meta__date">'
+    '<time class="text-muted" datetime="2027-01-02T14:45:00.000000Z">'
+    " 02.01.27, 15:45 Uhr </time>"
+    '<app-asset-badges><span class="asset-card__label--honey">'
+    "<!----> UPCOMING </span></app-asset-badges></p>"
+)
+
+
+def test_page_summary_reads_the_main_event_status_not_a_sidebar_card():
+    sidebar = (
+        '<div class="asset-card__labels"><span class="asset-card__label">'
+        "UPCOMING</span></div>"
+    )
+    row = sandbox.page_summary(sidebar + MAIN_EVENT)
+    assert row["event_status"] == "UPCOMING"
+    assert row["event_start"] == "2027-01-02T14:45:00.000000Z"
+    assert sandbox.page_summary(sidebar)["event_status"] == ""
+
 
 def test_page_summary_extracts_the_page_title_and_flags_navigation_failure():
     row = sandbox.page_summary(HTML)
