@@ -223,10 +223,11 @@ references/
 - MagentaSport / MagentaTV (one free EuroLeague game per matchday; `magenta.tv` needs a browser-rendering backend)
 - **Basketball Champions League** — `championsleague.basketball`, **selected games only**, validated per game with `@BasketballCL` and the BCL Facebook page
 - **PGE Basket Liga (Poland)** — official `@basketliga` YouTube channel; usually four games per round are free, with exact fixtures selected by the league
+- **Dyn Basketball and AYCORP Sports** — operator-approved YouTube channels for free DBBL-Pokal games and regional US high-school/tournament basketball; every broadcast is still validated per game
 - Sportschau / ARD, ZDF
 - Regional: MDR, BR24, RBB24
 - Official BBL club websites (ALBA Berlin, FC Bayern München, ratiopharm ulm, …)
-- Official YouTube channels (`@fiba`, `@EuroLeague`, `@basketballbundesliga`, `@BasketballCL`, `@ENBLeague`, `@legabasket`, `@basketliga`, `user/TheDBBTV` accepted; `@FIBAWorld`, generic `/channel/UC…`, and most `/user/…` URLs rejected). PGE Basket Liga (`@basketliga`) is selected-games only: usually four games per round are free on YouTube; verify each fixture.
+- Official YouTube channels (`@fiba`, `@EuroLeague`, `@basketballbundesliga`, `@BasketballCL`, `@ENBLeague`, `@legabasket`, `@basketliga`, `@dynbasketball`, `@aycorpsports`, `user/TheDBBTV` accepted; `@FIBAWorld`, generic `/channel/UC…`, and most `/user/…` URLs rejected). PGE Basket Liga (`@basketliga`) is selected-games only: usually four games per round are free on YouTube; verify each fixture.
 
 Social accounts (`@BasketballCL`, `@MagentaSport`, `@EuroLeague`, `@easyCreditBBL`) are **validation evidence for free access only** — never a stored stream link.
 
@@ -283,7 +284,7 @@ Run before each release; every item is checkable without external tooling.
 - [ ] All backtick-wrapped `.md` paths in `SKILL.md` and `README.md` resolve to real files
 - [ ] `config/sources.json` and the tier table in `references/approved-sources.md` agree
 - [ ] The validator in **Quick Verification** above passes (exit code 0)
-- [ ] `python3 -m pytest tests/` passes (2963 tests collected on 2026-12-28: 2962 passed, 1 skipped)
+- [ ] `python3 -m pytest tests/` passes (2967 tests collected on 2026-12-28: 2966 passed, 1 skipped)
 - [ ] `plans/invariants.json` parses and every header carries only `{invariant, rationale, sensor, category}`
 - [ ] `python3 scripts/render_ladder.py --list` shows no AGPL rung with `opt_in=False`
 - [ ] `python3 scripts/upsert_events.py --existing tests/fixtures/upsert_existing.json --candidates tests/fixtures/upsert_candidates.json --now 2026-09-15T08:30:00Z --window-days 10` reports `create=1 skip=1`

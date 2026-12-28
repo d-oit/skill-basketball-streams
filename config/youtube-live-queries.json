@@ -24,6 +24,8 @@
     "Basketball Champions League live free stream",
     "MagentaSport EuroLeague kostenlos live",
     "Dyn Sport Mix Basketball live kostenlos",
+    "Dyn Basketball live",
+    "AYCORP Sports basketball live",
     "Sporteurope NBBL JBBL live kostenlos",
     "ALBA Berlin Basketball live YouTube",
     "Telekom Baskets Bonn live stream",
@@ -87,7 +89,14 @@
     },
     {
       "handle": "dynbasketball",
-      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ"
+      "channel_id": "UCCZUPWzG8DALMNwAVy5OEZQ",
+      "watch": true
+    },
+    {
+      "handle": "aycorpsports",
+      "channel_id": "UCpJXOJYrJhXzgGcjL9Qdeiw",
+      "watch": true,
+      "watch_filter": "basketball_nba"
     },
     {
       "handle": "SkySportDE",

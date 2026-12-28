@@ -1,6 +1,6 @@
 {
   "$comment": "Machine-readable mirror of references/approved-sources.md. Consumed by scripts/source_learning.py (approved_domains) so newly discovered domains and YouTube channel identities can be quarantined instead of auto-trusted. Keep in sync with the reference doc.",
-  "version": "1.5.0",
+  "version": "1.6.0",
   "sources": [
     {
       "tier": 1,
@@ -309,6 +309,16 @@
       ],
       "free_access": "selected",
       "notes": "Dyn's basketball YouTube channel (channel UCCZUPWzG8DALMNwAVy5OEZQ). Mostly highlights, but it carries individual DBBL-Pokal games live and free: the league's post of 04.12.2026 names it - 'Panthers gegen Nördlingen und ALBA gegen Herne laufen live und kostenlos bei @dynbasketball auf YouTube'. Verified 2026-12-08 against '8TaPUYDswGE' (ALBA Berlin - Herner TC, DBBL Pokal 2026/27 | Achtelfinale): isLiveContent=true, 7355 s. Free access is PER GAME and announced by the DBBL, never assumed from the channel: its BBL output is highlights only, and the paid Dyn service behind dyn.sport is never the directLink. Live-only, future-only."
+    },
+    {
+      "tier": 6,
+      "name": "AYCORP Sports (regional US high-school/tournament basketball)",
+      "type": "youtube",
+      "handles": [
+        "youtube.com/@aycorpsports"
+      ],
+      "free_access": "free",
+      "notes": "Operator-requested regional US high-school and tournament basketball broadcaster (channel UCpJXOJYrJhXzgGcjL9Qdeiw). Added 2026-12-28 at the operator's request. Verified live 2026-12-28: the channel's /streams tab listed two public live broadcasts and two upcoming broadcasts for the Bloomfield and Southeast Missourian Christmas Tournaments. Free public YouTube, but each game still needs its own live/upcoming proof and the 7-check pipeline; it is not a German league source. Tournament-day blocks such as 'DAY 2 (Games 1-4)' name no single pairing and cannot become one calendar event; only a broadcast whose title names two teams is eligible."
     },
     {
       "tier": 6,

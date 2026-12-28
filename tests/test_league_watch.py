@@ -146,6 +146,8 @@ class TestWatchConfig:
         assert [entry["handle"] for entry in watched] == [
             "legabasket",
             "basketliga",
+            "dynbasketball",
+            "aycorpsports",
             "skysportde",
         ]
         assert all(entry["channel_id"].startswith("UC") for entry in watched)
@@ -153,6 +155,8 @@ class TestWatchConfig:
         assert by_handle["skysportde"]["watch_filter"] == "basketball_nba"
         assert by_handle["legabasket"].get("watch_filter") is None
         assert by_handle["basketliga"].get("watch_filter") is None
+        assert by_handle["dynbasketball"].get("watch_filter") is None
+        assert by_handle["aycorpsports"]["watch_filter"] == "basketball_nba"
 
     def test_an_unknown_watch_filter_is_a_config_fault(self, tmp_path: Path):
         config = tmp_path / "config.json"

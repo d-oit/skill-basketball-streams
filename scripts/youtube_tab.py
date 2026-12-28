@@ -75,6 +75,8 @@ CHANNEL_IDS = {
     "basketliga": "UCT3PGkIHb_jd6Nr8dmQGUMQ",
     "euroleaguewomen": "UChsN13M_uLLQQ8lFewoXxzA",
     "eastasiasuperleague": "UCE--r0UnH4KFVBtFVHN5jeA",
+    "dynbasketball": "UCCZUPWzG8DALMNwAVy5OEZQ",
+    "aycorpsports": "UCpJXOJYrJhXzgGcjL9Qdeiw",
     "skysportde": "UCuOwl-VgqBHOzR8hWnonBcA",
 }
 

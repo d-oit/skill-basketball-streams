@@ -475,15 +475,16 @@ Also triggerable via `workflow_dispatch` (with a `dry_run` input) and
 `league-watch.yml` runs at `30 12,16,20 * * *` — 12:30, 16:30 and 20:30 UTC — and
 does one cheap thing: `scripts/league_watch.py` re-polls the channels flagged
 `"watch": true` in `config/youtube-live-queries.json` (`@legabasket`,
-`@basketliga`, and `@SkySportDE` through the `basketball_nba` title filter) and
-diffs the result against `league-watch-state.json` on the `telemetry` branch.
+`@basketliga`, `@dynbasketball`, `@aycorpsports`, and `@SkySportDE` through the
+`basketball_nba` title filter) and diffs the result against
+`league-watch-state.json` on the `telemetry` branch.
 RSS plus `/streams` plus up to twelve watch pages per handle
 (`Upcoming`/`LIVE` tab entries first); no search API and no model call. Sky
 Sport's channel also carries football and other sports; the filter drops those
 titles before watch-page enrichment, so they spend no watch fetch and never
 enter the state or dispatch the runtime.
 
-It exists because those two leagues publish late. Measured 2026-12-10:
+It exists because those channels publish late. Measured 2026-12-10:
 `@legabasket` created the Varese vs Maxima Roma broadcast (tip 11:30 CET) at
 **16:34 UTC**, eight hours after the 08:30 run, and the following run was ~16
 hours later — an Italian Sunday tip can be played before anything looks again,
@@ -496,7 +497,7 @@ two events GitHub allows that token to trigger. A pass that finds nothing
 dispatches nothing, so the pass costs two requests per handle and no quota.
 
 A new row is only **actionable** — only allowed to buy a run — when it carries
-`is_live_now` or a `scheduled_start`. Both channels also post highlights,
+`is_live_now` or a `scheduled_start`. Those channels also post highlights,
 interviews and full-game VODs (`@basketliga` after every round), and the
 live-only gate rejects those before Check 1, so dispatching on them would spend
 one model call per upload to be told "not a live broadcast". They are still

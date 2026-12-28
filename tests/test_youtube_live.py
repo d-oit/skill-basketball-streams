@@ -523,11 +523,14 @@ class TestCli:
             "euroleaguewomen",
             "dbblbasketball",
             "dynbasketball",
+            "aycorpsports",
             "skysportde",
         }
         assert next(row for row in channels if row["handle"] == "basketliga")["channel_id"] == "UCT3PGkIHb_jd6Nr8dmQGUMQ"
         assert next(row for row in channels if row["handle"] == "skysportde")["channel_id"] == "UCuOwl-VgqBHOzR8hWnonBcA"
         assert next(row for row in channels if row["handle"] == "dbblbasketball")["channel_id"] == "UC7loohQBA9w0eDVeJ2I1cfw"
+        assert next(row for row in channels if row["handle"] == "dynbasketball")["channel_id"] == "UCCZUPWzG8DALMNwAVy5OEZQ"
+        assert next(row for row in channels if row["handle"] == "aycorpsports")["channel_id"] == "UCpJXOJYrJhXzgGcjL9Qdeiw"
         legabasket = next(row for row in channels if row["handle"] == "legabasket")
         assert legabasket["seed_urls"] == [
             "https://www.youtube.com/live/oh4HpiwOPsQ?is=qGwNcBZBTlDpU2CY"

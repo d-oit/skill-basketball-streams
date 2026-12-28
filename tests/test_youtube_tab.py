@@ -137,6 +137,10 @@ class TestResolveChannelId:
             == "UC4nW9T_6d6e4DKa4A9_3Ouw"
         )
 
+    def test_the_operator_requested_channels_are_mapped(self):
+        assert youtube_tab.CHANNEL_IDS["dynbasketball"] == "UCCZUPWzG8DALMNwAVy5OEZQ"
+        assert youtube_tab.CHANNEL_IDS["aycorpsports"] == "UCpJXOJYrJhXzgGcjL9Qdeiw"
+
     def test_an_unmapped_handle_resolves_from_its_page(self):
         page = '{"browseId":"UCxxxxxxxxxxxxxxxxxxxxxx"}'
         assert (

@@ -58,19 +58,22 @@ never treat a previously live URL as current evidence. The LBA seed
 with the approved `@legabasket` channel. It is a candidate locator only: require
 current live/upcoming state, a future scheduled start (or live-now proof), and
 all seven validation checks before adding anything to the calendar. The
-`@legabasket` and `@basketliga` channel RSS and `/streams` surfaces must both
-be polled for live and upcoming broadcasts on every run. **Once a day is not
-that**: measured 2026-12-10, `@legabasket` created the Varese vs Maxima Roma
+`@legabasket`, `@basketliga`, `@dynbasketball` and `@aycorpsports` channel RSS
+and `/streams` surfaces must be polled for live and upcoming broadcasts on
+every run. **Once a day is not that**: measured 2026-12-10, `@legabasket`
+created the Varese vs Maxima Roma
 broadcast (tip 2026-12-13 11:30 CET) at 16:34 UTC — eight hours after the
 morning run — and the next run was ~16 hours later, so an Italian Sunday tip
-could be played before anything looked again. Those two channels are therefore
+could be played before anything looked again. Those four channels are therefore
 flagged `"watch": true` in `config/youtube-live-queries.json`, and
 `.github/workflows/league-watch.yml` re-polls them at 12:30, 16:30 and 20:30 UTC
 through `scripts/league_watch.py` (RSS + `/streams` + up to twelve watch pages,
 `Upcoming`/`LIVE` tab entries first, no search API, no model). `@SkySportDE` is
 watched there too, with `"watch_filter": "basketball_nba"`: Sky's channel also
 carries football and other sports, so non-basketball titles are dropped before
-watch-page enrichment and never enter the state or dispatch the runtime. It diffs the poll against the state it keeps on the
+watch-page enrichment and never enter the state or dispatch the runtime.
+`@aycorpsports` uses the same filter for its football and volleyball uploads. It
+diffs the poll against the state it keeps on the
 `telemetry` branch and dispatches the full runtime only when a row appeared and
 is **actionable** — it carries `scheduled_start` or `is_live_now`, i.e. it could
 become a calendar event — or when either of those changed. A highlight, an
@@ -168,7 +171,8 @@ youtube.com/user/TheDBBTV    youtube.com/@tampa2films
 youtube.com/@ENBLeague       youtube.com/@legabasket
 youtube.com/@basketliga      youtube.com/@EastAsiaSuperLeague
 youtube.com/@EuroLeagueWomen youtube.com/@dbblbasketball
-youtube.com/@dynbasketball   youtube.com/@SkySportDE
+youtube.com/@dynbasketball   youtube.com/@aycorpsports
+youtube.com/@SkySportDE
 ```
 
 `@ENBLeague` streams every league game live free (schedule at
@@ -182,6 +186,13 @@ own post of 04.12.2026 sends every Pokal game to one or the other, and neither
 carries 1. DBBL league games (those stay paid on Dyn Sport). Their free access
 is per game and announced by the league, never inferred from the channel —
 `@dynbasketball` is otherwise a highlights feed.
+
+`@aycorpsports` is an operator-requested regional US high-school and
+Christmas-tournament channel whose games are public and free on YouTube. It is
+not a German league, so a live stream is only a candidate: confirm the game is
+basketball, currently live or upcoming, and still passes all seven checks. Its
+tournament-day blocks (`DAY 2 (Games 1-4)`) are multi-game broadcasts, not a
+single pairing; only a title naming two teams can become one calendar event.
 
 `@SkySportDE` is Sky Sport's official channel. Sky Sport is a paid broadcaster
 with selected free games: accept its stream only when an official Sky Sport page
@@ -208,6 +219,7 @@ NBBL/JBBL and club channels can be reviewed without trusting them early.
 "ENBL live"                   "European North Basketball League live"
 "Lega Basket Serie A live"    "Serie A basket live"
 "Sky Sport live kostenlos"    "NBA live kostenlos"
+"Dyn Basketball live"         "AYCORP Sports basketball live"
 ```
 
 The workflow's complete query set is in `config/youtube-live-queries.json`.

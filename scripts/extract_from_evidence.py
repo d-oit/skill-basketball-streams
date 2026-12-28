@@ -104,9 +104,42 @@ HANDLE_LEAGUE_MAP = {
     "eastasiasuperleague": "East Asia Super League",
     "dbblbasketball": "DBBL",
     "dynbasketball": "DBBL",
+    "aycorpsports": "High School Basketball",
     "tampa2films": "",
     "skysportde": "",
 }
+
+# Some approved channels write a pairing without `vs`/`v`/`gegen`. Dyn's DBBL
+# titles are `Team A - Team B (competition)`, and AYCORP suffixes its titles
+# with `- Basketball 2026/27 - AYCORP SPORTS`. Both are channel-specific:
+# splitting every ` - ` in every title would turn prose and highlight labels
+# into fake pairings, so the normalization is keyed by handle and still
+# requires exactly two non-empty halves.
+HYPHEN_PAIRING_HANDLES = {"dynbasketball"}
+AYCORP_SUFFIX_RE = re.compile(r"\s+-\s+Basketball\b.*$", re.IGNORECASE)
+TRAILING_PAREN_RE = re.compile(r"\s*\([^()]*\)\s*$")
+
+
+def teams_from_title(title: object, handle: str) -> list[str]:
+    """Extract the two teams, honouring known channel title conventions.
+
+    `split_teams` deliberately splits only explicit pairing words. These two
+    approved channels use formats it cannot parse, so normalize those formats
+    first and then apply the same exactly-two-teams rule. A tournament block
+    such as `DAY 2 (Games 1-4)` has no team names and remains rejected.
+    """
+    text = str(title or "").strip()
+    if handle == "aycorpsports":
+        text = AYCORP_SUFFIX_RE.sub("", text).strip()
+        return split_teams(text)
+
+    teams = split_teams(text)
+    if len(teams) == 1 and handle in HYPHEN_PAIRING_HANDLES:
+        base = TRAILING_PAREN_RE.sub("", text).strip()
+        parts = [part.strip() for part in base.split(" - ") if part.strip()]
+        if len(parts) == 2:
+            return parts
+    return teams
 
 
 def _reject(reason_code: str, detail: str, *, video: dict, channel: dict) -> dict:
@@ -192,7 +225,7 @@ def _extract_youtube_video(
         )
 
     # Gate 6: exactly two teams from the title. Never guessed.
-    teams = split_teams(title)
+    teams = teams_from_title(title, handle)
     cleaned_teams: list[str] = []
     for team in teams:
         cleaned = team.split("|")[0].strip().rstrip(" |-–")
