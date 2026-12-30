@@ -79,9 +79,9 @@
     "observation_named": 12,
     "outcome_only_named": 20,
     "recall": 0.219,
-    "rows": 13698,
-    "unattributed_urls": 1659,
-    "unique_games": 1746,
+    "rows": 14596,
+    "unattributed_urls": 1692,
+    "unique_games": 1779,
     "unverifiable": 25,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|Veolia Towers Hamburg|2026-12-27T14:00Z",
@@ -111,64 +111,13 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "",
+  "run_id": "2026-12-30T19:53Z",
   "source": {
     "audit_rows": 164,
-    "candidates_rows": 13698,
+    "candidates_rows": 14596,
     "fixtures_rows": 32
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 904,
-      "run_id": "2026-12-30T14:17Z",
-      "unique_games": 904
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 5,
-      "missed": 5,
-      "recall": 0.0,
-      "rows": 75,
-      "run_id": "2026-12-30T14:20Z",
-      "unique_games": 51
-    },
-    {
-      "audit": {
-        "inconclusive": 1,
-        "judged": 1,
-        "precision": 1.0,
-        "rows": 2,
-        "verified": 1,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-30T14:35Z",
-      "unique_games": 0
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -284,6 +233,40 @@
       "eligible": 0,
       "missed": 0,
       "recall": null,
+      "rows": 855,
+      "run_id": "2026-12-30T19:49Z",
+      "unique_games": 855
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 2,
+      "missed": 2,
+      "recall": 0.0,
+      "rows": 18,
+      "run_id": "2026-12-30T19:52Z",
+      "unique_games": 16
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
       "rows": 86,
       "run_id": "league-watch-2026-12-27T18:10Z",
       "unique_games": 86
@@ -355,7 +338,24 @@
       "rows": 21,
       "run_id": "league-watch-2026-12-30T01:25Z",
       "unique_games": 21
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 25,
+      "run_id": "league-watch-2026-12-30T19:48Z",
+      "unique_games": 25
     }
   ],
-  "ts": "2026-12-30T16:43:11.420682+00:00"
+  "ts": "2026-12-30T19:53:20.362510+00:00"
 }
