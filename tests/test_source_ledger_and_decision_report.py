@@ -350,3 +350,4 @@ class TestAgentGuardTelemetry:
         assert _classify_outcome("produced no output (exit 0)", 0) == "FAILED_NO_OUTPUT"
         assert _classify_outcome("exited 1 (500 bytes)", 500) == "FAILED_EXIT"
         assert _classify_outcome("total budget of 2400s exhausted", 0) == "FAILED_TIMEOUT"
+        assert _classify_outcome("memory limit exceeded: 64.0 MiB > 48 MiB", 0) == "FAILED_MEMORY"

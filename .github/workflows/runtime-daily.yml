@@ -1061,6 +1061,10 @@ jobs:
           # locally with and without `--port`). No output for 180 s, or no
           # completion inside 2400 s, kills that attempt and retries once with
           # `$FALLBACK_MODEL`; the outer `timeout` is only a hard backstop.
+          # Four active runs were stopped by the runner with SIGTERM 143-173 s into
+          # opencode and "The runner has received a shutdown signal", with no kernel
+          # OOM line; memory pressure is the working cause. The 4 GiB cap makes
+          # agent_guard kill and fall back before the runner runs out of memory.
           stage opencode-run
           # The step runs under `bash -e`: without `set +e`, a nonzero exit from
           # the timed command would abort the step before its status is read, and
@@ -1074,6 +1078,7 @@ jobs:
             --stall-seconds 180 \
             --max-seconds 2400 \
             --kill-grace 5 \
+            --max-memory-mb 4096 \
             --model "$LLM_MODEL" \
             --fallback-model "$FALLBACK_MODEL" \
             -- \
