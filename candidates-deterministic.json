@@ -1,28 +1,291 @@
 {
   "candidates": [
     {
-      "league": "Sporteurope",
-      "competition": "BARMER 2. Basketball Bundesliga - ProB S\u00fcd",
+      "league": "ENBL",
       "teams": [
-        "Porsche BBA Ludwigsburg",
-        "FC Bayern Basketball II"
+        "Pully Lausanne Foxes",
+        "BC Dubrava"
       ],
-      "start": "2027-01-02T14:45:00.000000Z",
-      "state": "VERIFIED",
-      "summary": "Sporteurope: Porsche BBA Ludwigsburg vs FC Bayern Basketball II",
-      "game_key": "Sporteurope|FC Bayern Basketball II|Porsche BBA Ludwigsburg|2027-01-02T14:45Z",
-      "directLink": "https://sporteurope.tv/porsche-bba-ludwigsburg/porsche-bba-ludwigsburg-vs-fc-bayern-basketball-ii",
-      "url": "https://sporteurope.tv/porsche-bba-ludwigsburg/porsche-bba-ludwigsburg-vs-fc-bayern-basketball-ii",
-      "sourceReference": "https://sporteurope.tv/porsche-bba-ludwigsburg/porsche-bba-ludwigsburg-vs-fc-bayern-basketball-ii",
+      "start": "2027-02-03T19:00:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: Pully Lausanne Foxes vs BC Dubrava",
+      "game_key": "ENBL|BC Dubrava|Pully Lausanne Foxes|2027-02-03T19:00Z",
+      "directLink": "https://www.youtube.com/watch?v=IpksUP9tSU8",
+      "url": "https://www.youtube.com/watch?v=IpksUP9tSU8",
+      "sourceReference": "https://www.youtube.com/@enbleague",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='Porsche BBA Ludwigsburg vs. FC Bayern Basketball II', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-02T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='Porsche BBA Ludwigsburg vs. FC Bayern Basketball II live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'IpksUP9tSU8' on approved channel @enbleague: title='Pully Lausanne Foxes v BC Dubrava |Feb 3, 2027, 8:00 PM | ENBLeague 2026/27', scheduled_start=2027-02-03T19:00:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
       },
-      "page_verified": true,
-      "page_status": "upcoming",
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "Donar Groningen",
+        "HKK Zrinjski 1992"
+      ],
+      "start": "2027-02-03T18:30:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: Donar Groningen vs HKK Zrinjski 1992",
+      "game_key": "ENBL|Donar Groningen|HKK Zrinjski 1992|2027-02-03T18:30Z",
+      "directLink": "https://www.youtube.com/watch?v=sh0B_su5Grk",
+      "url": "https://www.youtube.com/watch?v=sh0B_su5Grk",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'sh0B_su5Grk' on approved channel @enbleague: title='Donar Groningen v HKK Zrinjski 1992 |Feb 3, 2027, 7:30 PM | ENBLeague 2026/27', scheduled_start=2027-02-03T18:30:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "Anwil Wloclawek",
+        "Fyllingen Lions"
+      ],
+      "start": "2027-02-03T17:30:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: Anwil Wloclawek vs Fyllingen Lions",
+      "game_key": "ENBL|Anwil Wloclawek|Fyllingen Lions|2027-02-03T17:30Z",
+      "directLink": "https://www.youtube.com/watch?v=8wtqzCNrbEo",
+      "url": "https://www.youtube.com/watch?v=8wtqzCNrbEo",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video '8wtqzCNrbEo' on approved channel @enbleague: title='Anwil Wloclawek v Fyllingen Lions |Feb 3, 2027, 6:30 PM | ENBLeague 2026/27', scheduled_start=2027-02-03T17:30:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "BC CIU",
+        "Bristol Flyers"
+      ],
+      "start": "2027-02-03T14:30:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: BC CIU vs Bristol Flyers",
+      "game_key": "ENBL|BC CIU|Bristol Flyers|2027-02-03T14:30Z",
+      "directLink": "https://www.youtube.com/watch?v=H0fOqzFRd3A",
+      "url": "https://www.youtube.com/watch?v=H0fOqzFRd3A",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'H0fOqzFRd3A' on approved channel @enbleague: title='BC CIU v Bristol Flyers |Feb 3, 2027, 6:30 PM | ENBLeague 2026/27', scheduled_start=2027-02-03T14:30:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "CSO VOLUNTARI",
+        "Alkar Sinj"
+      ],
+      "start": "2027-02-02T17:00:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: CSO VOLUNTARI vs Alkar Sinj",
+      "game_key": "ENBL|Alkar Sinj|CSO VOLUNTARI|2027-02-02T17:00Z",
+      "directLink": "https://www.youtube.com/watch?v=R7p-lxVZcsM",
+      "url": "https://www.youtube.com/watch?v=R7p-lxVZcsM",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'R7p-lxVZcsM' on approved channel @enbleague: title='CSO VOLUNTARI v Alkar Sinj |Feb 2, 2027, 7:00 PM | ENBLeague 2026/27', scheduled_start=2027-02-02T17:00:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "HKK Zrinjski 1992",
+        "CSO VOLUNTARI"
+      ],
+      "start": "2027-01-27T19:15:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: HKK Zrinjski 1992 vs CSO VOLUNTARI",
+      "game_key": "ENBL|CSO VOLUNTARI|HKK Zrinjski 1992|2027-01-27T19:15Z",
+      "directLink": "https://www.youtube.com/watch?v=WmmUHPm42vE",
+      "url": "https://www.youtube.com/watch?v=WmmUHPm42vE",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'WmmUHPm42vE' on approved channel @enbleague: title='HKK Zrinjski 1992 v CSO VOLUNTARI |Jan 27, 2027, 8:15 PM | ENBLeague 2026/27', scheduled_start=2027-01-27T19:15:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "BC Dubrava",
+        "BC Hipocredit"
+      ],
+      "start": "2027-01-27T18:00:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: BC Dubrava vs BC Hipocredit",
+      "game_key": "ENBL|BC Dubrava|BC Hipocredit|2027-01-27T18:00Z",
+      "directLink": "https://www.youtube.com/watch?v=S8gA31CFxa8",
+      "url": "https://www.youtube.com/watch?v=S8gA31CFxa8",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'S8gA31CFxa8' on approved channel @enbleague: title='BC Dubrava v BC Hipocredit |Jan 27, 2027, 7:00 PM | ENBLeague 2026/27', scheduled_start=2027-01-27T18:00:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "TalTech/ALEXELA",
+        "Anwil Wloclawek"
+      ],
+      "start": "2027-01-27T16:30:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: TalTech/ALEXELA vs Anwil Wloclawek",
+      "game_key": "ENBL|Anwil Wloclawek|TalTech/ALEXELA|2027-01-27T16:30Z",
+      "directLink": "https://www.youtube.com/watch?v=htanDTi1mnE",
+      "url": "https://www.youtube.com/watch?v=htanDTi1mnE",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'htanDTi1mnE' on approved channel @enbleague: title='TalTech/ALEXELA v Anwil Wloclawek |Jan 27, 2027, 6:30 PM | ENBLeague 2026/27', scheduled_start=2027-01-27T16:30:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "Tindastoll",
+        "SYNTAINICS MBC"
+      ],
+      "start": "2027-01-26T19:15:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: Tindastoll vs SYNTAINICS MBC",
+      "game_key": "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
+      "directLink": "https://www.youtube.com/watch?v=NpyCW4c-XA0",
+      "url": "https://www.youtube.com/watch?v=NpyCW4c-XA0",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'NpyCW4c-XA0' on approved channel @enbleague: title='Tindastoll v SYNTAINICS MBC |Jan 26, 2027, 7:15 PM | ENBLeague 2026/27', scheduled_start=2027-01-26T19:15:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "Pully Lausanne Foxes",
+        "Bristol Flyers"
+      ],
+      "start": "2027-01-26T19:00:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: Pully Lausanne Foxes vs Bristol Flyers",
+      "game_key": "ENBL|Bristol Flyers|Pully Lausanne Foxes|2027-01-26T19:00Z",
+      "directLink": "https://www.youtube.com/watch?v=BdGrmatuFsQ",
+      "url": "https://www.youtube.com/watch?v=BdGrmatuFsQ",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'BdGrmatuFsQ' on approved channel @enbleague: title='Pully Lausanne Foxes v Bristol Flyers |Jan 26, 2027, 8:00 PM | ENBLeague 2026/27', scheduled_start=2027-01-26T19:00:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "BC Hipocredit",
+        "Hefte Helfen Bulls Kapfenberg"
+      ],
+      "start": "2027-01-20T16:50:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: BC Hipocredit vs Hefte Helfen Bulls Kapfenberg",
+      "game_key": "ENBL|BC Hipocredit|Hefte Helfen Bulls Kapfenberg|2027-01-20T16:50Z",
+      "directLink": "https://www.youtube.com/watch?v=nhVnCC3ZKro",
+      "url": "https://www.youtube.com/watch?v=nhVnCC3ZKro",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'nhVnCC3ZKro' on approved channel @enbleague: title='BC Hipocredit v Hefte Helfen Bulls Kapfenberg |Jan 20, 2027, 6:50 PM | ENBLeague 2026/27', scheduled_start=2027-01-20T16:50:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "ENBL",
+      "teams": [
+        "Tindastoll",
+        "BC CIU"
+      ],
+      "start": "2027-01-19T19:15:00+00:00",
+      "state": "UNVERIFIED",
+      "summary": "ENBL: Tindastoll vs BC CIU",
+      "game_key": "ENBL|BC CIU|Tindastoll|2027-01-19T19:15Z",
+      "directLink": "https://www.youtube.com/watch?v=jFNYXTrMaqU",
+      "url": "https://www.youtube.com/watch?v=jFNYXTrMaqU",
+      "sourceReference": "https://www.youtube.com/@enbleague",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). YouTube video 'jFNYXTrMaqU' on approved channel @enbleague: title='Tindastoll v BC CIU |Jan 19, 2027, 7:15 PM | ENBLeague 2026/27', scheduled_start=2027-01-19T19:15:00+00:00, is_live_now=False. Free access grounded in YouTube platform + approved channel status. Per-game free-access and territory checks still apply at the planner gate.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "channel_handle": "@enbleague",
+      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw",
       "extraction_source": "deterministic_phase0"
     },
     {
@@ -40,8 +303,8 @@
       "url": "https://sporteurope.tv/culturecityweimar/culture-city-weimar-vs-tv-langen",
       "sourceReference": "https://sporteurope.tv/culturecityweimar/culture-city-weimar-vs-tv-langen",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='Culture City Weimar vs. TV Langen', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-02T16:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='Culture City Weimar vs. TV Langen live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='Culture City Weimar vs. TV Langen', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-02T16:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='Culture City Weimar vs. TV Langen live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -65,8 +328,8 @@
       "url": "https://sporteurope.tv/bsw-sixers/bsw-sixers-vs-baskets-juniors-tsg-westerstede",
       "sourceReference": "https://sporteurope.tv/bsw-sixers/bsw-sixers-vs-baskets-juniors-tsg-westerstede",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='BSW Sixers vs. Baskets Juniors TSG Westerstede', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-02T16:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='BSW Sixers vs. Baskets Juniors TSG Westerstede live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='BSW Sixers vs. Baskets Juniors TSG Westerstede', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-02T16:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='BSW Sixers vs. Baskets Juniors TSG Westerstede live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -90,8 +353,8 @@
       "url": "https://sporteurope.tv/ahorn-camp-baskets/ahorn-camp-baskets-vs-sv-fellbach-flashers",
       "sourceReference": "https://sporteurope.tv/ahorn-camp-baskets/ahorn-camp-baskets-vs-sv-fellbach-flashers",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='Ahorn Camp Baskets vs. SV Fellbach Flashers', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-02T17:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='Ahorn Camp Baskets vs. SV Fellbach Flashers live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='Ahorn Camp Baskets vs. SV Fellbach Flashers', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-02T17:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='Ahorn Camp Baskets vs. SV Fellbach Flashers live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -115,8 +378,8 @@
       "url": "https://sporteurope.tv/bba-hagen/bba-hagen-vs-uni-baskets-muenster",
       "sourceReference": "https://sporteurope.tv/bba-hagen/bba-hagen-vs-uni-baskets-muenster",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='BBA Hagen vs. Uni Baskets M\u00fcnster', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-02T18:15:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='BBA Hagen vs. Uni Baskets M\u00fcnster live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='BBA Hagen vs. Uni Baskets M\u00fcnster', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-02T18:15:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='BBA Hagen vs. Uni Baskets M\u00fcnster live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -140,8 +403,8 @@
       "url": "https://sporteurope.tv/sg-braunschweig/sg-braunschweig-vs-seawolves-academy",
       "sourceReference": "https://sporteurope.tv/sg-braunschweig/sg-braunschweig-vs-seawolves-academy",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='SG Braunschweig vs. Seawolves Academy', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-02T18:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='SG Braunschweig vs. Seawolves Academy live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='SG Braunschweig vs. Seawolves Academy', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-02T18:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='SG Braunschweig vs. Seawolves Academy live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -165,8 +428,8 @@
       "url": "https://sporteurope.tv/art-giants-duesseldorf/art-giants-duesseldorf-vs-sc-rist-wedel",
       "sourceReference": "https://sporteurope.tv/art-giants-duesseldorf/art-giants-duesseldorf-vs-sc-rist-wedel",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='ART Giants D\u00fcsseldorf vs. SC Rist Wedel', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-03T14:15:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='ART Giants D\u00fcsseldorf vs. SC Rist Wedel live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='ART Giants D\u00fcsseldorf vs. SC Rist Wedel', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-03T14:15:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='ART Giants D\u00fcsseldorf vs. SC Rist Wedel live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -190,8 +453,8 @@
       "url": "https://sporteurope.tv/bayer-giants-leverkusen/bayer-giants-leverkusen-vs-bbc-coburg",
       "sourceReference": "https://sporteurope.tv/bayer-giants-leverkusen/bayer-giants-leverkusen-vs-bbc-coburg",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='Bayer Giants Leverkusen vs. BBC Coburg', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-03T14:30:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='Bayer Giants Leverkusen vs. BBC Coburg live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='Bayer Giants Leverkusen vs. BBC Coburg', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-03T14:30:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='Bayer Giants Leverkusen vs. BBC Coburg live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -215,8 +478,8 @@
       "url": "https://sporteurope.tv/tsv-oberhaching-tropics/tsv-oberhaching-tropics-vs-skyliners-juniors",
       "sourceReference": "https://sporteurope.tv/tsv-oberhaching-tropics/tsv-oberhaching-tropics-vs-skyliners-juniors",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='TSV Oberhaching Tropics vs. SKYLINERS Juniors', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-03T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='TSV Oberhaching Tropics vs. SKYLINERS Juniors live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='TSV Oberhaching Tropics vs. SKYLINERS Juniors', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-03T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='TSV Oberhaching Tropics vs. SKYLINERS Juniors live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -240,8 +503,33 @@
       "url": "https://sporteurope.tv/dresden-titans/dresden-titans-vs-tsg-reutlingen-ravens",
       "sourceReference": "https://sporteurope.tv/dresden-titans/dresden-titans-vs-tsg-reutlingen-ravens",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='Dresden Titans vs. TSG Reutlingen Ravens', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-03T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='Dresden Titans vs. TSG Reutlingen Ravens live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='Dresden Titans vs. TSG Reutlingen Ravens', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-03T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='Dresden Titans vs. TSG Reutlingen Ravens live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "page_verified": true,
+      "page_status": "upcoming",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "Sporteurope",
+      "competition": "BARMER 2. Basketball Bundesliga - ProB S\u00fcd",
+      "teams": [
+        "Porsche BBA Ludwigsburg",
+        "FC Bayern Basketball II"
+      ],
+      "start": "2027-01-03T14:45:00.000000Z",
+      "state": "VERIFIED",
+      "summary": "Sporteurope: Porsche BBA Ludwigsburg vs FC Bayern Basketball II",
+      "game_key": "Sporteurope|FC Bayern Basketball II|Porsche BBA Ludwigsburg|2027-01-03T14:45Z",
+      "directLink": "https://sporteurope.tv/porsche-bba-ludwigsburg/porsche-bba-ludwigsburg-vs-fc-bayern-basketball-ii",
+      "url": "https://sporteurope.tv/porsche-bba-ludwigsburg/porsche-bba-ludwigsburg-vs-fc-bayern-basketball-ii",
+      "sourceReference": "https://sporteurope.tv/porsche-bba-ludwigsburg/porsche-bba-ludwigsburg-vs-fc-bayern-basketball-ii",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='Porsche BBA Ludwigsburg vs. FC Bayern Basketball II', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-03T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='Porsche BBA Ludwigsburg vs. FC Bayern Basketball II live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -265,8 +553,8 @@
       "url": "https://sporteurope.tv/hertenerloewen/hertener-loewen-e-v-vs-itzehoe-eagles",
       "sourceReference": "https://sporteurope.tv/hertenerloewen/hertener-loewen-e-v-vs-itzehoe-eagles",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='Hertener L\u00f6wen e.\\u2009V. vs. Itzehoe Eagles', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-03T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='Hertener L\u00f6wen e. V. vs. Itzehoe Eagles live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='Hertener L\u00f6wen e.\\u2009V. vs. Itzehoe Eagles', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-03T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='Hertener L\u00f6wen e. V. vs. Itzehoe Eagles live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -290,8 +578,8 @@
       "url": "https://sporteurope.tv/basketball-loewen-erfurt/catl-basketball-loewen-vs-dragons-rhoendorf",
       "sourceReference": "https://sporteurope.tv/basketball-loewen-erfurt/catl-basketball-loewen-vs-dragons-rhoendorf",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='Basketball L\u00f6wen Erfurt vs. Dragons Rh\u00f6ndorf', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-03T15:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='Basketball L\u00f6wen Erfurt vs. Dragons Rh\u00f6ndorf live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='Basketball L\u00f6wen Erfurt vs. Dragons Rh\u00f6ndorf', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-03T15:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='Basketball L\u00f6wen Erfurt vs. Dragons Rh\u00f6ndorf live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -315,8 +603,8 @@
       "url": "https://sporteurope.tv/lok-bernau/lok-bernau-vs-en-baskets-schwelm",
       "sourceReference": "https://sporteurope.tv/lok-bernau/lok-bernau-vs-en-baskets-schwelm",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='LOK BERNAU vs. EN Baskets Schwelm', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-03T15:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='LOK BERNAU vs. EN Baskets Schwelm live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='LOK BERNAU vs. EN Baskets Schwelm', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-03T15:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='LOK BERNAU vs. EN Baskets Schwelm live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -340,8 +628,8 @@
       "url": "https://sporteurope.tv/iserlohn-kangaroos/iserlohn-kangaroos-vs-tsv-neustadt-temps-shooters",
       "sourceReference": "https://sporteurope.tv/iserlohn-kangaroos/iserlohn-kangaroos-vs-tsv-neustadt-temps-shooters",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='Iserlohn Kangaroos vs. TSV Neustadt temps Shooters', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-03T15:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='Iserlohn Kangaroos vs. TSV Neustadt temps Shooters live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='Iserlohn Kangaroos vs. TSV Neustadt temps Shooters', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-03T15:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='Iserlohn Kangaroos vs. TSV Neustadt temps Shooters live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -365,8 +653,8 @@
       "url": "https://sporteurope.tv/sc-jena/jbbl-science-city-jena-vs-nuernberg-falcons",
       "sourceReference": "https://sporteurope.tv/sc-jena/jbbl-science-city-jena-vs-nuernberg-falcons",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='JBBL: Science City Jena vs. N\u00fcrnberg Falcons', API league='', scheduled_start=2027-01-08T17:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='JBBL: Science City Jena vs. N\u00fcrnberg Falcons live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='JBBL: Science City Jena vs. N\u00fcrnberg Falcons', API league='', scheduled_start=2027-01-08T17:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='JBBL: Science City Jena vs. N\u00fcrnberg Falcons live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -390,8 +678,8 @@
       "url": "https://sporteurope.tv/uni-baskets-muenster/uni-baskets-muenster-vs-art-giants-duesseldorf",
       "sourceReference": "https://sporteurope.tv/uni-baskets-muenster/uni-baskets-muenster-vs-art-giants-duesseldorf",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='Uni Baskets M\u00fcnster vs. ART Giants D\u00fcsseldorf', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-08T18:00:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='Uni Baskets M\u00fcnster vs. ART Giants D\u00fcsseldorf live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='Uni Baskets M\u00fcnster vs. ART Giants D\u00fcsseldorf', API league='BARMER 2. Basketball Bundesliga - ProB Nord', scheduled_start=2027-01-08T18:00:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='Uni Baskets M\u00fcnster vs. ART Giants D\u00fcsseldorf live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -415,8 +703,8 @@
       "url": "https://sporteurope.tv/sc-jena/2-regionalliga-science-city-jena-3-vs-tg-pfauen-wuerzburg",
       "sourceReference": "https://sporteurope.tv/sc-jena/2-regionalliga-science-city-jena-3-vs-tg-pfauen-wuerzburg",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='2. Regionalliga: Science City Jena 3 vs. TG Pfauen W\u00fcrzburg', API league='', scheduled_start=2027-01-09T13:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='2. Regionalliga: Science City Jena 3 vs. TG Pfauen W\u00fcrzburg live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='2. Regionalliga: Science City Jena 3 vs. TG Pfauen W\u00fcrzburg', API league='', scheduled_start=2027-01-09T13:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='2. Regionalliga: Science City Jena 3 vs. TG Pfauen W\u00fcrzburg live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -440,8 +728,33 @@
       "url": "https://sporteurope.tv/fc-bayern-basketball-ii/fc-bayern-basketball-ii-vs-bayer-giants-leverkusen",
       "sourceReference": "https://sporteurope.tv/fc-bayern-basketball-ii/fc-bayern-basketball-ii-vs-bayer-giants-leverkusen",
       "access": "free",
-      "validationTimestamp": "2026-12-30T14:46:44.494373+00:00",
-      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T14:46:44.494373+00:00). Title='FC Bayern Basketball II vs. Bayer Giants Leverkusen', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-09T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T14:48:21.532107+00:00 with page_title='FC Bayern Basketball II vs. Bayer Giants Leverkusen live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='FC Bayern Basketball II vs. Bayer Giants Leverkusen', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-09T14:45:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='FC Bayern Basketball II vs. Bayer Giants Leverkusen live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
+      "evidence": {
+        "free_confirmed": true,
+        "live_confirmed": true
+      },
+      "page_verified": true,
+      "page_status": "upcoming",
+      "extraction_source": "deterministic_phase0"
+    },
+    {
+      "league": "Sporteurope",
+      "competition": "BARMER 2. Basketball Bundesliga - ProB S\u00fcd",
+      "teams": [
+        "SV Fellbach Flashers",
+        "Porsche BBA Ludwigsburg"
+      ],
+      "start": "2027-01-09T16:15:00.000000Z",
+      "state": "VERIFIED",
+      "summary": "Sporteurope: SV Fellbach Flashers vs Porsche BBA Ludwigsburg",
+      "game_key": "Sporteurope|Porsche BBA Ludwigsburg|SV Fellbach Flashers|2027-01-09T16:15Z",
+      "directLink": "https://sporteurope.tv/sv-fellbach-flashers/sv-fellbach-flashers-vs-porsche-bba-ludwigsburg",
+      "url": "https://sporteurope.tv/sv-fellbach-flashers/sv-fellbach-flashers-vs-porsche-bba-ludwigsburg",
+      "sourceReference": "https://sporteurope.tv/sv-fellbach-flashers/sv-fellbach-flashers-vs-porsche-bba-ludwigsburg",
+      "access": "free",
+      "validationTimestamp": "2026-12-30T16:30:25.777978+00:00",
+      "validationNotes": "Deterministic extraction from phase-0 Sporteurope evidence (recorded_at=2026-12-30T16:30:25.777978+00:00). Title='SV Fellbach Flashers vs. Porsche BBA Ludwigsburg', API league='BARMER 2. Basketball Bundesliga - ProB S\u00fcd', scheduled_start=2027-01-09T16:15:00.000000Z, is_live_now=False. Free access grounded in the Sporteurope 'Nur gratis' filter; Scrim verified the event page at 2026-12-30T16:32:38.759854+00:00 with page_title='SV Fellbach Flashers vs. Porsche BBA Ludwigsburg live \u2013 \u00dcbertragung im Stream', Basketball and media markers, and page_status='upcoming' for the exact start. Listing: https://sporteurope.tv/livestreams.",
       "evidence": {
         "free_confirmed": true,
         "live_confirmed": true
@@ -1200,20 +1513,20 @@
       "channel_id": "UCg4YgrMEO4Y5hg9FJce6Jag"
     },
     {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "reason_code": "rejected_not_a_game",
+      "reason": "not a match broadcast (title names 'Auslosung')",
       "video_id": "pk9SNbbyluA",
       "url": "https://www.youtube.com/watch?v=pk9SNbbyluA",
-      "title": "BBL Cup 2023/24: Draw for the 1st Round \\u0026 the Round of 16",
+      "title": "BBL Pokal 2023/24: Auslosung der 1. Runde \\u0026 des Achtelfinals",
       "channel_handle": "basketballbundesliga",
       "channel_id": "UCg4YgrMEO4Y5hg9FJce6Jag"
     },
     {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "reason_code": "rejected_not_a_game",
+      "reason": "not a match broadcast (title names 'Auslosung')",
       "video_id": "sTZihYTSdEI",
       "url": "https://www.youtube.com/watch?v=sTZihYTSdEI",
-      "title": "Round of 16 draw MagentaSport BBL Cup 22/23",
+      "title": "Achtelfinal-Auslosung MagentaSport BBL Pokal 22/23",
       "channel_handle": "basketballbundesliga",
       "channel_id": "UCg4YgrMEO4Y5hg9FJce6Jag"
     },
@@ -2154,8 +2467,8 @@
       "channel_id": "UCE--r0UnH4KFVBtFVHN5jeA"
     },
     {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "reason_code": "rejected_start_not_future",
+      "reason": "scheduled start 2026-12-30T10:59:00+00:00 is not greater than now 2026-12-30T16:30:23+00:00",
       "video_id": "NmVMzv-LohE",
       "url": "https://www.youtube.com/watch?v=NmVMzv-LohE",
       "title": "[LIVE] EASL 2026-27 Group C: Taoyuan Pauian Pilots vs Abra Weavers",
@@ -3171,8 +3484,8 @@
       "channel_id": "UC7loohQBA9w0eDVeJ2I1cfw"
     },
     {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "reason_code": "rejected_start_not_future",
+      "reason": "scheduled start 2026-12-13T15:24:13+00:00 is not greater than now 2026-12-30T16:30:23+00:00",
       "video_id": "5kUcajFGfVw",
       "url": "https://www.youtube.com/watch?v=5kUcajFGfVw",
       "title": "10. Spieltag: TSV 1880 Wasserburg vs. Falcons Bad Homburg",
@@ -4208,114 +4521,6 @@
     {
       "reason_code": "rejected_no_scheduled_start",
       "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "IpksUP9tSU8",
-      "url": "https://www.youtube.com/watch?v=IpksUP9tSU8",
-      "title": "Pully Lausanne Foxes v BC Dubrava |Feb 3, 2027, 8:00 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "sh0B_su5Grk",
-      "url": "https://www.youtube.com/watch?v=sh0B_su5Grk",
-      "title": "Donar Groningen v HKK Zrinjski 1992 |Feb 3, 2027, 7:30 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "8wtqzCNrbEo",
-      "url": "https://www.youtube.com/watch?v=8wtqzCNrbEo",
-      "title": "Anwil Wloclawek v Fyllingen Lions |Feb 3, 2027, 6:30 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "H0fOqzFRd3A",
-      "url": "https://www.youtube.com/watch?v=H0fOqzFRd3A",
-      "title": "BC CIU v Bristol Flyers |Feb 3, 2027, 6:30 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "R7p-lxVZcsM",
-      "url": "https://www.youtube.com/watch?v=R7p-lxVZcsM",
-      "title": "CSO VOLUNTARI v Alkar Sinj |Feb 2, 2027, 7:00 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "WmmUHPm42vE",
-      "url": "https://www.youtube.com/watch?v=WmmUHPm42vE",
-      "title": "HKK Zrinjski 1992 v CSO VOLUNTARI |Jan 27, 2027, 8:15 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "S8gA31CFxa8",
-      "url": "https://www.youtube.com/watch?v=S8gA31CFxa8",
-      "title": "BC Dubrava v BC Hipocredit |Jan 27, 2027, 7:00 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "htanDTi1mnE",
-      "url": "https://www.youtube.com/watch?v=htanDTi1mnE",
-      "title": "TalTech/ALEXELA v Anwil Wloclawek |Jan 27, 2027, 6:30 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "NpyCW4c-XA0",
-      "url": "https://www.youtube.com/watch?v=NpyCW4c-XA0",
-      "title": "Tindastoll v SYNTAINICS MBC |Jan 26, 2027, 7:15 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "BdGrmatuFsQ",
-      "url": "https://www.youtube.com/watch?v=BdGrmatuFsQ",
-      "title": "Pully Lausanne Foxes v Bristol Flyers |Jan 26, 2027, 8:00 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "nhVnCC3ZKro",
-      "url": "https://www.youtube.com/watch?v=nhVnCC3ZKro",
-      "title": "BC Hipocredit v Hefte Helfen Bulls Kapfenberg |Jan 20, 2027, 6:50 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
-      "video_id": "jFNYXTrMaqU",
-      "url": "https://www.youtube.com/watch?v=jFNYXTrMaqU",
-      "title": "Tindastoll v BC CIU |Jan 19, 2027, 7:15 PM | ENBLeague 2026/27",
-      "channel_handle": "enbleague",
-      "channel_id": "UC4nW9T_6d6e4DKa4A9_3Ouw"
-    },
-    {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
       "video_id": "i_A_qAYkRJ8",
       "url": "https://www.youtube.com/watch?v=i_A_qAYkRJ8",
       "title": "Donar Groningen v BC Spartak Pleven |Jan 19, 2027, 7:30 PM | ENBLeague 2026/27",
@@ -4845,8 +5050,8 @@
       "channel_id": "UCT3PGkIHb_jd6Nr8dmQGUMQ"
     },
     {
-      "reason_code": "rejected_no_scheduled_start",
-      "reason": "no scheduled start time and not live now \u2014 cannot prove future broadcast",
+      "reason_code": "rejected_no_two_teams",
+      "reason": "expected exactly two teams parsed from title, got ['OBEJRZYJ NA \u017bYWO \ud83d\udd25 Dziki Warszawa - Euvic GTK Gliwice']",
       "video_id": "JF-wbwCUKYg",
       "url": "https://www.youtube.com/watch?v=JF-wbwCUKYg",
       "title": "OBEJRZYJ NA \u017bYWO \ud83d\udd25 Dziki Warszawa - Euvic GTK Gliwice",
@@ -5090,6 +5295,15 @@
     {
       "reason_code": "rejected_not_a_game",
       "reason": "not a match broadcast (title names 'Highlights')",
+      "video_id": "j8sOKOT6uqw",
+      "url": "https://www.youtube.com/watch?v=j8sOKOT6uqw",
+      "title": "\ud83c\udfc8 TOP 15 NFL PLAYS FROM WEEK 16 | NFL Highlights 2026/2027 | Sky Sport",
+      "channel_handle": "skysportde",
+      "channel_id": "UCuOwl-VgqBHOzR8hWnonBcA"
+    },
+    {
+      "reason_code": "rejected_not_a_game",
+      "reason": "not a match broadcast (title names 'Highlights')",
       "video_id": "SOeEdKxEmiY",
       "url": "https://www.youtube.com/watch?v=SOeEdKxEmiY",
       "title": "\ud83c\udfc0 NBA Highlights | Philadelphia 76ers @ Sacramento Kings | Sky Sport",
@@ -5210,15 +5424,6 @@
       "video_id": "P_wkVPz_KkA",
       "url": "https://www.youtube.com/watch?v=P_wkVPz_KkA",
       "title": "\ud83c\udfc0 NBA Highlights | Cleveland Cavaliers @ Boston Celtics | Sky Sport",
-      "channel_handle": "skysportde",
-      "channel_id": "UCuOwl-VgqBHOzR8hWnonBcA"
-    },
-    {
-      "reason_code": "rejected_not_a_game",
-      "reason": "not a match broadcast (title names 'Highlights')",
-      "video_id": "hQ8eHqSAe8A",
-      "url": "https://www.youtube.com/watch?v=hQ8eHqSAe8A",
-      "title": "\ud83c\udfc8 NFL Highlights | Washington Commanders @ Minnesota Vikings | Week 16 | Sky Sport NFL",
       "channel_handle": "skysportde",
       "channel_id": "UCuOwl-VgqBHOzR8hWnonBcA"
     }
