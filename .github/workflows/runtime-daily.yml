@@ -1329,7 +1329,7 @@ jobs:
           from datetime import datetime, timedelta
           import os
           now = datetime.fromisoformat(os.environ["RUN_NOW"].replace("Z", "+00:00"))
-          cutoff = now + timedelta(days=7)
+          cutoff = now + timedelta(days=10)
           print(f"Eligibility window (UTC): start > `{now.isoformat()}` and <= `{cutoff.isoformat()}`.")
           print("ProB is eligible only when the official Sporteurope `Nur Gratis` + `Basketball` evidence marks that game free and Scrim verified its page; a ProB candidate without it is rejected.")
           ineligible = [

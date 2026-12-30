@@ -55,6 +55,8 @@ TEAM_TOKEN_ALIASES = {
     "moscow": "moskau",
     "warsaw": "warszawa",
     "milan": "milano",
+    # German exonym: "Armani Olimpia Mailand" is "Armani Olimpia Milano".
+    "mailand": "milano",
 }
 
 # `ü` is written `ue` by some sources and `München`/`Muenchen` must match. Applied

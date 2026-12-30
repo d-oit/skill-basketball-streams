@@ -106,6 +106,12 @@ class TestFolding:
         assert team_matches("FC Bayern", "Bayern Munich") is True
         assert team_matches("Bayern Munich", "FC Barcelona") is False
 
+    def test_the_german_exonym_mailand_is_milano(self):
+        """The 2026-12-28 duplicate: one source wrote "Milano", another "Mailand"."""
+        assert team_matches("Armani Olimpia Mailand", "Armani Olimpia Milano") is True
+        assert team_matches("Armani Olimpia Milano", "Armani Olimpia Mailand") is True
+        assert team_matches("Virtus Bologna", "Armani Olimpia Mailand") is False
+
     def test_club_prefix_tokens_carry_no_identity(self):
         assert team_matches("FC Barcelona", "Barcelona") is True
         assert team_matches("FC Bayern", "Bayern") is True
