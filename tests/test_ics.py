@@ -518,3 +518,224 @@ class TestCliReadsAFeed:
         assert forced.returncode == 0, forced.stderr
         assert len(json.loads(forced.stdout)["fixtures"]) == 3
         assert "no fixture parsed" in result.stderr
+
+
+def _calendar(*events: list[tuple[str, str]]) -> str:
+    """Build a VCALENDAR from VEVENTs given as (property, value) pairs."""
+    lines = ["BEGIN:VCALENDAR", "VERSION:2.0"]
+    for event in events:
+        lines.append("BEGIN:VEVENT")
+        lines.extend(f"{key}:{value}" for key, value in event)
+        lines.append("END:VEVENT")
+    lines.append("END:VCALENDAR")
+    return "\r\n".join(lines) + "\r\n"
+
+
+def _rev(
+    sequence: int | None,
+    start: str | None,
+    status: str = "CONFIRMED",
+    *,
+    uid: str | None = "game-1",
+    summary: str | None = "Berlin vs Munich",
+    dtstamp: str | None = None,
+    recurrence_id: str | None = None,
+) -> list[tuple[str, str]]:
+    """One VEVENT revision, with only the properties asked for present."""
+    event: list[tuple[str, str]] = []
+    if uid is not None:
+        event.append(("UID", uid))
+    if recurrence_id is not None:
+        event.append(("RECURRENCE-ID", recurrence_id))
+    if dtstamp is not None:
+        event.append(("DTSTAMP", dtstamp))
+    if sequence is not None:
+        event.append(("SEQUENCE", str(sequence)))
+    if start is not None:
+        event.append(("DTSTART", start))
+    if summary is not None:
+        event.append(("SUMMARY", summary))
+    if status is not None:
+        event.append(("STATUS", status))
+    return event
+
+
+class TestRevisionReconciliation:
+    """Revisions of one UID resolve to a single fixture before conversion.
+
+    Issue #156: the old reader converted each VEVENT as it closed, so a
+    rescheduled game appeared at both its old and new start, and a cancelled
+    game still appeared once — the cancellation is a separate VEVENT that
+    `_event_to_fixture` dropped in isolation while the earlier confirmed
+    version had already been emitted. Both polluted the recall denominator
+    with games that will never have a matching stream.
+    """
+
+    def test_a_winning_cancellation_suppresses_the_earlier_version(self):
+        # The issue's reproduction: SEQUENCE 2 CANCELLED must leave no fixture,
+        # not the SEQUENCE 1 confirmed one at 14:00.
+        feed = _calendar(
+            _rev(1, "20261229T140000Z"),
+            _rev(2, "20261229T170000Z", status="CANCELLED"),
+        )
+        assert parse_ics(feed, league="BBL", source="s") == []
+
+    def test_a_winning_cancellation_suppresses_in_the_other_order_too(self):
+        # Same two components, cancellation first in the feed. Reconciliation
+        # must not depend on input order.
+        feed = _calendar(
+            _rev(2, "20261229T170000Z", status="CANCELLED"),
+            _rev(1, "20261229T140000Z"),
+        )
+        assert parse_ics(feed, league="BBL", source="s") == []
+
+    def test_a_cancellation_without_summary_or_dtstart_still_suppresses(self):
+        # The winning cancellation may carry neither SUMMARY nor DTSTART — it
+        # still supersedes the earlier confirmed version. This is the case
+        # `_event_to_fixture` alone could never catch, because it drops the
+        # bare cancellation and keeps the earlier fixture.
+        feed = _calendar(
+            _rev(1, "20261229T140000Z"),
+            _rev(2, None, status="CANCELLED", summary=None),
+        )
+        assert parse_ics(feed, league="BBL", source="s") == []
+
+    def test_a_reschedule_yields_only_the_new_start(self):
+        feed = _calendar(
+            _rev(1, "20261229T140000Z"),
+            _rev(2, "20261229T170000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert [r["start"] for r in rows] == ["2026-12-29T17:00:00+00:00"]
+
+    def test_a_reschedule_yields_only_the_new_start_in_the_other_order(self):
+        feed = _calendar(
+            _rev(2, "20261229T170000Z"),
+            _rev(1, "20261229T140000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert [r["start"] for r in rows] == ["2026-12-29T17:00:00+00:00"]
+
+    def test_a_missing_sequence_defaults_to_zero(self):
+        # No SEQUENCE on the first version means 0, so SEQUENCE 1 wins.
+        feed = _calendar(
+            _rev(None, "20261229T140000Z"),
+            _rev(1, "20261229T170000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert [r["start"] for r in rows] == ["2026-12-29T17:00:00+00:00"]
+
+    def test_an_invalid_sequence_reads_as_zero(self):
+        feed = _calendar(
+            _rev(1, "20261229T170000Z"),
+            [("UID", "game-1"), ("SEQUENCE", "abc"), ("DTSTART", "20261229T140000Z"),
+             ("SUMMARY", "Berlin vs Munich"), ("STATUS", "CONFIRMED")],
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert [r["start"] for r in rows] == ["2026-12-29T17:00:00+00:00"]
+
+    def test_dtstamp_breaks_a_sequence_tie(self):
+        # Same SEQUENCE, different DTSTAMP: the later stamp wins, deterministically.
+        feed = _calendar(
+            _rev(1, "20261229T140000Z", dtstamp="20260901T100000Z"),
+            _rev(1, "20261229T170000Z", dtstamp="20260902T100000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert [r["start"] for r in rows] == ["2026-12-29T17:00:00+00:00"]
+
+    def test_dtstamp_breaks_a_tie_in_the_other_order_too(self):
+        feed = _calendar(
+            _rev(1, "20261229T170000Z", dtstamp="20260902T100000Z"),
+            _rev(1, "20261229T140000Z", dtstamp="20260901T100000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert [r["start"] for r in rows] == ["2026-12-29T17:00:00+00:00"]
+
+    def test_identical_duplicates_collapse_to_one_fixture(self):
+        feed = _calendar(
+            _rev(1, "20261229T140000Z", dtstamp="20260901T100000Z"),
+            _rev(1, "20261229T140000Z", dtstamp="20260901T100000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert len(rows) == 1
+        assert rows[0]["start"] == "2026-12-29T14:00:00+00:00"
+
+    def test_conflicting_unresolved_versions_are_dropped_not_silently_selected(self):
+        # Same SEQUENCE, same DTSTAMP, different DTSTART: nothing determines
+        # which is current, and picking either could emit a wrong fixture.
+        # The group is dropped — a wrong fixture is worse than no fixture.
+        feed = _calendar(
+            _rev(1, "20261229T140000Z", dtstamp="20260901T100000Z"),
+            _rev(1, "20261229T170000Z", dtstamp="20260901T100000Z"),
+        )
+        assert parse_ics(feed, league="BBL", source="s") == []
+
+    def test_conflicting_unresolved_versions_in_the_other_order(self):
+        feed = _calendar(
+            _rev(1, "20261229T170000Z", dtstamp="20260901T100000Z"),
+            _rev(1, "20261229T140000Z", dtstamp="20260901T100000Z"),
+        )
+        assert parse_ics(feed, league="BBL", source="s") == []
+
+    def test_distinct_recurrence_ids_stay_separate(self):
+        # Two recurrence instances of one UID are two games, not revisions.
+        feed = _calendar(
+            _rev(1, "20261229T140000Z", recurrence_id="20261229T140000Z"),
+            _rev(1, "20261230T140000Z", recurrence_id="20261230T140000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert sorted(r["start"] for r in rows) == [
+            "2026-12-29T14:00:00+00:00",
+            "2026-12-30T14:00:00+00:00",
+        ]
+
+    def test_a_cancellation_suppresses_only_its_own_recurrence_instance(self):
+        feed = _calendar(
+            _rev(1, "20261229T140000Z", recurrence_id="20261229T140000Z"),
+            _rev(2, None, status="CANCELLED", summary=None,
+                 recurrence_id="20261229T140000Z"),
+            _rev(1, "20261230T140000Z", recurrence_id="20261230T140000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert [r["start"] for r in rows] == ["2026-12-30T14:00:00+00:00"]
+
+    def test_uid_less_entries_are_processed_independently(self):
+        # No UID means no revision chain: two UID-less events are two fixtures,
+        # even when every other property matches.
+        feed = _calendar(
+            _rev(1, "20261229T140000Z", uid=None),
+            _rev(1, "20261229T140000Z", uid=None),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert len(rows) == 2
+
+    def test_the_fixture_schema_and_game_key_are_preserved(self):
+        feed = _calendar(
+            _rev(1, "20261229T140000Z"),
+            _rev(2, "20261229T170000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert len(rows) == 1
+        row = rows[0]
+        assert set(row) == {
+            "league", "teams", "start", "game_key", "source", "source_url",
+            "free_access",
+        }
+        assert row["game_key"] == "BBL|Berlin|Munich|2026-12-29T17:00Z"
+
+    def test_the_captured_feed_is_unaffected(self):
+        # The captured BBL feed has no duplicate UIDs, so reconciliation must
+        # not change its output: every kept event still yields its fixture.
+        manifest = json.loads((FEEDS / "manifest.json").read_text(encoding="utf-8"))
+        rows = _parse_captured()
+        assert len(rows) == len(manifest["kept"])
+
+    def test_the_synthetic_feed_is_unaffected(self):
+        # All seven synthetic events have distinct UIDs; the three usable ones
+        # still parse to the same game_keys as before reconciliation existed.
+        rows = _parse()
+        assert [r["game_key"] for r in rows] == [
+            "BBL|ALBA BERLIN|FC Bayern Muenchen|2026-10-01T17:00Z",
+            "BBL|Baskets Oldenburg|ratiopharm Ulm|2026-10-03T17:00Z",
+            "BBL|MHP Riesen Ludwigsburg|Niners Chemnitz|2026-10-11T16:00Z",
+        ]

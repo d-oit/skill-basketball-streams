@@ -696,8 +696,17 @@ def parse_ics(text: str, *, league: str, source: str, source_url: str = "") -> l
     if the ledger join can compare it against what search surfaced, and a second
     key format would make recall read as zero for a league that is working
     perfectly.
+
+    Parsing is two-phase: every VEVENT is collected first, revisions are
+    reconciled by UID and recurrence instance (`_reconcile_events`), and only
+    the surviving components are converted to fixtures. Converting each event
+    as it closes — the old behaviour — meant a rescheduled game appeared at
+    both its old and new times, and a cancelled game still appeared once,
+    because the cancellation arrives as a *separate* VEVENT that
+    `_event_to_fixture` drops on its own while the earlier confirmed version
+    had already been emitted.
     """
-    fixtures: list[dict] = []
+    events: list[dict[str, tuple[str, str]]] = []
     event: dict[str, tuple[str, str]] | None = None
     depth = 0
     calendar_tz = FLOATING_TIMEZONE
@@ -717,15 +726,7 @@ def parse_ics(text: str, *, league: str, source: str, source_url: str = "") -> l
         if upper.startswith("END:"):
             component = stripped.split(":", 1)[1].strip().upper()
             if component == "VEVENT" and event is not None:
-                fixture = _event_to_fixture(
-                    event,
-                    league=league,
-                    source=source,
-                    source_url=source_url,
-                    calendar_tz=calendar_tz,
-                )
-                if fixture is not None:
-                    fixtures.append(fixture)
+                events.append(event)
                 event = None
                 depth = 0
             elif event is not None and depth:
@@ -749,7 +750,112 @@ def parse_ics(text: str, *, league: str, source: str, source_url: str = "") -> l
         # Last value wins, matching how a repeated property overrides.
         event[key] = (value.strip(), params)
 
+    fixtures: list[dict] = []
+    for winner in _reconcile_events(events):
+        fixture = _event_to_fixture(
+            winner,
+            league=league,
+            source=source,
+            source_url=source_url,
+            calendar_tz=calendar_tz,
+        )
+        if fixture is not None:
+            fixtures.append(fixture)
     return fixtures
+
+
+def _sequence_of(event: dict) -> int:
+    """The event's SEQUENCE as an integer; missing or invalid reads as zero.
+
+    RFC 5545 §3.8.7.4 defines SEQUENCE as a non-negative integer and defaults
+    it to zero when absent. An unparseable value cannot be ordered against a
+    real one, so it takes the same default rather than crashing the run or
+    being silently ranked above a valid revision.
+    """
+    raw = event.get("SEQUENCE", ("", ""))[0].strip()
+    if not raw:
+        return 0
+    try:
+        return int(raw)
+    except ValueError:
+        return 0
+
+
+def _dtstamp_of(event: dict) -> datetime | None:
+    """The event's DTSTAMP as an aware datetime, or None when absent/unusable."""
+    raw, params = event.get("DTSTAMP", ("", ""))
+    if not raw.strip():
+        return None
+    return parse_ics_dt(raw, params)
+
+
+def _revision_sort_key(event: dict) -> tuple[int, datetime]:
+    """Order key for revision reconciliation: (SEQUENCE, DTSTAMP), ascending.
+
+    A missing DTSTAMP sorts as the earliest possible instant, so a version that
+    states when it was stamped always outranks one that does not at equal
+    SEQUENCE.
+    """
+    stamp = _dtstamp_of(event)
+    return (
+        _sequence_of(event),
+        stamp if stamp is not None else datetime.min.replace(tzinfo=timezone.utc),
+    )
+
+
+def _reconcile_events(events: list[dict]) -> list[dict]:
+    """Resolve iCalendar revisions within one feed, before fixture conversion.
+
+    RFC 5545 §3.8.7.4: components sharing a UID and RECURRENCE-ID are
+    *revisions* of one logical event, not independent events, and the highest
+    SEQUENCE wins. Emitting every version pollutes the recall denominator with
+    games that will never have a matching stream — a rescheduled game appears
+    at both its old and new start, and a cancelled game still appears once,
+    because the winning cancellation suppresses its earlier version here
+    rather than relying on `_event_to_fixture` to drop each component in
+    isolation.
+
+    Grouping is by (UID, RECURRENCE-ID): distinct recurrence instances of one
+    UID are separate games and stay separate. UID-less entries have no revision
+    chain to reconcile and each passes through independently.
+
+    Within a group the winner is the highest valid SEQUENCE (missing or
+    invalid reads as zero), ties broken by the later DTSTAMP. Identical
+    duplicates collapse to one. Versions that tie on both SEQUENCE and DTSTAMP
+    but carry *different* properties are genuinely unresolvable; rather than
+    silently selecting one — which could emit a cancelled or rescheduled game
+    as ground truth — the whole group is dropped. That is the same refusal this
+    module makes everywhere else: a wrong fixture is worse than no fixture.
+    """
+    groups: dict[tuple[str, str], list[dict]] = {}
+    order: list[tuple[str, str]] = []
+    for index, event in enumerate(events):
+        uid = event.get("UID", ("", ""))[0].strip()
+        if not uid:
+            # No UID means no revision chain: each entry stands alone. The
+            # index keeps every UID-less event in its own group.
+            key = ("", str(index))
+        else:
+            key = (uid, event.get("RECURRENCE-ID", ("", ""))[0].strip())
+        if key not in groups:
+            groups[key] = []
+            order.append(key)
+        groups[key].append(event)
+
+    winners: list[dict] = []
+    for key in order:
+        group = groups[key]
+        if len(group) == 1:
+            winners.append(group[0])
+            continue
+        best_key = max(_revision_sort_key(event) for event in group)
+        tied = [event for event in group if _revision_sort_key(event) == best_key]
+        first = tied[0]
+        if all(event == first for event in tied[1:]):
+            winners.append(first)
+        # else: conflicting unresolved versions — the group is dropped rather
+        # than silently selecting one.
+    return winners
 
 
 def _event_to_fixture(
