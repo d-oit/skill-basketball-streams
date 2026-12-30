@@ -2,6 +2,7 @@
 
 ### Fixed
 
+- **A runaway agent cannot starve the GitHub runner during the skill step.** Four active runtime runs (51870260227, 51984914650, 52366755264, 52566073998) were stopped by the runner with `The runner has received a shutdown signal` 143–173 s into `opencode run`, with no kernel OOM line in the log; memory pressure is the working cause. `agent_guard.py` now takes `--max-memory-mb` (the runtime passes 4096 MiB), kills an over-cap attempt, records `peak_rss_mb` in telemetry, and retries the fallback model; a cap hit is `FAILED_MEMORY`, and the deterministic candidates and write steps still run when both attempts hit it.
 - **The calendar plan summary names the same ten-day window the planner uses.** `runtime-daily.yml` still computed its summary cutoff with `timedelta(days=7)` after the planner and list snapshot moved to `window_days: 10`, so the job summary showed a shorter eligibility window than the run actually enforced. The cutoff now matches `config/calendar.json`, pinned by `tests/test_runtime_window.py`.
 - **"Mailand" and "Milano" are the same club for duplicate detection.** A 2026-12-28 candidate called "Armani Olimpia Mailand" did not match the stored VERIFIED "Armani Olimpia Milano" event; with a 75-minute tip drift neither the slot matcher nor the same-day guard fired, and three duplicate creates were planned. `TEAM_TOKEN_ALIASES` now maps the German exonym `mailand` to `milano`, with regression tests in `tests/test_team_tokens.py` and `tests/test_upsert_events.py`.
 

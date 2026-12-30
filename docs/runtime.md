@@ -1111,6 +1111,14 @@ the outer `timeout` is only a hard backstop. Each attempt writes to a fresh
 all attempts fail, the file holds the last attempt's partial output, which the later steps
 can still salvage when it contains a complete block.
 
+The guard caps an attempt's process group at `--max-memory-mb` resident memory
+(`runtime-daily.yml` passes 4096 MiB). Four active runs were stopped by the GitHub runner
+with SIGTERM 143-173 s into `opencode run`, while a silent run survived 360 s on the same
+code; the logs carry no kernel OOM line, so memory pressure is the working cause. A cap
+hit kills the attempt, retries the fallback, records `peak_rss_mb` in `agent-telemetry.json`,
+and has outcome `FAILED_MEMORY`. If both attempts hit the cap, the skill step's
+`continue-on-error` lets the deterministic candidates and write steps run.
+
 ## Recovery runbook
 
 | Symptom | Action |
@@ -1128,7 +1136,7 @@ can still salvage when it contains a complete block.
 | A rung is parked but no issue appeared | Read the `fileable` rules above. A local rung refused by a target (403) is recorded and deliberately never filed, and a `skipped` rung is not a failure |
 | Event marked `WRONG` | Working as intended. Fix the gate on the self-improvement branch, never by editing the event |
 | LLM quota exhausted mid-run | Expected. Confirm the run degraded to `UNVERIFIED` instead of failing |
-| The skill log shows `::warning::agent_guard: falling back to ...` | The model stream was silent or stalled, and the guard killed that attempt and retried with the fallback model. If the retry finishes, the run continues; if both attempts fail, the guard exits 1 early instead of waiting 40 minutes, and `extract_candidates` fails on an empty transcript. Check the `FAIL: agent_guard:` lines for bytes, elapsed time and exit status of each attempt |
+| The skill log shows `::warning::agent_guard: falling back to ...` | The model stream was silent, stalled, or over the memory cap, and the guard killed that attempt and retried with the fallback model. If the retry finishes, the run continues; if both attempts fail, the guard exits 1 early instead of waiting 40 minutes, and `extract_candidates` fails on an empty transcript. Check the `FAIL: agent_guard:` lines for bytes, elapsed time and the failure reason, and `agent-telemetry.json` for `peak_rss_mb` |
 | The run fails in seconds at **Preflight — at least one LLM rung is configured** | No credential at all: set `GEMINI_API_KEY` (a free AI Studio key needs no billing) or one of the CLI providers. This is a misconfiguration, and it is deliberately not tolerated — without it the run cannot apply the 7 checks, and the summary would look like a quiet day |
 | `--list-models` shows `NO openrouter key: HTTP 401` | The key is set but rejected. A present-but-dead credential is why the probe exists; replace the secret |
 | `--list-models` shows `NO opencode cli: exit 1: ...` while `--check-rungs` says `OK rung opencode` | The rung is *configured* (a token is set) but the CLI cannot start — e.g. a package-manager shim that never installed. Presence and usability are different questions; the capture will fail with `no output for case(s) [...]` |

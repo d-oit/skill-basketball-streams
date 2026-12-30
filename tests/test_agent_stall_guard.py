@@ -48,6 +48,11 @@ elif mode == "trickle":
     while True:
         print("tick", flush=True)
         time.sleep(0.05)
+elif mode == "hog":
+    data = bytearray(128 * 1024 * 1024)
+    data[::4096] = b"x" * (len(data) // 4096)
+    print("hog", flush=True)
+    time.sleep(60)
 else:
     raise SystemExit(f"unknown mode {mode}")
 """
@@ -65,6 +70,8 @@ def _run(
     extra_args: tuple[str, ...] = ("PROMPT `backtick` $NOW_UTC",),
     transcript: Path | None = None,
     include_placeholder: bool = True,
+    max_memory_mb: float | None = None,
+    telemetry: Path | None = None,
 ):
     state = tmp_path / "state"
     state.mkdir(exist_ok=True)
@@ -90,6 +97,10 @@ def _run(
     ]
     if fallback is not None:
         argv += ["--fallback-model", fallback]
+    if max_memory_mb is not None:
+        argv += ["--max-memory-mb", str(max_memory_mb)]
+    if telemetry is not None:
+        argv += ["--telemetry-out", str(telemetry)]
     argv += ["--", *command]
     started = time.monotonic()
     result = subprocess.run(
@@ -263,6 +274,56 @@ class TestAgentGuard:
         assert "FINAL `token`" in transcript.read_text(encoding="utf-8")
 
 
+class TestAgentGuardMemoryCap:
+    def test_memory_hog_is_killed_and_falls_back(self, tmp_path):
+        telemetry = tmp_path / "telemetry.json"
+        result, transcript, elapsed = _run(
+            tmp_path,
+            {"p/primary": "hog", "f/fallback": "ok"},
+            stall=10.0,
+            max_memory_mb=48,
+            telemetry=telemetry,
+        )
+        assert result.returncode == 0, result.stderr
+        assert [c["model"] for c in _calls(tmp_path)] == ["p/primary", "f/fallback"]
+        assert "memory limit exceeded" in result.stderr
+        assert "falling back to f/fallback" in result.stderr
+        assert "FINAL `token`" in transcript.read_text(encoding="utf-8")
+        assert elapsed < 8, "the cap must stop a growing attempt before the budget"
+        payload = json.loads(telemetry.read_text(encoding="utf-8"))
+        first = payload["attempts"][0]
+        assert first["outcome"] == "FAILED_MEMORY"
+        assert first["peak_rss_mb"] >= 48
+        assert payload["attempts"][1]["outcome"] == "SUCCESS"
+        assert payload["max_memory_mb"] == 48
+
+    def test_both_attempts_over_the_cap_fail_without_waiting_for_the_budget(self, tmp_path):
+        telemetry = tmp_path / "telemetry.json"
+        result, _, elapsed = _run(
+            tmp_path,
+            {"p/primary": "hog", "f/fallback": "hog"},
+            stall=10.0,
+            max_memory_mb=48,
+            telemetry=telemetry,
+            max_seconds=10.0,
+        )
+        assert result.returncode == 1
+        attempt_lines = [
+            line for line in result.stderr.splitlines()
+            if line.startswith("FAIL: agent_guard: attempt")
+        ]
+        assert len(attempt_lines) == 2
+        assert all("memory limit exceeded" in line for line in attempt_lines)
+        assert "2 attempt(s) failed" in result.stderr
+        assert elapsed < 8
+        payload = json.loads(telemetry.read_text(encoding="utf-8"))
+        assert payload["outcome"] == "FAILED_MEMORY"
+        assert [a["outcome"] for a in payload["attempts"]] == [
+            "FAILED_MEMORY",
+            "FAILED_MEMORY",
+        ]
+
+
 class TestWorkflowWiring:
     @classmethod
     def _skill_step(cls) -> str:
@@ -280,6 +341,9 @@ class TestWorkflowWiring:
         assert "--transcript .tmp/transcript.json" in code
         assert "--stall-seconds 180" in code
         assert "--max-seconds 2400" in code
+        assert "--max-memory-mb 4096" in code, (
+            "a runaway agent must be stopped before it can take the runner with it"
+        )
         assert "--model {model}" in code, "the guard substitutes each attempt's model id"
         assert "opencode run --port 4096" in code
         assert "tee .tmp/transcript.json" not in code, (
@@ -303,4 +367,5 @@ class TestWorkflowWiring:
         )
         assert result.returncode == 0
         assert "--stall-seconds" in result.stdout
+        assert "--max-memory-mb" in result.stdout
         assert "{model}" in result.stdout
