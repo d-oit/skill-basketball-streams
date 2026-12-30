@@ -71,3 +71,23 @@ class TestListBeforeWriteWindow:
                 f"{match.group(0)} names a non-calendar window; calendar coverage "
                 f"must stay {window} (3/7-day ledger lookbacks are exempt)"
             )
+
+    def test_plan_summary_cutoff_matches_the_configured_window(self):
+        """The summary printed 7 days while the planner enforced 10.
+
+        A second cutoff literal is a second truth: the job summary read as a
+        shorter eligibility window than the run actually used.
+        """
+        window = _window_days()
+        text = _workflow()
+        cutoffs = [
+            int(value)
+            for value in re.findall(
+                r"cutoff\s*=\s*now\s*\+\s*timedelta\(days=(\d+)\)", text
+            )
+        ]
+        assert cutoffs, "the plan summary must compute the eligibility cutoff"
+        assert cutoffs == [window], (
+            f"summary cutoff {cutoffs} must match window_days {window} from "
+            "config/calendar.json"
+        )

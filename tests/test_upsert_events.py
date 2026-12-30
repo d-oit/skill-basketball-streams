@@ -302,6 +302,57 @@ class TestLeagueWordOrder:
         assert same_day_collision([stored], drifted) is stored
 
 
+class TestMailandMilanoDuplicate:
+    """The 2026-12-28 defect: the same EuroLeague game re-read as "Mailand".
+
+    A VERIFIED event already held "Armani Olimpia Milano" at 19:30Z. The agent
+    read the same game as "Armani Olimpia Mailand" at 18:15Z (75 minutes
+    earlier), so the ±30-minute slot missed it — and the same-day guard missed
+    it too, because the German exonym did not match the stored club. The plan
+    created a duplicate instead of skipping the verified game.
+    """
+
+    STORED = {
+        "event_id": "8i4fkfivovflhnggrjojq4l52c",
+        "league": "EuroLeague",
+        "teams": ["Armani Olimpia Milano", "Virtus Bologna"],
+        "start": "2026-12-30T19:30:00Z",
+        "state": "VERIFIED",
+        "summary": "EuroLeague: Virtus Bologna vs Armani Olimpia Milano",
+    }
+
+    def _mailand(self, **overrides) -> dict:
+        row = _candidate(
+            league="EuroLeague",
+            teams=["Virtus Bologna", "Armani Olimpia Mailand"],
+            start="2026-12-30T19:30:00Z",
+            state="VERIFIED",
+            summary="EuroLeague: Virtus Bologna vs Armani Olimpia Mailand",
+        )
+        row.update(overrides)
+        return row
+
+    def test_same_slot_matches_the_stored_milano_event(self):
+        assert events_match(self.STORED, self._mailand())
+        assert _team_matches("Armani Olimpia Mailand", "Armani Olimpia Milano")
+
+    def test_a_drifted_mailand_reading_skips_instead_of_creating(self):
+        drifted = self._mailand(start="2026-12-30T18:15:00Z")
+        assert same_day_collision([self.STORED], drifted) is self.STORED
+        plan = plan_upsert(
+            [self.STORED], [drifted], now=parse_dt("2026-12-30T10:00:00Z")
+        )
+        assert [row["action"] for row in plan] == [ACTION_SKIP]
+        assert "same-day pairing already on the calendar" in plan[0]["reason"]
+
+    def test_the_same_slot_mailand_reading_skips_as_verified(self):
+        plan = plan_upsert(
+            [self.STORED], [self._mailand()], now=parse_dt("2026-12-30T10:00:00Z")
+        )
+        assert [row["action"] for row in plan] == [ACTION_SKIP]
+        assert "verified event exists" in plan[0]["reason"]
+
+
 class TestATeamslessEventIsNotAWildcard:
     """The defect, as measured on the live calendar on 2026-09-15.
 

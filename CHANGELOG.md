@@ -1,6 +1,9 @@
 ## [Unreleased]
 
-_No unreleased changes yet._
+### Fixed
+
+- **The calendar plan summary names the same ten-day window the planner uses.** `runtime-daily.yml` still computed its summary cutoff with `timedelta(days=7)` after the planner and list snapshot moved to `window_days: 10`, so the job summary showed a shorter eligibility window than the run actually enforced. The cutoff now matches `config/calendar.json`, pinned by `tests/test_runtime_window.py`.
+- **"Mailand" and "Milano" are the same club for duplicate detection.** A 2026-12-28 candidate called "Armani Olimpia Mailand" did not match the stored VERIFIED "Armani Olimpia Milano" event; with a 75-minute tip drift neither the slot matcher nor the same-day guard fired, and three duplicate creates were planned. `TEAM_TOKEN_ALIASES` now maps the German exonym `mailand` to `milano`, with regression tests in `tests/test_team_tokens.py` and `tests/test_upsert_events.py`.
 
 ## [1.17.1] - 2026-12-28
 
