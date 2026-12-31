@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 170,
+    "inconclusive": 174,
     "judged": 1,
     "precision": 1.0,
-    "rows": 171,
+    "rows": 175,
     "verified": 1,
     "wrong": 0
   },
@@ -80,13 +80,13 @@
       "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ],
-    "named_games": 96,
+    "named_games": 100,
     "observation_named": 14,
     "outcome_only_named": 21,
     "recall": 0.229,
-    "rows": 15574,
+    "rows": 15616,
     "unattributed_urls": 1840,
-    "unique_games": 1936,
+    "unique_games": 1940,
     "unverifiable": 27,
     "unverifiable_keys": [
       "BBL|ALBA BERLIN|ROSTOCK SEAWOLVES|2026-12-31T13:00Z",
@@ -118,47 +118,13 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "2026-12-31T16:40Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 171,
-    "candidates_rows": 15574,
+    "audit_rows": 175,
+    "candidates_rows": 15616,
     "fixtures_rows": 37
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 2,
-        "judged": 0,
-        "precision": null,
-        "rows": 2,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-30T16:43Z",
-      "unique_games": 0
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 855,
-      "run_id": "2026-12-30T19:49Z",
-      "unique_games": 855
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -243,6 +209,40 @@
       "rows": 52,
       "run_id": "2026-12-31T16:39Z",
       "unique_games": 33
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 42,
+      "run_id": "2026-12-31T16:55Z",
+      "unique_games": 42
+    },
+    {
+      "audit": {
+        "inconclusive": 4,
+        "judged": 0,
+        "precision": null,
+        "rows": 4,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 0,
+      "run_id": "2026-12-31T16:56Z",
+      "unique_games": 0
     },
     {
       "audit": {
@@ -364,5 +364,5 @@
       "unique_games": 31
     }
   ],
-  "ts": "2026-12-31T16:40:24.592643+00:00"
+  "ts": "2026-12-31T16:56:01.078063+00:00"
 }
