@@ -148,6 +148,102 @@ class TestValidCandidateExtraction:
         assert candidate["league"] == "DBBL"
         assert candidate["teams"] == ["Rutronik Stars Keltern", "Herner TC"]
 
+    def test_legabasket_live_title_becomes_candidate(self):
+        evidence = _evidence([
+            _channel("legabasket", "UCKuhExlRMWgfcaD__HtN1yw", [
+                _video(
+                    "8EYQqMxvzsM",
+                    "🔴 LIVE | Napoli Basket - Virtus Bologna | "
+                    "14ª Giornata SerieA SisalClub 26/27",
+                    "2027-01-03T10:30:00+00:00",
+                ),
+            ]),
+        ])
+        result = extract_from_evidence(
+            evidence,
+            now=datetime(2027, 1, 1, 13, 40, tzinfo=timezone.utc),
+            root=REPO_ROOT,
+        )
+        assert len(result["candidates"]) == 1
+        candidate = result["candidates"][0]
+        assert candidate["league"] == "Lega Basket Serie A"
+        assert candidate["teams"] == ["Napoli Basket", "Virtus Bologna"]
+        assert candidate["directLink"] == (
+            "https://www.youtube.com/watch?v=8EYQqMxvzsM"
+        )
+        assert candidate["state"] == "UNVERIFIED"
+        assert candidate["evidence"] == {
+            "free_confirmed": True,
+            "live_confirmed": True,
+        }
+        assert result["rejected"] == []
+
+    def test_legabasket_live_title_with_three_parts_is_not_a_pairing(self):
+        evidence = _evidence([
+            _channel("legabasket", "UCKuhExlRMWgfcaD__HtN1yw", [
+                _video(
+                    "notAPairing1",
+                    "🔴 LIVE | Pre-partita - Napoli Basket - Virtus Bologna | "
+                    "14ª Giornata SerieA SisalClub 26/27",
+                    "2027-01-03T10:30:00+00:00",
+                ),
+            ]),
+        ])
+        result = extract_from_evidence(
+            evidence,
+            now=datetime(2027, 1, 1, 13, 40, tzinfo=timezone.utc),
+            root=REPO_ROOT,
+        )
+        assert result["candidates"] == []
+        assert result["rejected"][0]["reason_code"] == REASON_NO_TEAMS
+
+    def test_b_league_international_title_becomes_candidate(self):
+        evidence = _evidence([
+            _channel("b.leagueinternational", "UCx4M7pOU3Yhq9VAxmEbe1Vg", [
+                _video(
+                    "bLeagueGame1",
+                    "[International sound] KYOTO HANNARYZ vs SAGA BALLOONERS "
+                    "| 2026-11-13",
+                    "2026-11-13T05:00:00+00:00",
+                ),
+            ]),
+        ])
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert len(result["candidates"]) == 1
+        candidate = result["candidates"][0]
+        assert candidate["league"] == "B.League"
+        assert candidate["teams"] == ["KYOTO HANNARYZ", "SAGA BALLOONERS"]
+        assert candidate["directLink"] == (
+            "https://www.youtube.com/watch?v=bLeagueGame1"
+        )
+
+    @pytest.mark.parametrize(
+        "handle,channel_id,title",
+        [
+            (
+                "teamehingenurspring",
+                "UCKIo14vkTCVedOfRhmawW-A",
+                "TEAM EHINGEN URSPRUNG vs. PKF Titans Stuttgart",
+            ),
+            (
+                "weltvideotv",
+                "UCZMsvbAhhRblVGXmEXW8TSA",
+                "ALBA Berlin vs. FC Bayern Muenchen | BBL",
+            ),
+        ],
+    )
+    def test_club_and_multi_sport_channels_do_not_guess_a_league(
+        self, handle, channel_id, title
+    ):
+        evidence = _evidence([
+            _channel(handle, channel_id, [
+                _video("video000001", title, "2026-11-13T18:00:00+00:00"),
+            ]),
+        ])
+        result = extract_from_evidence(evidence, now=NOW, root=REPO_ROOT)
+        assert result["candidates"] == []
+        assert result["rejected"][0]["reason_code"] == REASON_NO_LEAGUE
+
     def test_aycorp_individual_game_drops_channel_suffix(self):
         evidence = _evidence([
             _channel("aycorpsports", "UCpJXOJYrJhXzgGcjL9Qdeiw", [

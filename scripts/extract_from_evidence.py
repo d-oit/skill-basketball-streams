@@ -100,6 +100,11 @@ HANDLE_LEAGUE_MAP = {
     "basketballbundesliga": "BBL",
     "euroleague": "EuroLeague",
     "euroleaguewomen": "EuroLeague Women",
+    "fiba3x3": "FIBA 3x3",
+    "b.leagueinternational": "B.League",
+    "superleaguebasketballm": "Super League Basketball",
+    "wnbl": "WNBL",
+    "romania.basketball": "LNBF",
     "basketballcl": "Basketball Champions League",
     "enbleague": "ENBL",
     "legabasket": "Lega Basket Serie A",
@@ -121,6 +126,16 @@ HANDLE_LEAGUE_MAP = {
 HYPHEN_PAIRING_HANDLES = {"dynbasketball"}
 AYCORP_SUFFIX_RE = re.compile(r"\s+-\s+Basketball\b.*$", re.IGNORECASE)
 TRAILING_PAREN_RE = re.compile(r"\s*\([^()]*\)\s*$")
+# `@legabasket` prefixes scheduled broadcasts with `🔴 LIVE |` and appends the
+# round/sponsor block after another pipe:
+# `🔴 LIVE | Napoli Basket - Virtus Bologna | 14ª Giornata SerieA SisalClub 26/27`.
+# The wrapper is channel-specific; after removing it, only an exact two-half
+# dash pairing is accepted, the same strict rule used for Dyn's titles.
+LEGABASKET_LIVE_PREFIX_RE = re.compile(r"^\s*(?:🔴\s*)?LIVE\s*\|\s*", re.IGNORECASE)
+# `@b.leagueinternational` marks each broadcast language or audio feed in a
+# leading bracket: `[International sound] ALVARK TOKYO vs GUNMA CRANE THUNDERS`.
+# The bracket is metadata, not part of the first club name.
+B_LEAGUE_PREFIX_RE = re.compile(r"^\s*(?:\[[^\]]+\]\s*)+", re.IGNORECASE)
 
 
 def teams_from_title(title: object, handle: str) -> list[str]:
@@ -135,6 +150,18 @@ def teams_from_title(title: object, handle: str) -> list[str]:
     if handle == "aycorpsports":
         text = AYCORP_SUFFIX_RE.sub("", text).strip()
         return split_teams(text)
+    if handle == "b.leagueinternational":
+        text = B_LEAGUE_PREFIX_RE.sub("", text).strip()
+        return split_teams(text)
+    if handle == "legabasket":
+        text = LEGABASKET_LIVE_PREFIX_RE.sub("", text).strip()
+        pairing = text.split("|", 1)[0].strip()
+        teams = split_teams(pairing)
+        if len(teams) == 1:
+            parts = [part.strip() for part in pairing.split(" - ") if part.strip()]
+            if len(parts) == 2:
+                return parts
+        return teams
 
     teams = split_teams(text)
     if len(teams) == 1 and handle in HYPHEN_PAIRING_HANDLES:

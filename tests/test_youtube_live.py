@@ -58,6 +58,23 @@ class TestApprovedHandles:
         assert "skysportde" in load_allowed_handles(REPO_ROOT)
         assert is_allowed_handle("https://www.youtube.com/@SkySportDE/live")
 
+    def test_all_calendar_youtube_channels_are_approved(self):
+        allowed = set(load_allowed_handles(REPO_ROOT))
+        assert {
+            "fiba3x3",
+            "b.leagueinternational",
+            "superleaguebasketballm",
+            "wnbl",
+            "romania.basketball",
+            "dbb_basketball",
+            "teamehingenurspring",
+            "dtvbasketballkoeln",
+            "heilbronnreds",
+            "pkf_titans_stuttgart",
+            "sportbild-allesausserfussball",
+            "weltvideotv",
+        } <= allowed
+
     def test_the_config_is_actually_read_not_merely_fallback(self, tmp_path):
         """The test above cannot fail on its own, so this one carries the weight.
 
@@ -512,6 +529,7 @@ class TestCli:
         channels = json.loads(out.read_text(encoding="utf-8"))["channels"]
         assert {row["handle"] for row in channels} == {
             "fiba",
+            "fiba3x3",
             "basketballbundesliga",
             "euroleague",
             "basketballcl",
@@ -522,10 +540,23 @@ class TestCli:
             "eastasiasuperleague",
             "euroleaguewomen",
             "dbblbasketball",
+            "dbb_basketball",
             "dynbasketball",
             "aycorpsports",
             "skysportde",
+            "b.leagueinternational",
+            "superleaguebasketballm",
+            "wnbl",
+            "romania.basketball",
+            "teamehingenurspring",
+            "dtvbasketballkoeln",
+            "heilbronnreds",
+            "pkf_titans_stuttgart",
+            "sportbild-allesausserfussball",
+            "weltvideotv",
         }
+        assert next(row for row in channels if row["handle"] == "b.leagueinternational")["channel_id"] == "UCx4M7pOU3Yhq9VAxmEbe1Vg"
+        assert next(row for row in channels if row["handle"] == "weltvideotv")["channel_id"] == "UCZMsvbAhhRblVGXmEXW8TSA"
         assert next(row for row in channels if row["handle"] == "basketliga")["channel_id"] == "UCT3PGkIHb_jd6Nr8dmQGUMQ"
         assert next(row for row in channels if row["handle"] == "skysportde")["channel_id"] == "UCuOwl-VgqBHOzR8hWnonBcA"
         assert next(row for row in channels if row["handle"] == "dbblbasketball")["channel_id"] == "UC7loohQBA9w0eDVeJ2I1cfw"

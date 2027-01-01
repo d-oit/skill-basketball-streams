@@ -172,8 +172,23 @@ youtube.com/@ENBLeague       youtube.com/@legabasket
 youtube.com/@basketliga      youtube.com/@EastAsiaSuperLeague
 youtube.com/@EuroLeagueWomen youtube.com/@dbblbasketball
 youtube.com/@dynbasketball   youtube.com/@aycorpsports
-youtube.com/@SkySportDE
+youtube.com/@SkySportDE      youtube.com/@fiba3x3
+youtube.com/@b.leagueinternational youtube.com/@SuperLeagueBasketballM
+youtube.com/@wnbl            youtube.com/@romania.basketball
+youtube.com/@dbb_basketball youtube.com/@teamehingenurspring
+youtube.com/@DTVBasketballKoeln youtube.com/@HeilbronnREDS
+youtube.com/@pkf_titans_stuttgart youtube.com/@sportbild-allesausserfussball
+youtube.com/@WELTVideoTV
 ```
+
+The handles after `@SkySportDE` were added on 2027-01-01 from channel links in
+the public calendar. `@b.leagueinternational`, `@SuperLeagueBasketballM`,
+`@wnbl`, `@romania.basketball` and `@fiba3x3` have a known league for
+deterministic extraction. The four regional club channels and the
+multi-competition or multi-sport channels (`@dbb_basketball`,
+`@sportbild-allesausserfussball`, `@WELTVideoTV`) stay approved without a
+guessed league: validate the competition from the page. Every channel still
+needs per-game live/upcoming and free-access proof.
 
 `@ENBLeague` streams every league game live free (schedule at
 `enbleague.eu/schedule`); `@legabasket` streams full Serie A games live free,
