@@ -183,12 +183,12 @@ youtube.com/@WELTVideoTV
 
 The handles after `@SkySportDE` were added on 2027-01-01 from channel links in
 the public calendar. `@b.leagueinternational`, `@SuperLeagueBasketballM`,
-`@wnbl`, `@romania.basketball` and `@fiba3x3` have a known league for
-deterministic extraction. The four regional club channels and the
-multi-competition or multi-sport channels (`@dbb_basketball`,
-`@sportbild-allesausserfussball`, `@WELTVideoTV`) stay approved without a
-guessed league: validate the competition from the page. Every channel still
-needs per-game live/upcoming and free-access proof.
+`@wnbl` and `@fiba3x3` have a known league for deterministic extraction. The
+four regional club channels, `@romania.basketball` (men's league, women's
+league and cup games) and the multi-competition or multi-sport channels
+(`@dbb_basketball`, `@sportbild-allesausserfussball`, `@WELTVideoTV`) stay
+approved without a guessed league: validate the competition from the page.
+Every channel still needs per-game live/upcoming and free-access proof.
 
 `@ENBLeague` streams every league game live free (schedule at
 `enbleague.eu/schedule`); `@legabasket` streams full Serie A games live free,
