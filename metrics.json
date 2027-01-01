@@ -90,9 +90,9 @@
     "observation_named": 16,
     "outcome_only_named": 36,
     "recall": 0.327,
-    "rows": 17860,
-    "unattributed_urls": 2285,
-    "unique_games": 2402,
+    "rows": 19106,
+    "unattributed_urls": 2314,
+    "unique_games": 2431,
     "unverifiable": 35,
     "unverifiable_keys": [
       "B.League|ALVARK TOKYO|GUNMA CRANE THUNDERS|2027-01-03T06:00Z",
@@ -132,64 +132,13 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "",
+  "run_id": "2027-01-01T20:19Z",
   "source": {
     "audit_rows": 189,
-    "candidates_rows": 17860,
+    "candidates_rows": 19106,
     "fixtures_rows": 37
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 4,
-      "missed": 4,
-      "recall": 0.0,
-      "rows": 38,
-      "run_id": "2026-12-31T20:08Z",
-      "unique_games": 21
-    },
-    {
-      "audit": {
-        "inconclusive": 4,
-        "judged": 0,
-        "precision": null,
-        "rows": 4,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2026-12-31T20:19Z",
-      "unique_games": 0
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 1224,
-      "run_id": "2027-01-01T16:51Z",
-      "unique_games": 1224
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -223,6 +172,40 @@
       "rows": 60,
       "run_id": "2027-01-01T17:19Z",
       "unique_games": 58
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 1226,
+      "run_id": "2027-01-01T20:15Z",
+      "unique_games": 1226
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 2,
+      "missed": 2,
+      "recall": 0.0,
+      "rows": 7,
+      "run_id": "2027-01-01T20:18Z",
+      "unique_games": 5
     },
     {
       "audit": {
@@ -376,7 +359,24 @@
       "rows": 3,
       "run_id": "league-watch-2027-01-01T01:29Z",
       "unique_games": 3
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 13,
+      "run_id": "league-watch-2027-01-01T20:13Z",
+      "unique_games": 13
     }
   ],
-  "ts": "2027-01-01T17:19:37.977404+00:00"
+  "ts": "2027-01-01T20:19:19.497277+00:00"
 }
