@@ -1,0 +1,490 @@
+{
+ "_capture": {
+  "source_url": "https://api.sporteurope.tv/api/web/public/next-livestreams?page=1&per_page=50&lang=de",
+  "recorded_on": "2027-01-01",
+  "response_bytes": 195839,
+  "response_items": 50,
+  "selection": "3 of 50 page-1 items kept verbatim: one free basketball broadcast (empty monetizations), one paid basketball broadcast (non-empty monetizations), one non-basketball broadcast"
+ },
+ "meta": {
+  "current_page": 1,
+  "last_page": 20,
+  "per_page": 50,
+  "total": 1000
+ },
+ "data": [
+  {
+   "content_end_date": null,
+   "content_start_date": "2027-01-02T16:45:00.000000Z",
+   "content_type": "SPORTS_BROADCAST",
+   "currently_live": false,
+   "display_tags": [
+    {
+     "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "link": "/videos/basketball",
+     "name": "Basketball",
+     "primary_language": "de",
+     "slug": "basketball",
+     "type": "tag"
+    },
+    {
+     "id": "9f877e81-7717-4fe6-a8f8-a3ed2e1092b0",
+     "link": "/2bbl-prob-sued",
+     "name": "BARMER 2. Basketball Bundesliga - ProB Süd",
+     "primary_language": "de",
+     "slug": "2bbl-prob-sued",
+     "type": "profile"
+    },
+    {
+     "id": "a10bf062-a423-487c-a349-f72853502f0e",
+     "link": "/culturecityweimar",
+     "name": "Culture City Weimar",
+     "primary_language": "de",
+     "slug": "culturecityweimar",
+     "type": "profile"
+    },
+    {
+     "id": "9f6373fa-9034-4cfa-ba0a-c8e387416bcb",
+     "link": "/tv-langen",
+     "name": "TV Langen",
+     "primary_language": "de",
+     "slug": "tv-langen",
+     "type": "profile"
+    }
+   ],
+   "flags": [],
+   "guest_team": {
+    "id": "9f6373fa-9034-4cfa-ba0a-c8e387416bcb",
+    "name": "TV Langen",
+    "name_primary_language": "TV Langen",
+    "slug": "tv-langen",
+    "association_id": null,
+    "club_id": null,
+    "currently_live": false,
+    "description": "Offizieller Livestreamaccount für die Spiele des TV Langen in der BARMER 2. Basketball Bundesliga ProB Süd!",
+    "image_id": "9f637403-abac-48f6-a922-0b0d744c3e3d",
+    "imprint_url": null,
+    "league_id": "9f877e81-7717-4fe6-a8f8-a3ed2e1092b0",
+    "sport_type_id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+    "sport_type": {
+     "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "name": "Basketball",
+     "name_primary_language": "Basketball",
+     "category": "SportType",
+     "slug": "basketball",
+     "image_id": "a284cdf5-3ed9-4003-887a-85b7a4130e09"
+    },
+    "type": "club",
+    "teaser_image_id": null,
+    "verified": true
+   },
+   "home_team": {
+    "id": "a10bf062-a423-487c-a349-f72853502f0e",
+    "name": "Culture City Weimar",
+    "name_primary_language": "Culture City Weimar",
+    "slug": "culturecityweimar",
+    "association_id": null,
+    "club_id": null,
+    "currently_live": false,
+    "description": "Culture City Weimar",
+    "image_id": "a237a0b7-3238-4258-8348-558651414d20",
+    "imprint_url": null,
+    "league_id": "9f877e81-7717-4fe6-a8f8-a3ed2e1092b0",
+    "sport_type_id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+    "sport_type": {
+     "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "name": "Basketball",
+     "name_primary_language": "Basketball",
+     "category": "SportType",
+     "slug": "basketball",
+     "image_id": "a284cdf5-3ed9-4003-887a-85b7a4130e09"
+    },
+    "type": "club",
+    "teaser_image_id": null,
+    "verified": true
+   },
+   "id": "a2c230bf-b4fd-44f6-8c53-d82ae0549063",
+   "image_id": "a2d04335-cb87-4c97-8906-b0d35cc79528",
+   "location_display_name": "Sparkassen-Arena",
+   "location_formatted_address": "Arena Betriebsgesellschaft mbH, Keßlerstraße 28, 07745 Jena, Deutschland",
+   "location_latitude": 50.89995,
+   "location_longitude": 11.5888917,
+   "subtitle": "Spieltag 14",
+   "monetizations": [],
+   "name": "Culture City Weimar vs. TV Langen",
+   "name_primary_language": "Culture City Weimar vs. TV Langen",
+   "price_in_cents": null,
+   "profile": {
+    "id": "a10bf062-a423-487c-a349-f72853502f0e",
+    "name": "Culture City Weimar",
+    "name_primary_language": "Culture City Weimar",
+    "slug": "culturecityweimar",
+    "association_id": null,
+    "club_id": null,
+    "currently_live": false,
+    "description": "Culture City Weimar",
+    "image_id": "a237a0b7-3238-4258-8348-558651414d20",
+    "imprint_url": null,
+    "league_id": "9f877e81-7717-4fe6-a8f8-a3ed2e1092b0",
+    "sport_type_id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+    "sport_type": {
+     "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "name": "Basketball",
+     "name_primary_language": "Basketball",
+     "category": "SportType",
+     "slug": "basketball",
+     "image_id": "a284cdf5-3ed9-4003-887a-85b7a4130e09"
+    },
+    "type": "club",
+    "teaser_image_id": null,
+    "verified": true,
+    "league": {
+     "id": "9f877e81-7717-4fe6-a8f8-a3ed2e1092b0",
+     "name": "BARMER 2. Basketball Bundesliga - ProB Süd",
+     "name_primary_language": "BARMER 2. Basketball Bundesliga - ProB Süd",
+     "slug": "2bbl-prob-sued",
+     "association_id": "936ecdc3-5987-40f2-a536-951a6a082faa",
+     "club_id": null,
+     "currently_live": false,
+     "description": null,
+     "image_id": "a2c21860-f518-49a9-9593-d651d8462965",
+     "imprint_url": null,
+     "league_id": null,
+     "sport_type_id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "sport_type": {
+      "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+      "name": "Basketball",
+      "name_primary_language": "Basketball",
+      "category": "SportType",
+      "slug": "basketball",
+      "image_id": "a284cdf5-3ed9-4003-887a-85b7a4130e09"
+     },
+     "type": "league",
+     "teaser_image_id": null,
+     "verified": true
+    }
+   },
+   "slug": "culture-city-weimar-vs-tv-langen",
+   "type": "LIVESTREAM",
+   "was_live": false
+  },
+  {
+   "content_end_date": null,
+   "content_start_date": "2027-01-02T16:45:00.000000Z",
+   "content_type": "SPORTS_BROADCAST",
+   "currently_live": false,
+   "display_tags": [
+    {
+     "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "link": "/videos/basketball",
+     "name": "Basketball",
+     "primary_language": "de",
+     "slug": "basketball",
+     "type": "tag"
+    },
+    {
+     "id": "936ece09-3a1a-4ce7-8f57-7cefafcc0b2d",
+     "link": "/kreisbau-kirchheim-knights",
+     "name": "Kreisbau Kirchheim Knights",
+     "primary_language": "de",
+     "slug": "kreisbau-kirchheim-knights",
+     "type": "profile"
+    },
+    {
+     "id": "96cabb11-ff17-4e00-a89d-e8b02f56be0e",
+     "link": "/giessen-46er",
+     "name": "GIESSEN 46ers",
+     "primary_language": "de",
+     "slug": "giessen-46er",
+     "type": "profile"
+    },
+    {
+     "id": "9f877d9e-9127-4816-b642-fb28913b27d8",
+     "link": "/2bbl",
+     "name": "BARMER 2. Basketball Bundesliga",
+     "primary_language": "de",
+     "slug": "2bbl",
+     "type": "profile"
+    }
+   ],
+   "flags": [],
+   "guest_team": {
+    "id": "96cabb11-ff17-4e00-a89d-e8b02f56be0e",
+    "name": "GIESSEN 46ers",
+    "name_primary_language": "GIESSEN 46ers",
+    "slug": "giessen-46er",
+    "association_id": null,
+    "club_id": null,
+    "currently_live": false,
+    "description": null,
+    "image_id": "a2c2119a-d298-4a24-b6ac-9a8d0c5070d3",
+    "imprint_url": "https://giessen46ers.de/impressum/",
+    "league_id": "936ecdc3-5987-40f2-a536-951a6a082faa",
+    "sport_type_id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+    "sport_type": {
+     "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "name": "Basketball",
+     "name_primary_language": "Basketball",
+     "category": "SportType",
+     "slug": "basketball",
+     "image_id": "a284cdf5-3ed9-4003-887a-85b7a4130e09"
+    },
+    "type": "club",
+    "teaser_image_id": null,
+    "verified": true
+   },
+   "home_team": {
+    "id": "936ece09-3a1a-4ce7-8f57-7cefafcc0b2d",
+    "name": "Kreisbau Kirchheim Knights",
+    "name_primary_language": "Kreisbau Kirchheim Knights",
+    "slug": "kreisbau-kirchheim-knights",
+    "association_id": null,
+    "club_id": null,
+    "currently_live": false,
+    "description": "Offizielles Profil der VfL Kirchheim Knights",
+    "image_id": "a2c21355-1e4d-4a3d-84f1-01fc30819599",
+    "imprint_url": null,
+    "league_id": "936ecdc3-5987-40f2-a536-951a6a082faa",
+    "sport_type_id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+    "sport_type": {
+     "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "name": "Basketball",
+     "name_primary_language": "Basketball",
+     "category": "SportType",
+     "slug": "basketball",
+     "image_id": "a284cdf5-3ed9-4003-887a-85b7a4130e09"
+    },
+    "type": "club",
+    "teaser_image_id": null,
+    "verified": true
+   },
+   "id": "a2c1fe45-a9d1-4c36-b39b-7f0fe4585b6a",
+   "image_id": "a2ceb49e-7902-4a6c-9e8d-b0c0c5042e99",
+   "location_display_name": "Sporthalle Stadtmitte (Kirchheim)",
+   "location_formatted_address": "Jahnstraße 14, 73230 Kirchheim unter Teck, Deutschland",
+   "location_latitude": 48.6456537,
+   "location_longitude": 9.4468421,
+   "subtitle": "Spieltag 17",
+   "monetizations": [
+    "PASS",
+    "SUBSCRIPTION",
+    "PAY_PER_VIEW"
+   ],
+   "name": "Kreisbau Kirchheim Knights vs. GIESSEN 46ers",
+   "name_primary_language": "Kreisbau Kirchheim Knights vs. GIESSEN 46ers",
+   "price_in_cents": 599,
+   "profile": {
+    "id": "936ece09-3a1a-4ce7-8f57-7cefafcc0b2d",
+    "name": "Kreisbau Kirchheim Knights",
+    "name_primary_language": "Kreisbau Kirchheim Knights",
+    "slug": "kreisbau-kirchheim-knights",
+    "association_id": null,
+    "club_id": null,
+    "currently_live": false,
+    "description": "Offizielles Profil der VfL Kirchheim Knights",
+    "image_id": "a2c21355-1e4d-4a3d-84f1-01fc30819599",
+    "imprint_url": null,
+    "league_id": "936ecdc3-5987-40f2-a536-951a6a082faa",
+    "sport_type_id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+    "sport_type": {
+     "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "name": "Basketball",
+     "name_primary_language": "Basketball",
+     "category": "SportType",
+     "slug": "basketball",
+     "image_id": "a284cdf5-3ed9-4003-887a-85b7a4130e09"
+    },
+    "type": "club",
+    "teaser_image_id": null,
+    "verified": true,
+    "league": {
+     "id": "936ecdc3-5987-40f2-a536-951a6a082faa",
+     "name": "BARMER 2. Basketball Bundesliga - ProA",
+     "name_primary_language": "BARMER 2. Basketball Bundesliga - ProA",
+     "slug": "barmer-2-basketball-bundesliga-proa",
+     "association_id": "9f877d9e-9127-4816-b642-fb28913b27d8",
+     "club_id": null,
+     "currently_live": false,
+     "description": "ProA Basketball der BARMER 2. Basketball Bundesliga live auf SPORTEUROPE.TV streamen. Erlebe die Hauptrunde und Playoffs live und auf Abruf. Alle Teams, Spielpläne und Streaming-Angebote auf einen Blick.",
+     "image_id": "a00c49a9-0acd-444d-8ebb-b6a5d6152cbe",
+     "imprint_url": null,
+     "league_id": null,
+     "sport_type_id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+     "sport_type": {
+      "id": "936ecdb1-0742-41eb-9c0b-bd9380989ad6",
+      "name": "Basketball",
+      "name_primary_language": "Basketball",
+      "category": "SportType",
+      "slug": "basketball",
+      "image_id": "a284cdf5-3ed9-4003-887a-85b7a4130e09"
+     },
+     "type": "league",
+     "teaser_image_id": "a2d4a4e0-78db-4149-bb2c-a974604e67e2",
+     "verified": true
+    }
+   },
+   "slug": "kreisbau-kirchheim-knights-vs-giessen-46ers",
+   "type": "LIVESTREAM",
+   "was_live": false
+  },
+  {
+   "content_end_date": null,
+   "content_start_date": "2027-01-01T16:09:00.000000Z",
+   "content_type": "SPORTS_BROADCAST",
+   "currently_live": true,
+   "display_tags": [
+    {
+     "id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+     "link": "/videos/eishockey",
+     "name": "Eishockey",
+     "primary_language": "de",
+     "slug": "eishockey",
+     "type": "tag"
+    },
+    {
+     "id": "9f55b14c-77d9-4af1-85a4-ffc916709565",
+     "link": "/ice-hockey-league",
+     "name": "win2day ICE Hockey League",
+     "primary_language": "de",
+     "slug": "ice-hockey-league",
+     "type": "profile"
+    },
+    {
+     "id": "9f55be76-5a31-493c-9893-ea1aafd95429",
+     "link": "/moser-medical-graz99ers",
+     "name": "Moser Medical Graz99ers",
+     "primary_language": "de",
+     "slug": "moser-medical-graz99ers",
+     "type": "profile"
+    },
+    {
+     "id": "998af2db-676a-4fb9-8406-d2044565866b",
+     "link": "/redbulls",
+     "name": "EC Red Bull Salzburg",
+     "primary_language": "de",
+     "slug": "redbulls",
+     "type": "profile"
+    }
+   ],
+   "flags": [],
+   "guest_team": {
+    "id": "998af2db-676a-4fb9-8406-d2044565866b",
+    "name": "EC Red Bull Salzburg",
+    "name_primary_language": "EC Red Bull Salzburg",
+    "slug": "redbulls",
+    "association_id": null,
+    "club_id": null,
+    "currently_live": false,
+    "description": "Gegründet im Jahr 2000, hat sich der EC Red Bull Salzburg in den Folgejahren mit nationalen und internationalen Erfolgen einen Namen gemacht und zählt zu den beständigsten Eishockeyclubs in Österreich.",
+    "image_id": "a2b4103d-bae7-4002-b905-0723dfe0617d",
+    "imprint_url": "https://policies.redbull.com/r/2ac90d6d-1b6b-4c06-9caa-ab799528dc28/imprint/de",
+    "league_id": "9f55b14c-77d9-4af1-85a4-ffc916709565",
+    "sport_type_id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+    "sport_type": {
+     "id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+     "name": "Eishockey",
+     "name_primary_language": "Eishockey",
+     "category": "SportType",
+     "slug": "eishockey",
+     "image_id": "a284e063-4d7e-4454-a261-ceec86fe49e7"
+    },
+    "type": "club",
+    "teaser_image_id": null,
+    "verified": true
+   },
+   "home_team": {
+    "id": "9f55be76-5a31-493c-9893-ea1aafd95429",
+    "name": "Moser Medical Graz99ers",
+    "name_primary_language": "Moser Medical Graz99ers",
+    "slug": "moser-medical-graz99ers",
+    "association_id": null,
+    "club_id": null,
+    "currently_live": true,
+    "description": null,
+    "image_id": "a2b3f3b2-8caa-4f3e-b26c-6ef1cb53a714",
+    "imprint_url": null,
+    "league_id": "9f55b14c-77d9-4af1-85a4-ffc916709565",
+    "sport_type_id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+    "sport_type": {
+     "id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+     "name": "Eishockey",
+     "name_primary_language": "Eishockey",
+     "category": "SportType",
+     "slug": "eishockey",
+     "image_id": "a284e063-4d7e-4454-a261-ceec86fe49e7"
+    },
+    "type": "club",
+    "teaser_image_id": null,
+    "verified": true
+   },
+   "id": "a2b487c1-6f45-44f0-9ab6-2429c9ed4707",
+   "image_id": "a2f07de8-fe6f-466d-881d-9a81669d2cfb",
+   "location_display_name": "Merkur Eisstadion",
+   "location_formatted_address": "Zoisweg 15, 8041 Graz, Österreich",
+   "location_latitude": 47.044662,
+   "location_longitude": 15.4556781,
+   "subtitle": "Gameday 36",
+   "monetizations": [
+    "PAY_PER_VIEW",
+    "PASS",
+    "SUBSCRIPTION"
+   ],
+   "name": "Moser Medical Graz99ers vs. EC Red Bull Salzburg",
+   "name_primary_language": "Moser Medical Graz99ers vs. EC Red Bull Salzburg",
+   "price_in_cents": 990,
+   "profile": {
+    "id": "9f55be76-5a31-493c-9893-ea1aafd95429",
+    "name": "Moser Medical Graz99ers",
+    "name_primary_language": "Moser Medical Graz99ers",
+    "slug": "moser-medical-graz99ers",
+    "association_id": null,
+    "club_id": null,
+    "currently_live": true,
+    "description": null,
+    "image_id": "a2b3f3b2-8caa-4f3e-b26c-6ef1cb53a714",
+    "imprint_url": null,
+    "league_id": "9f55b14c-77d9-4af1-85a4-ffc916709565",
+    "sport_type_id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+    "sport_type": {
+     "id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+     "name": "Eishockey",
+     "name_primary_language": "Eishockey",
+     "category": "SportType",
+     "slug": "eishockey",
+     "image_id": "a284e063-4d7e-4454-a261-ceec86fe49e7"
+    },
+    "type": "club",
+    "teaser_image_id": null,
+    "verified": true,
+    "league": {
+     "id": "9f55b14c-77d9-4af1-85a4-ffc916709565",
+     "name": "win2day ICE Hockey League",
+     "name_primary_language": "win2day ICE Hockey League",
+     "slug": "ice-hockey-league",
+     "association_id": null,
+     "club_id": null,
+     "currently_live": false,
+     "description": "Die win2day ICE Hockey League live auf SPORTEUROPE.TV streamen. Erlebe Eishockey aus Österreich und den internationalen Teams der Liga live und auf Abruf. Entdecke alle Teams, den aktuellen Spielplan, Live-Übertragungen und verfügbaren Streaming-Pässe.",
+     "image_id": "a2b4044f-134f-44e9-bb5a-01ca1902b813",
+     "imprint_url": null,
+     "league_id": "9f55b14c-77d9-4af1-85a4-ffc916709565",
+     "sport_type_id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+     "sport_type": {
+      "id": "936ecdb1-4038-4ccb-885b-04d53a068ee5",
+      "name": "Eishockey",
+      "name_primary_language": "Eishockey",
+      "category": "SportType",
+      "slug": "eishockey",
+      "image_id": "a284e063-4d7e-4454-a261-ceec86fe49e7"
+     },
+     "type": "league",
+     "teaser_image_id": "a2c115da-a8ab-45fb-9c5a-e41fa81ae410",
+     "verified": true
+    }
+   },
+   "slug": "moser-medical-graz99ers-vs-ec-red-bull-salzburg-0",
+   "type": "LIVESTREAM",
+   "was_live": true
+  }
+ ]
+}

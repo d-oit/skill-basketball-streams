@@ -190,7 +190,8 @@ league fixture lists into the ledger's `game_key` shape so the two can be joined
 
 ```bash
 # Fetch and normalise (network); or --input a saved page for offline work
-python3 scripts/fixtures.py --source bbl --source bcl --out .tmp/fixtures.jsonl
+python3 scripts/fixtures.py --source bbl --source bcl --source sporteurope \
+  --out .tmp/fixtures.jsonl
 
 # Then the number that matters: games nobody surfaced
 python3 scripts/candidates.py unseen --ledger .tmp/candidates.jsonl \
@@ -204,8 +205,9 @@ python3 scripts/candidates.py recall --ledger .tmp/candidates.jsonl \
 A fixture that fails to parse is **dropped, never guessed**: a half-parsed event
 would be reported as a missed game that does not exist, which would send someone
 hunting a phantom and quietly deflate the metric that is supposed to catch real
-misses. Only JSON-LD and a microdata fallback are supported; adding a site means
-capturing a page as a fixture, not writing a bespoke scraper.
+misses. Each source declares its format (`html` with JSON-LD, microdata or an
+embedded payload; `ics`; or the `sporteurope` JSON catalogue); adding a site
+means capturing its response as a fixture, not writing a bespoke scraper.
 
 The telemetry job writes to `telemetry/fixtures.jsonl`, and that write is
 **idempotent**: a `game_key` already in the file is skipped. The job re-observes
@@ -728,16 +730,20 @@ no fixture states access the ratio is `None` and the summary says why:
 fixture_recall=n/a (no fixture states free access; 167 fixture(s), 0 known-paid)
 ```
 
-**That is where this repo is today, and it is deliberate.** Neither fixture
-source carries an access marker — measured 2026-12-09: the BBL iCalendar feed's
-entire property set is identity plus an always-empty `DESCRIPTION`, and the BCL
-payload's 42-field game object has nothing about broadcast. BCL *does* publish
-access, on `en/where-to-watch`, but by **country**, not by game (17 rights-holder
-rows; a `?country=de` request returns the identical list), and this repo's
-calendar is one timezone. So every fixture is `unknown`, the eligible
-denominator is unknown as a whole, and the number is worse-looking and true.
-Inventing a split would be the same defect as counting an `INCONCLUSIVE` audit
-verdict as correct, and shipping it twice is not worth the nicer number.
+**Sporteurope makes the ratio measurable, and the rest stay `unknown`.** The
+`bbl`, `bcl` and `euroleague` sources carry no access marker — measured
+2026-12-09: the BBL iCalendar feed's entire property set is identity plus an
+always-empty `DESCRIPTION`, and the BCL payload's 42-field game object has
+nothing about broadcast. BCL *does* publish access, on `en/where-to-watch`, but
+by **country**, not by game (17 rights-holder rows; a `?country=de` request
+returns the identical list), and this repo's calendar is one timezone. The
+`sporteurope` source reads the public `next-livestreams` catalogue, where every
+game carries its own `monetizations` list: an empty list is `free` (the site's
+`Nur gratis` predicate) and a non-empty list is `paid` (measured 2027-01-01:
+127 basketball broadcasts over 20 pages, 80 free and 47 paid). A missing or
+malformed value stays `unknown` — an absent field is not a statement. So the
+free denominator is real while a game without a marker is counted as neither
+free nor a miss, and inventing a split remains the defect it always was.
 
 `unseen` stays measured over **every** fixture. A paid game nobody surfaced is
 not a recall failure, but it is not a success either, and hiding it would make
