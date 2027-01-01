@@ -134,6 +134,9 @@ class TestEmptyCauseWording:
     def test_unreachable_names_the_transport(self):
         assert "DNS" in _empty_cause("unreachable", None)
 
+    def test_truncated_refuses_a_partial_catalogue(self):
+        assert "partial" in _empty_cause("truncated", None)
+
     def test_an_empty_body_with_no_status_keeps_the_legacy_wording(self):
         # Only reachable when a caller (or a test's monkeypatch) hands back a
         # plain empty string, so there is no status to report. The wording stays

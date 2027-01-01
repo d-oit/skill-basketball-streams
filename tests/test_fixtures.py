@@ -38,11 +38,13 @@ from scripts.fixtures import (
     extract_json_ld,
     game_to_fixture,
     in_window,
+    main as fixtures_main,
     parse_dt,
     parse_microdata,
     parse_page,
     parse_sporteurope,
     split_teams,
+    SPORTEUROPE_MAX_PAGES,
 )
 from scripts.source_learning import approved_domains, load_sources
 
@@ -733,8 +735,6 @@ class TestSporteuropePayload:
         assert payload["empty_sources"] == []
 
     def test_paginated_fetch_stops_at_the_end_of_the_window(self, monkeypatch):
-        import scripts.fixtures as mod
-
         def item(name: str, start: str) -> dict:
             return {
                 "name": name,
@@ -743,14 +743,16 @@ class TestSporteuropePayload:
                 "profile": {"sport_type": {"slug": "basketball"}},
             }
 
+        # The catalogue is far longer than the page cap, but the window ends
+        # on page 2, so this is still a complete answer for the window.
         pages = {
             "1": {
                 "data": [item("A vs B", "2027-01-02T16:45:00Z")],
-                "meta": {"last_page": 5},
+                "meta": {"last_page": SPORTEUROPE_MAX_PAGES + 5},
             },
             "2": {
                 "data": [item("C vs D", "2027-02-05T16:45:00Z")],
-                "meta": {"last_page": 5},
+                "meta": {"last_page": SPORTEUROPE_MAX_PAGES + 5},
             },
         }
         called: list[str] = []
@@ -760,7 +762,7 @@ class TestSporteuropePayload:
             called.append(page)
             return json.dumps(pages[page])
 
-        monkeypatch.setattr(mod, "fetch", fake_fetch)
+        monkeypatch.setattr("scripts.fixtures.fetch", fake_fetch)
         result, attempts = fetch_sporteurope_pages(
             DEFAULT_SOURCES["sporteurope"]["url"],
             now=datetime(2027, 1, 1, 8, 30, tzinfo=timezone.utc),
@@ -773,11 +775,44 @@ class TestSporteuropePayload:
         ] == ["1", "2"]
         assert len(json.loads(result)["data"]) == 2
 
+    def test_hitting_the_page_cap_fails_instead_of_returning_partial_data(
+        self, monkeypatch
+    ):
+        called: list[str] = []
+
+        def fake_fetch(url: str) -> str:
+            page = parse_qs(urlparse(url).query)["page"][0]
+            called.append(page)
+            return json.dumps(
+                {
+                    "data": [
+                        {
+                            "name": f"Team {page}A vs Team {page}B",
+                            "content_start_date": "2027-01-02T16:45:00Z",
+                            "monetizations": [],
+                            "profile": {"sport_type": {"slug": "basketball"}},
+                        }
+                    ],
+                    "meta": {"last_page": SPORTEUROPE_MAX_PAGES + 1},
+                }
+            )
+
+        monkeypatch.setattr("scripts.fixtures.fetch", fake_fetch)
+        result, attempts = fetch_sporteurope_pages(
+            DEFAULT_SOURCES["sporteurope"]["url"],
+            now=datetime(2027, 1, 1, 8, 30, tzinfo=timezone.utc),
+            days=10,
+        )
+        assert result.status == "truncated"
+        assert result == ""
+        assert called == [
+            str(page) for page in range(1, SPORTEUROPE_MAX_PAGES + 1)
+        ]
+        assert len(attempts) == SPORTEUROPE_MAX_PAGES
+
     def test_the_cli_fetches_every_page_and_writes_the_fixtures(
         self, tmp_path, monkeypatch, capsys
     ):
-        import scripts.fixtures as mod
-
         pages = {
             "1": {
                 "data": [
@@ -807,7 +842,7 @@ class TestSporteuropePayload:
             page = parse_qs(urlparse(url).query)["page"][0]
             return json.dumps(pages[page])
 
-        monkeypatch.setattr(mod, "fetch", fake_fetch)
+        monkeypatch.setattr("scripts.fixtures.fetch", fake_fetch)
         out = tmp_path / "fixtures.jsonl"
         ledger = tmp_path / "fetch-attempts.jsonl"
         monkeypatch.setattr(
@@ -827,7 +862,7 @@ class TestSporteuropePayload:
                 str(ledger),
             ],
         )
-        mod.main()
+        fixtures_main()
         captured = capsys.readouterr()
         assert "FAIL" not in captured.err
         rows = [

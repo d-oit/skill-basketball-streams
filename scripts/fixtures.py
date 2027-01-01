@@ -974,7 +974,8 @@ def fetch_sporteurope_pages(
     window. Every attempt is returned with its own URL so the fetch ledger keeps
     page-level evidence. A non-ok page ends the fetch with that failure: a
     partial catalogue would quietly under-report fixtures, which is the one
-    thing this source must not do.
+    thing this source must not do. Reaching the page cap with pages still left
+    also fails instead of reporting the partial catalogue as success.
     """
     attempts_log: list[tuple[str, FetchResult]] = []
     items: list[dict] = []
@@ -1023,6 +1024,8 @@ def fetch_sporteurope_pages(
         if not data:
             break
         page += 1
+    if page > SPORTEUROPE_MAX_PAGES and page <= last_page:
+        return FetchResult("", "truncated"), attempts_log
     return (
         FetchResult(json.dumps({"data": items}, ensure_ascii=False), "ok", 200, {}),
         attempts_log,
@@ -1359,6 +1362,11 @@ def _empty_cause(status: str, code: int | None) -> str:
         )
     if status == "unreachable":
         return "the source could not be reached (DNS, TLS or timeout)"
+    if status == "truncated":
+        return (
+            "the source catalogue has more pages than the page cap, so the "
+            "result would be partial — refusing a partial catalogue"
+        )
     return (
         "the fetch returned nothing (network failure, bot block or TLS error)"
     )
