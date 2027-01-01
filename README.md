@@ -224,10 +224,11 @@ references/
 - **Basketball Champions League** — `championsleague.basketball`, **selected games only**, validated per game with `@BasketballCL` and the BCL Facebook page
 - **PGE Basket Liga (Poland)** — official `@basketliga` YouTube channel; usually four games per round are free, with exact fixtures selected by the league
 - **Dyn Basketball and AYCORP Sports** — operator-approved YouTube channels for free DBBL-Pokal games and regional US high-school/tournament basketball; every broadcast is still validated per game
+- **Additional calendar YouTube channels** — `@fiba3x3`, `@b.leagueinternational`, `@SuperLeagueBasketballM`, `@wnbl`, `@romania.basketball`, `@dbb_basketball`, the regional club channels `@teamehingenurspring`, `@DTVBasketballKoeln`, `@HeilbronnREDS`, `@pkf_titans_stuttgart`, and the multi-sport channels `@sportbild-allesausserfussball` and `@WELTVideoTV`; all still need per-game free/live validation
 - Sportschau / ARD, ZDF
 - Regional: MDR, BR24, RBB24
 - Official BBL club websites (ALBA Berlin, FC Bayern München, ratiopharm ulm, …)
-- Official YouTube channels (`@fiba`, `@EuroLeague`, `@basketballbundesliga`, `@BasketballCL`, `@ENBLeague`, `@legabasket`, `@basketliga`, `@dynbasketball`, `@aycorpsports`, `user/TheDBBTV` accepted; `@FIBAWorld`, generic `/channel/UC…`, and most `/user/…` URLs rejected). PGE Basket Liga (`@basketliga`) is selected-games only: usually four games per round are free on YouTube; verify each fixture.
+- Official YouTube channels (`@fiba`, `@fiba3x3`, `@EuroLeague`, `@basketballbundesliga`, `@BasketballCL`, `@ENBLeague`, `@legabasket`, `@basketliga`, `@dynbasketball`, `@aycorpsports`, `@dbblbasketball`, `@SkySportDE`, `@EastAsiaSuperLeague`, `@EuroLeagueWomen`, `@dbb_basketball`, `@b.leagueinternational`, `@SuperLeagueBasketballM`, `@wnbl`, `@romania.basketball`, `@teamehingenurspring`, `@DTVBasketballKoeln`, `@HeilbronnREDS`, `@pkf_titans_stuttgart`, `@sportbild-allesausserfussball`, `@WELTVideoTV`, `user/TheDBBTV` accepted; `@FIBAWorld`, generic `/channel/UC…`, and most `/user/…` URLs rejected). PGE Basket Liga (`@basketliga`) is selected-games only: usually four games per round are free on YouTube; verify each fixture.
 
 Social accounts (`@BasketballCL`, `@MagentaSport`, `@EuroLeague`, `@easyCreditBBL`) are **validation evidence for free access only** — never a stored stream link.
 

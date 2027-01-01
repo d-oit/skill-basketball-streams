@@ -121,6 +121,7 @@ HANDLE_RE = re.compile(
 # rule while no code enforced it.
 DEFAULT_ALLOWED_HANDLES = (
     "fiba",
+    "fiba3x3",
     "basketballbundesliga",
     "euroleague",
     "basketballcl",
@@ -131,9 +132,20 @@ DEFAULT_ALLOWED_HANDLES = (
     "eastasiasuperleague",
     "euroleaguewomen",
     "dbblbasketball",
+    "dbb_basketball",
     "dynbasketball",
     "aycorpsports",
     "skysportde",
+    "b.leagueinternational",
+    "superleaguebasketballm",
+    "wnbl",
+    "romania.basketball",
+    "teamehingenurspring",
+    "dtvbasketballkoeln",
+    "heilbronnreds",
+    "pkf_titans_stuttgart",
+    "sportbild-allesausserfussball",
+    "weltvideotv",
 )
 
 

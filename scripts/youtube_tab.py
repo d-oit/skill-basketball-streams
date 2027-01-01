@@ -78,6 +78,18 @@ CHANNEL_IDS = {
     "dynbasketball": "UCCZUPWzG8DALMNwAVy5OEZQ",
     "aycorpsports": "UCpJXOJYrJhXzgGcjL9Qdeiw",
     "skysportde": "UCuOwl-VgqBHOzR8hWnonBcA",
+    "fiba3x3": "UC7LpyJP5fupiJu2CdzRQheg",
+    "dbb_basketball": "UC0ujQTcvbRIYHvOegGmBW4g",
+    "b.leagueinternational": "UCx4M7pOU3Yhq9VAxmEbe1Vg",
+    "superleaguebasketballm": "UCAsCfBvGdjAxOzqGOcCxkzg",
+    "wnbl": "UCBvJAIEjr5xjoG6uCHicGFA",
+    "romania.basketball": "UCZDhK7aWMpa7SC5VufduE2Q",
+    "teamehingenurspring": "UCKIo14vkTCVedOfRhmawW-A",
+    "dtvbasketballkoeln": "UCTYnK1rV2CWtfyVPxJSnx_w",
+    "heilbronnreds": "UC_RLwmdyALQeseX6fjz425Q",
+    "pkf_titans_stuttgart": "UC3t_eyXZi5CrgEpjwzaJe4A",
+    "sportbild-allesausserfussball": "UC3DNXmROomKGWEmnD6H8dwQ",
+    "weltvideotv": "UCZMsvbAhhRblVGXmEXW8TSA",
 }
 
 BROWSE_ID_RE = re.compile(r'"browseId":"(UC[\w-]{22})"')

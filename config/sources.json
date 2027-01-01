@@ -270,15 +270,45 @@
       ],
       "handles": [
         "youtube.com/@fiba",
+        "youtube.com/@fiba3x3",
         "youtube.com/@basketballbundesliga",
         "youtube.com/@EuroLeague",
         "youtube.com/@BasketballCL",
         "youtube.com/user/TheDBBTV",
+        "youtube.com/@dbb_basketball",
         "youtube.com/@EastAsiaSuperLeague",
-        "youtube.com/@EuroLeagueWomen"
+        "youtube.com/@EuroLeagueWomen",
+        "youtube.com/@b.leagueinternational",
+        "youtube.com/@SuperLeagueBasketballM",
+        "youtube.com/@wnbl",
+        "youtube.com/@romania.basketball"
       ],
       "free_access": "selected",
-      "notes": "Only publicly accessible broadcasts qualify; check each stream is not members-only or paywalled. Live-only, future-only. See references/youtube-live-search.md. Added 2026-11-14: EASL (@EastAsiaSuperLeague) streams globally on YouTube except Japan, Mongolia, Philippines, Hong Kong SAR, Indonesia, Australia and New Zealand; check each game/territory. EuroLeague Women (@EuroLeagueWomen) offers live and on-demand games except territory-blackout fixtures; check FIBA's current where-to-watch page and the individual game page. Channel approval does not override geo-blocks or prove a specific stream is free."
+      "notes": "Only publicly accessible broadcasts qualify; check each stream is not members-only or paywalled. Live-only, future-only. See references/youtube-live-search.md. Added 2026-11-14: EASL (@EastAsiaSuperLeague) streams globally on YouTube except Japan, Mongolia, Philippines, Hong Kong SAR, Indonesia, Australia and New Zealand; check each game/territory. EuroLeague Women (@EuroLeagueWomen) offers live and on-demand games except territory-blackout fixtures; check FIBA's current where-to-watch page and the individual game page. Channel approval does not override geo-blocks or prove a specific stream is free. Added 2027-01-01 from YouTube links in the public calendar: @fiba3x3 (FIBA 3x3, UC7LpyJP5fupiJu2CdzRQheg), @b.leagueinternational (B.LEAGUE INTERNATIONAL, UCx4M7pOU3Yhq9VAxmEbe1Vg), @SuperLeagueBasketballM (Super League Basketball, UCAsCfBvGdjAxOzqGOcCxkzg), @wnbl (WNBL, UCBvJAIEjr5xjoG6uCHicGFA), @dbb_basketball (DBB-TV, UC0ujQTcvbRIYHvOegGmBW4g; beside the legacy /user/TheDBBTV URL) and @romania.basketball (FRB TV, UCZDhK7aWMpa7SC5VufduE2Q). Every game still needs live/upcoming proof, free access and a Germany/territory check."
+    },
+    {
+      "tier": 6,
+      "name": "German regional club YouTube channels (from calendar)",
+      "type": "youtube",
+      "handles": [
+        "youtube.com/@teamehingenurspring",
+        "youtube.com/@DTVBasketballKoeln",
+        "youtube.com/@HeilbronnREDS",
+        "youtube.com/@pkf_titans_stuttgart"
+      ],
+      "free_access": "selected",
+      "notes": "Club channels linked from the public calendar on 2027-01-01: TEAM EHINGEN URSPRUNG (UCKIo14vkTCVedOfRhmawW-A), DTV Basketball Köln (UCTYnK1rV2CWtfyVPxJSnx_w), Heilbronn REDS (UC_RLwmdyALQeseX6fjz425Q) and PKF Titans Stuttgart (UC3t_eyXZi5CrgEpjwzaJe4A). They carry regional basketball, mainly Regionalliga. Channel approval is not proof of free access for a specific game: confirm the broadcast is live/upcoming, free and basketball on every run."
+    },
+    {
+      "tier": 6,
+      "name": "German free-to-air sports YouTube channels (from calendar)",
+      "type": "youtube",
+      "handles": [
+        "youtube.com/@sportbild-allesausserfussball",
+        "youtube.com/@WELTVideoTV"
+      ],
+      "free_access": "selected",
+      "notes": "SPORT BILD Alles außer Fußball (UC3DNXmROomKGWEmnD6H8dwQ) and WELT (UCZMsvbAhhRblVGXmEXW8TSA; also linked in the calendar as /channel/UCZMsvbAhhRblVGXmEXW8TSA). Added 2027-01-01 from YouTube links in the public calendar. Both are multi-sport channels: free-to-air BBL games can appear there (the calendar links the 1. BBL Finale 2026 on SPORT BILD and a 2025 BBL game on WELT), but free access is decided per game and the league is not inferred from either channel."
     },
     {
       "tier": 6,
