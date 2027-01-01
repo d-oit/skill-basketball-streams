@@ -226,6 +226,12 @@ class TestValidCandidateExtraction:
                 "TEAM EHINGEN URSPRUNG vs. PKF Titans Stuttgart",
             ),
             (
+                "romania.basketball",
+                "UCZDhK7aWMpa7SC5VufduE2Q",
+                "Liga Nationala de Baschet Masculin BCR 26/27 - "
+                "CSM CSU Oradea vs CSM Targu Mures",
+            ),
+            (
                 "weltvideotv",
                 "UCZMsvbAhhRblVGXmEXW8TSA",
                 "ALBA Berlin vs. FC Bayern Muenchen | BBL",

@@ -104,7 +104,6 @@ HANDLE_LEAGUE_MAP = {
     "b.leagueinternational": "B.League",
     "superleaguebasketballm": "Super League Basketball",
     "wnbl": "WNBL",
-    "romania.basketball": "LNBF",
     "basketballcl": "Basketball Champions League",
     "enbleague": "ENBL",
     "legabasket": "Lega Basket Serie A",
