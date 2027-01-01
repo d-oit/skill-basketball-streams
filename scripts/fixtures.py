@@ -43,8 +43,9 @@ Design rules, all of them about not inventing data:
    no stream can exist for a paid game, so counting one as missed says the
    system failed at something it was never asked to do. So every fixture carries
    `free_access`, and it is derived from a **measured** marker, never from a
-   guess: see `free_access_of` for the two that exist today and why the rest are
-   `unknown` rather than a default.
+   guess: the Sporteurope catalog states each game's `monetizations` list
+   (empty = free, non-empty = paid), while the BBL, BCL and EuroLeague sources
+   carry no access field and stay `unknown`. See `free_access_of`.
 
 Usage:
     python3 scripts/fixtures.py --input page.html --source bbl --json
@@ -138,6 +139,18 @@ DEFAULT_SOURCES: dict[str, dict] = {
         # microdata, and not in the payload.
         "url": "https://www.championsleague.basketball/en/games",
     },
+    "sporteurope": {
+        # Same league string the deterministic Sporteurope extractor uses, so
+        # the fixture `game_key` joins the candidate ledger and the calendar's
+        # stored outcome rows.
+        "league": "Sporteurope",
+        # The same public `next-livestreams` catalogue `run_daily.py`'s
+        # direct-list rung already reads. Each item carries the site's own
+        # per-game access marker (`monetizations`), so this is the one fixture
+        # source that can state free_access instead of `unknown`.
+        "kind": "sporteurope",
+        "url": "https://api.sporteurope.tv/api/web/public/next-livestreams?page=1&per_page=50&lang=de",
+    },
 }
 EVENT_TYPES = {"sportsevent", "event"}
 # The Next.js flight payload. `"games": [` is not unique on the BCL page — it is
@@ -158,9 +171,8 @@ FREE_ACCESS_VALUES = (FREE_ACCESS_FREE, FREE_ACCESS_PAID, FREE_ACCESS_UNKNOWN)
 # What a source can say about access, declared per source for the same reason
 # `kind` is: a declaration cannot be confused by the content of a response.
 #
-# `none` is the honest default and it is *not* pessimism — it means "this feed
-# carries no access field at all", which is the measured state of both sources.
-# Measured 2026-12-09:
+# `none` means "this feed carries no access field at all" and is the measured
+# state of BBL, EuroLeague and BCL (measured 2026-12-09):
 #
 # * **BBL iCalendar** (`api.basketball-bundesliga.de/calendar/ical/all-games`,
 #   325 VEVENTs, 91,277 bytes). The feed's entire property set is
@@ -173,36 +185,41 @@ FREE_ACCESS_VALUES = (FREE_ACCESS_FREE, FREE_ACCESS_PAID, FREE_ACCESS_UNKNOWN)
 #   broadcast or access — the full key set is game/venue/team/round/competition
 #   identity and live state. The only access-adjacent strings anywhere in the
 #   page are the nav entry `Where to Watch` and a CMS `access_mode: "public"`
-#   belonging to a news item.
+#   belonging to a news item. BCL *does* publish access on `en/where-to-watch`,
+#   but by **country** (17 rights-holder rows; a `?country=de` request returns
+#   the identical list), which this one-timezone calendar cannot consume.
+# * **EuroLeague game center** uses the same page-shaped JSON-LD as BBL's old
+#   page and carries no access field either.
 #
-# So both are `none` today, every fixture is `unknown`, and the eligible
-# denominator is `unknown` as a whole. That is a worse-looking number than the
-# old one and a true one; inventing a split would be the same class of defect as
-# counting silence as a correct audit verdict.
-#
-# The BCL site *does* publish access — on `en/where-to-watch`, which lists
-# rights holders by country (measured 2026-12-09: 17 country rows, and a
-# `?country=de` request returns the identical list, so the page is not
-# per-visitor). That is access by **market**, not by game, and this repo's
-# calendar is one timezone — a per-country split would be a different product.
-# It is recorded here as the finding, not consumed.
+# `monetizations` is the one measured per-game marker. **Sporteurope** states
+# it for every item in its public `next-livestreams` catalogue (measured
+# 2027-01-01: all 20 pages held 127 basketball broadcasts — 80 with an empty
+# `monetizations` list, which is the site's own "Nur gratis" predicate, and
+# 47 paid ProA games with a non-empty list). An empty list is free, a non-empty
+# list is paid, and a missing or non-list value stays `unknown` rather than
+# borrowing the site's `?? []` default: an absent field is not a statement.
 FREE_ACCESS_BY_SOURCE: dict[str, str] = {
     "bbl": "none",
     "euroleague": "none",
     "bcl": "none",
+    "sporteurope": "monetizations",
 }
 
 
-def free_access_of(*, source: str) -> str:
+def free_access_of(*, source: str, marker: str | None = None) -> str:
     """This source's access verdict for one fixture.
 
-    Takes a `source` and nothing else because nothing else exists to read: see
-    `FREE_ACCESS_BY_SOURCE`. The signature is the point — when a source starts
-    stating access, the marker becomes a parameter here and every caller already
-    passes what it needs.
+    A source declared `none` never states access, whatever the caller passes:
+    the declaration is what stops an unmeasured parser from claiming
+    eligibility by accident. A source that does state access (today only
+    `sporteurope`, from each item's own `monetizations` list) hands its
+    measured `marker` (`free` or `paid`); a missing or unrecognised marker is
+    `unknown`, never a guess.
     """
     if FREE_ACCESS_BY_SOURCE.get(source, "none") == "none":
         return FREE_ACCESS_UNKNOWN
+    if marker in (FREE_ACCESS_FREE, FREE_ACCESS_PAID):
+        return marker
     return FREE_ACCESS_UNKNOWN
 
 
@@ -809,6 +826,10 @@ def parse_source(
     """
     if kind == "ics":
         return parse_ics(body, league=league, source=source, source_url=source_url)
+    if kind == "sporteurope":
+        return parse_sporteurope(
+            body, league=league, source=source, source_url=source_url
+        )
     return parse_page(body, league=league, source=source, source_url=source_url)
 
 
@@ -835,7 +856,180 @@ def parse_page(
         )
         if fixture is not None:
             embedded.append(fixture)
-    return embedded# Response headers worth keeping when a fetch fails. Named explicitly, for the
+    return embedded
+
+
+SPORTEUROPE_MAX_PAGES = 20
+SPORTEUROPE_PAGE_SIZE = 50
+
+
+def _sporteurope_page_url(url: str, page: int) -> str:
+    """The `next-livestreams` URL with `page` set, keeping the other params."""
+    parsed = urllib.parse.urlsplit(url)
+    query = dict(urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
+    query["page"] = str(page)
+    return urllib.parse.urlunsplit(
+        (
+            parsed.scheme,
+            parsed.netloc,
+            parsed.path,
+            urllib.parse.urlencode(query),
+            parsed.fragment,
+        )
+    )
+
+
+def _sporteurope_access(item: dict) -> str:
+    """One item's access from its own `monetizations` list, or `unknown`.
+
+    The site's "Nur gratis" filter is `(monetizations ?? []).length === 0`;
+    this reader deliberately does not copy the `?? []` default. A present empty
+    list is an explicit free statement, a non-empty list is paid, and a
+    missing or malformed value is `unknown` because an absent field is not a
+    statement about access.
+    """
+    value = item.get("monetizations")
+    if not isinstance(value, list):
+        return FREE_ACCESS_UNKNOWN
+    return FREE_ACCESS_FREE if not value else FREE_ACCESS_PAID
+
+
+def _team_name(value: object) -> str:
+    if isinstance(value, dict):
+        return str(value.get("name") or "").strip()
+    return ""
+
+
+def parse_sporteurope(
+    payload: str, *, league: str, source: str, source_url: str = ""
+) -> list[dict]:
+    """Basketball broadcasts in a Sporteurope `next-livestreams` payload.
+
+    The listing's two filters are Angular state, so the runner reproduces them
+    on the public API: `profile.sport_type.slug == "basketball"`. Each item
+    states its own access through `monetizations`, which makes this the one
+    fixture source that supplies a free/paid denominator instead of `unknown`.
+
+    Teams are read from the item's own title with the same `split_teams` the
+    candidate extractor uses, so the `game_key` joins; the structured
+    `home_team`/`guest_team` names are the fallback for a title that does not
+    split. A missing start or team pair is dropped, never guessed.
+    """
+    try:
+        parsed = json.loads(payload)
+    except (TypeError, ValueError):
+        return []
+    items = parsed.get("data") if isinstance(parsed, dict) else parsed
+    if not isinstance(items, list):
+        return []
+    fixtures: list[dict] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        profile = (
+            item.get("profile") if isinstance(item.get("profile"), dict) else {}
+        )
+        sport = (
+            profile.get("sport_type")
+            if isinstance(profile.get("sport_type"), dict)
+            else {}
+        )
+        if str(sport.get("slug") or "").strip().casefold() != "basketball":
+            continue
+        start = parse_dt(item.get("content_start_date"))
+        if start is None:
+            continue
+        teams = split_teams(str(item.get("name") or ""))
+        if len(teams) != 2:
+            teams = [
+                _team_name(item.get("home_team")),
+                _team_name(item.get("guest_team")),
+            ]
+        if len(teams) != 2 or not all(team.strip() for team in teams):
+            continue
+        fixtures.append(
+            {
+                "league": league,
+                "teams": teams,
+                "start": start.isoformat(),
+                "game_key": build_game_key(league, teams, start.isoformat()),
+                "source": source,
+                "source_url": source_url,
+                "free_access": free_access_of(
+                    source=source, marker=_sporteurope_access(item)
+                ),
+            }
+        )
+    return fixtures
+
+
+def fetch_sporteurope_pages(
+    url: str, *, now: datetime, days: int
+) -> tuple[FetchResult, list[tuple[str, FetchResult]]]:
+    """Fetch the Sporteurope catalogue pages that touch the window.
+
+    The API is ascending by start date and paginated (50 per page, 20 pages /
+    1000 events; a larger `per_page` is a 404), so pagination stops at the
+    reported last page or as soon as every start on a page is beyond the
+    window. Every attempt is returned with its own URL so the fetch ledger keeps
+    page-level evidence. A non-ok page ends the fetch with that failure: a
+    partial catalogue would quietly under-report fixtures, which is the one
+    thing this source must not do.
+    """
+    attempts_log: list[tuple[str, FetchResult]] = []
+    items: list[dict] = []
+    page = 1
+    last_page = 1
+    end = now.replace(hour=0, minute=0, second=0, microsecond=0) + timedelta(
+        days=days + 1
+    )
+    while page <= last_page and page <= SPORTEUROPE_MAX_PAGES:
+        page_url = _sporteurope_page_url(url, page)
+        result, attempts = fetch_with_retry(page_url)
+        attempts_log.extend((page_url, attempt) for attempt in attempts)
+        if getattr(result, "status", "ok") != "ok":
+            return result, attempts_log
+        if not isinstance(result, FetchResult):
+            result = FetchResult(str(result), "ok")
+        try:
+            payload = json.loads(str(result))
+        except ValueError:
+            # Not JSON: hand the body to parse_source, which reports no
+            # fixture parsed, instead of pretending it was a catalogue page.
+            return result, attempts_log
+        data = payload.get("data") if isinstance(payload, dict) else payload
+        if not isinstance(data, list):
+            return FetchResult(str(result), "ok", result.code, result.headers), attempts_log
+        page_items = [item for item in data if isinstance(item, dict)]
+        items.extend(page_items)
+        meta = payload.get("meta") if isinstance(payload, dict) else {}
+        meta = meta if isinstance(meta, dict) else {}
+        try:
+            reported_last = int(meta.get("last_page") or 0)
+        except (TypeError, ValueError):
+            reported_last = 0
+        if reported_last:
+            last_page = max(page, reported_last)
+        elif len(data) >= SPORTEUROPE_PAGE_SIZE:
+            last_page = page + 1
+        else:
+            last_page = page
+        starts = [
+            parse_dt(item.get("content_start_date")) for item in page_items
+        ]
+        starts = [start for start in starts if start is not None]
+        if starts and all(start >= end for start in starts):
+            break
+        if not data:
+            break
+        page += 1
+    return (
+        FetchResult(json.dumps({"data": items}, ensure_ascii=False), "ok", 200, {}),
+        attempts_log,
+    )
+
+
+# Response headers worth keeping when a fetch fails. Named explicitly, for the
 # same reason `rung_health.py` builds its rows from named fields only: a ledger
 # that stores whatever the response happened to contain becomes unloggable the
 # first time a provider echoes a request back.
@@ -1307,7 +1501,7 @@ def main() -> None:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument(
         "--input-kind",
-        choices=("html", "ics"),
+        choices=("html", "ics", "sporteurope"),
         default=None,
         help=(
             "parse a saved --input page as this format, overriding the source's "
@@ -1455,14 +1649,20 @@ def main() -> None:
             )
         for name in sources:
             config = DEFAULT_SOURCES[name]
-            result, attempts = fetch_with_retry(config["url"])
+            if config.get("kind") == "sporteurope":
+                result, page_attempts = fetch_sporteurope_pages(
+                    config["url"], now=now, days=args.days
+                )
+            else:
+                result, attempts = fetch_with_retry(config["url"])
+                page_attempts = [(config["url"], attempt) for attempt in attempts]
             if ledger_path is not None:
                 run_id = default_run_id()
-                for attempt_result in attempts:
+                for attempt_url, attempt_result in page_attempts:
                     append_fetch_row(
                         ledger_path,
                         source=name,
-                        url=config["url"],
+                        url=attempt_url,
                         result=attempt_result,
                         run_id=run_id,
                     )

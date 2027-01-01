@@ -295,8 +295,11 @@ jobs:
       # write is idempotent, so re-observing the same window adds nothing.
       - name: Fetch official league fixtures
         run: |
+          # Sporteurope is included because its public catalogue states each
+          # game's access (`monetizations`), so fixture_recall has a real
+          # free-game denominator; BBL, BCL and EuroLeague still carry none.
           python3 scripts/fixtures.py \
-            --source bbl --source bcl --source euroleague \
+            --source bbl --source bcl --source euroleague --source sporteurope \
             --out .tmp/telemetry/fixtures.jsonl \
             --fetch-ledger .tmp/telemetry/fetch-attempts.jsonl \
             || echo "::warning::at least one league fixture source produced nothing (see the FAIL lines above) — fixture_recall is partial or n/a this run"

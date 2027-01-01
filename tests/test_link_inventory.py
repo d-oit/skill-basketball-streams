@@ -286,7 +286,7 @@ class TestCli:
         assert result.returncode == 1
         payload = json.loads(report.read_text(encoding="utf-8"))
         assert payload["summary"]["INVALID"] == 1
-        # 103 approved entries: the registry grew by the 2026-10-05 European
+        # 104 approved entries: the registry grew by the 2026-10-05 European
         # search and Tier 7 sites, the operator-approved Tampa 2 Films channel,
         # sporteurope.tv added on 2026-10-13, dazn.com added 2026-10-20 as a
         # per-game free-to-view source, the ENBLeague + LBA Serie A channels
@@ -297,7 +297,8 @@ class TestCli:
         # Basketball channels on 2026-12-08, Sky Sport (sport.sky.de,
         # skysport.de and @SkySportDE) on 2026-12-25 as a per-game source,
         # the operator-requested AYCORP Sports channel on 2026-12-28, and the
-        # 12 YouTube channels taken from the public calendar on 2027-01-01.
+        # 12 YouTube channels taken from the public calendar on 2027-01-01,
+        # and api.sporteurope.tv on the same day as the fixture source host.
         # The count makes registry changes visible rather than silently
         # changing what is probed.
-        assert payload["summary"]["OK"] == 103
+        assert payload["summary"]["OK"] == 104

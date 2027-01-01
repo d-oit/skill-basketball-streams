@@ -1,7 +1,7 @@
 {
   "$comment": "Measured on the date below by `python3 scripts/host_audit.py record`, one row per host `config/sources.json` approves. `dns: []` means the name does not exist; `status: null` means the host exists but answered no request (blocked, timed out or failed the handshake), which is traffic shaping or site configuration, not evidence about a broadcast. `python3 scripts/host_audit.py check` is the offline gate: it fails when an approved host is unrecorded or recorded dead. Do not hand-edit a row to silence it.",
   "version": "1.0.0",
-  "measured_on": "2026-12-25",
+  "measured_on": "2027-01-01",
   "probe": "TLS + DNS, bare then www, browser User-Agent; see scripts/host_audit.py",
   "hosts": {
     "2basketballbundesliga.de": {
@@ -25,10 +25,10 @@
     },
     "acb.com": {
       "dns": [
-        "3.167.88.103",
-        "3.167.88.110",
-        "3.167.88.68",
-        "3.167.88.96"
+        "143.204.160.109",
+        "143.204.160.49",
+        "143.204.160.62",
+        "143.204.160.99"
       ],
       "tls_ok": true,
       "status": 200,
@@ -54,6 +54,18 @@
       "status": 401,
       "final": "https://api.basketball-bundesliga.de/",
       "error": "HTTP 401"
+    },
+    "api.sporteurope.tv": {
+      "dns": [
+        "104.18.6.123",
+        "104.18.7.123",
+        "2606:4700::6812:67b",
+        "2606:4700::6812:77b"
+      ],
+      "tls_ok": true,
+      "status": 200,
+      "final": "https://api.sporteurope.tv/",
+      "title": ""
     },
     "ard.de": {
       "dns": [
@@ -190,18 +202,18 @@
     },
     "dazn.com": {
       "dns": [
-        "2600:9000:27ce:5200:5:6660:98c0:93a1",
-        "2600:9000:27ce:6600:5:6660:98c0:93a1",
-        "2600:9000:27ce:7400:5:6660:98c0:93a1",
-        "2600:9000:27ce:8800:5:6660:98c0:93a1",
-        "2600:9000:27ce:b200:5:6660:98c0:93a1",
-        "2600:9000:27ce:d000:5:6660:98c0:93a1",
-        "2600:9000:27ce:e600:5:6660:98c0:93a1",
-        "2600:9000:27ce:ec00:5:6660:98c0:93a1",
-        "3.167.99.106",
-        "3.167.99.109",
-        "3.167.99.125",
-        "3.167.99.29"
+        "2600:9000:212d:1600:5:6660:98c0:93a1",
+        "2600:9000:212d:800:5:6660:98c0:93a1",
+        "2600:9000:212d:8200:5:6660:98c0:93a1",
+        "2600:9000:212d:ac00:5:6660:98c0:93a1",
+        "2600:9000:212d:ba00:5:6660:98c0:93a1",
+        "2600:9000:212d:c200:5:6660:98c0:93a1",
+        "2600:9000:212d:de00:5:6660:98c0:93a1",
+        "2600:9000:212d:f600:5:6660:98c0:93a1",
+        "99.86.101.125",
+        "99.86.101.126",
+        "99.86.101.3",
+        "99.86.101.38"
       ],
       "tls_ok": true,
       "status": 403,
@@ -210,18 +222,18 @@
     },
     "dyn.sport": {
       "dns": [
-        "2600:9000:26c1:2200:1:dcc3:5bc0:93a1",
-        "2600:9000:26c1:3000:1:dcc3:5bc0:93a1",
-        "2600:9000:26c1:4a00:1:dcc3:5bc0:93a1",
-        "2600:9000:26c1:8400:1:dcc3:5bc0:93a1",
-        "2600:9000:26c1:9000:1:dcc3:5bc0:93a1",
-        "2600:9000:26c1:c400:1:dcc3:5bc0:93a1",
-        "2600:9000:26c1:d200:1:dcc3:5bc0:93a1",
-        "2600:9000:26c1:ea00:1:dcc3:5bc0:93a1",
-        "3.162.103.117",
-        "3.162.103.25",
-        "3.162.103.38",
-        "3.162.103.85"
+        "2600:9000:20be:3000:1:dcc3:5bc0:93a1",
+        "2600:9000:20be:3e00:1:dcc3:5bc0:93a1",
+        "2600:9000:20be:5400:1:dcc3:5bc0:93a1",
+        "2600:9000:20be:600:1:dcc3:5bc0:93a1",
+        "2600:9000:20be:6e00:1:dcc3:5bc0:93a1",
+        "2600:9000:20be:8800:1:dcc3:5bc0:93a1",
+        "2600:9000:20be:b400:1:dcc3:5bc0:93a1",
+        "2600:9000:20be:c800:1:dcc3:5bc0:93a1",
+        "52.84.158.114",
+        "52.84.158.123",
+        "52.84.158.129",
+        "52.84.158.31"
       ],
       "tls_ok": true,
       "status": 200,
@@ -283,8 +295,8 @@
     },
     "facebook.com": {
       "dns": [
-        "2a03:2880:f31d:1:face:b00c:0:25de",
-        "57.144.74.1"
+        "2a03:2880:f36c:1:face:b00c:0:25de",
+        "57.144.216.1"
       ],
       "tls_ok": true,
       "status": 400,
@@ -293,9 +305,9 @@
     },
     "fcbayern.com": {
       "dns": [
-        "104.86.80.125",
-        "2600:1408:ec00:1080::1770",
-        "2600:1408:ec00:108e::1770"
+        "23.203.218.20",
+        "2600:1409:9800:1a8c::1770",
+        "2600:1409:9800:1a8d::1770"
       ],
       "tls_ok": false,
       "status": null,
@@ -359,8 +371,8 @@
     },
     "lnb.fr": {
       "dns": [
-        "15.224.237.120",
-        "15.224.53.250"
+        "13.37.91.102",
+        "51.44.38.35"
       ],
       "tls_ok": true,
       "status": 403,
@@ -374,8 +386,7 @@
       "tls_ok": true,
       "status": 200,
       "final": "https://www.magenta.tv/",
-      "title": "",
-      "via": "www.magenta.tv"
+      "title": ""
     },
     "magentasport.de": {
       "dns": [
@@ -384,8 +395,7 @@
       "tls_ok": true,
       "status": 200,
       "final": "https://www.magentasport.de/",
-      "title": "Live Sport Stream HD | Die ganze Welt des Sports erleben | MagentaSport",
-      "via": "www.magentasport.de"
+      "title": "Live Sport Stream HD | Die ganze Welt des Sports erleben | MagentaSport"
     },
     "mdr.de": {
       "dns": [
@@ -516,10 +526,10 @@
     },
     "skysport.de": {
       "dns": [
-        "23.223.247.210",
-        "23.223.247.222",
-        "2600:1408:c400:27::17da:da87",
-        "2600:1408:c400:27::17da:daa7"
+        "23.46.228.72",
+        "23.46.228.76",
+        "2600:1409:9800:e3::172e:e404",
+        "2600:1409:9800:e3::172e:e40b"
       ],
       "tls_ok": true,
       "status": 403,
@@ -528,10 +538,10 @@
     },
     "sport.sky.de": {
       "dns": [
-        "23.223.247.204",
-        "23.223.247.223",
-        "2600:1408:5400:4::170c:904c",
-        "2600:1408:5400:4::170c:9051"
+        "23.44.175.4",
+        "23.44.175.9",
+        "2600:1409:3c00:27::216:ea76",
+        "2600:1409:3c00:27::216:ea77"
       ],
       "tls_ok": true,
       "status": 403,

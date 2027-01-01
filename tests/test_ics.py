@@ -439,7 +439,7 @@ class TestFormatIsDeclaredNotSniffed:
 
     def test_html_is_the_default_kind(self):
         for name, config in DEFAULT_SOURCES.items():
-            assert config.get("kind", "html") in {"html", "ics"}, name
+            assert config.get("kind", "html") in {"html", "ics", "sporteurope"}, name
 
     def test_every_source_declares_a_known_kind(self):
         # The registry is what a reviewer reads to learn where ground truth may
@@ -447,6 +447,7 @@ class TestFormatIsDeclaredNotSniffed:
         assert {config.get("kind") for config in DEFAULT_SOURCES.values()} <= {
             "html",
             "ics",
+            "sporteurope",
         }
 
 

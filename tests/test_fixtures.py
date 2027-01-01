@@ -19,17 +19,20 @@ import subprocess
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import parse_qs, urlparse
 
 import pytest
 
 from scripts.fixtures import (
     DEFAULT_SOURCES,
     FREE_ACCESS_BY_SOURCE,
+    FREE_ACCESS_FREE,
+    FREE_ACCESS_PAID,
     FREE_ACCESS_UNKNOWN,
     FREE_ACCESS_VALUES,
     dedupe,
     event_to_fixture,
+    fetch_sporteurope_pages,
     free_access_of,
     extract_embedded_games,
     extract_json_ld,
@@ -38,6 +41,7 @@ from scripts.fixtures import (
     parse_dt,
     parse_microdata,
     parse_page,
+    parse_sporteurope,
     split_teams,
 )
 from scripts.source_learning import approved_domains, load_sources
@@ -48,6 +52,7 @@ FIXTURES = REPO_ROOT / "tests" / "fixtures"
 JSONLD_PAGE = FIXTURES / "fixtures_page_bbl.html"
 MICRODATA_PAGE = FIXTURES / "fixtures_page_microdata.html"
 BCL_PAGE = FIXTURES / "fixtures_page_bcl_payload.html"
+SPORTEUROPE_PAYLOAD = FIXTURES / "fixtures_sporteurope_payload.json"
 NOW = datetime(2026, 9, 14, 8, 30, tzinfo=timezone.utc)
 # The first day of the BCL season inside the recorded page's own list.
 BCL_GAME_DAY = "2026-10-06T08:30:00Z"
@@ -501,11 +506,11 @@ class TestEmbeddedPayload:
 class TestFreeAccess:
     """Every fixture states whether the game was watchable free.
 
-    This is a *measurement* field, and the honest value today is `unknown` for
-    every source — see `FREE_ACCESS_BY_SOURCE` in `scripts/fixtures.py` for the
-    two measured feeds and why neither carries a marker. These tests pin two
-    things: the field is always present, and the absence of a marker never
-    becomes a guess.
+    Sporteurope is the one measured source: each item carries its own
+    `monetizations` list. BBL, EuroLeague and BCL carry no marker, so their
+    fixtures stay `unknown`. These tests pin three things: the field is always
+    present, the absence of a marker never becomes a guess, and a measured
+    source only returns a marker it actually read.
     """
 
     def test_every_rung_records_the_field(self):
@@ -551,18 +556,299 @@ class TestFreeAccess:
         for fixture in parsed:
             assert fixture["free_access"] in FREE_ACCESS_VALUES
 
-    @pytest.mark.parametrize("source", sorted(DEFAULT_SOURCES))
-    def test_no_source_claims_access_it_cannot_measure(self, source):
+    @pytest.mark.parametrize(
+        "source",
+        sorted(
+            name
+            for name, declared in FREE_ACCESS_BY_SOURCE.items()
+            if declared == "none"
+        ),
+    )
+    def test_a_source_with_no_marker_never_claims_access(self, source):
         # The guard against the tempting shortcut: declaring a source `free`
         # because its games *might* be would put every game back in the
         # denominator and rebuild the defect this field exists to fix.
-        assert FREE_ACCESS_BY_SOURCE[source] == "none"
         assert free_access_of(source=source) == FREE_ACCESS_UNKNOWN
+        assert (
+            free_access_of(source=source, marker=FREE_ACCESS_FREE)
+            == FREE_ACCESS_UNKNOWN
+        )
+
+    def test_every_source_declares_whether_it_states_access(self):
+        assert set(FREE_ACCESS_BY_SOURCE) == set(DEFAULT_SOURCES)
+
+    def test_the_measured_source_returns_only_a_measured_marker(self):
+        assert (
+            free_access_of(source="sporteurope", marker=FREE_ACCESS_FREE)
+            == FREE_ACCESS_FREE
+        )
+        assert (
+            free_access_of(source="sporteurope", marker=FREE_ACCESS_PAID)
+            == FREE_ACCESS_PAID
+        )
+        assert free_access_of(source="sporteurope") == FREE_ACCESS_UNKNOWN
+        assert (
+            free_access_of(source="sporteurope", marker="maybe")
+            == FREE_ACCESS_UNKNOWN
+        )
 
     def test_an_undeclared_source_is_unknown_rather_than_free(self):
         # A source added to `DEFAULT_SOURCES` without an access declaration must
         # not inherit eligibility from the default.
         assert free_access_of(source="a-source-added-later") == FREE_ACCESS_UNKNOWN
+        assert (
+            free_access_of(source="a-source-added-later", marker=FREE_ACCESS_FREE)
+            == FREE_ACCESS_UNKNOWN
+        )
+
+
+class TestSporteuropePayload:
+    """The Sporteurope catalogue is the fixture source that states access."""
+
+    def _found(self, payload: str) -> list[dict]:
+        return parse_sporteurope(
+            payload,
+            league=DEFAULT_SOURCES["sporteurope"]["league"],
+            source="sporteurope",
+            source_url=DEFAULT_SOURCES["sporteurope"]["url"],
+        )
+
+    def test_the_recorded_payload_states_free_and_paid_per_game(self):
+        found = self._found(_page(SPORTEUROPE_PAYLOAD))
+        assert len(found) == 2
+        by_teams = {tuple(fixture["teams"]): fixture for fixture in found}
+        free = by_teams[("Culture City Weimar", "TV Langen")]
+        assert free["free_access"] == FREE_ACCESS_FREE
+        assert free["game_key"] == (
+            "Sporteurope|Culture City Weimar|TV Langen|2027-01-02T16:45Z"
+        )
+        paid = by_teams[("Kreisbau Kirchheim Knights", "GIESSEN 46ers")]
+        assert paid["free_access"] == FREE_ACCESS_PAID
+        assert paid["game_key"] == (
+            "Sporteurope|GIESSEN 46ers|Kreisbau Kirchheim Knights|2027-01-02T16:45Z"
+        )
+        for fixture in found:
+            assert fixture["source"] == "sporteurope"
+            assert fixture["source_url"] == DEFAULT_SOURCES["sporteurope"]["url"]
+            assert set(fixture) == {
+                "league",
+                "teams",
+                "start",
+                "game_key",
+                "source",
+                "source_url",
+                "free_access",
+            }
+
+    def test_a_missing_or_malformed_marker_is_unknown_not_free(self):
+        payload = json.dumps(
+            {
+                "data": [
+                    {
+                        "name": "A vs B",
+                        "content_start_date": "2027-01-02T16:45:00Z",
+                        "monetizations": None,
+                        "profile": {"sport_type": {"slug": "basketball"}},
+                    },
+                    {
+                        "name": "C vs D",
+                        "content_start_date": "2027-01-02T18:00:00Z",
+                        "monetizations": "free",
+                        "profile": {"sport_type": {"slug": "basketball"}},
+                    },
+                ]
+            }
+        )
+        found = self._found(payload)
+        assert [fixture["free_access"] for fixture in found] == [
+            FREE_ACCESS_UNKNOWN,
+            FREE_ACCESS_UNKNOWN,
+        ]
+
+    def test_non_basketball_and_unusable_items_are_refused(self):
+        payload = json.dumps(
+            {
+                "data": [
+                    {
+                        "name": "A vs B",
+                        "content_start_date": "2027-01-02T16:45:00Z",
+                        "monetizations": [],
+                        "profile": {"sport_type": {"slug": "eishockey"}},
+                    },
+                    {
+                        "name": "A vs B",
+                        "content_start_date": "not a date",
+                        "monetizations": [],
+                        "profile": {"sport_type": {"slug": "basketball"}},
+                    },
+                    {
+                        "name": "No pairing here",
+                        "content_start_date": "2027-01-02T16:45:00Z",
+                        "monetizations": [],
+                        "profile": {"sport_type": {"slug": "basketball"}},
+                    },
+                ]
+            }
+        )
+        assert self._found(payload) == []
+
+    def test_structured_team_names_are_the_fallback_for_a_title_without_a_pair(self):
+        payload = json.dumps(
+            {
+                "data": [
+                    {
+                        "name": "Spieltag 5",
+                        "content_start_date": "2027-01-02T16:45:00Z",
+                        "monetizations": [],
+                        "home_team": {"name": "Heim"},
+                        "guest_team": {"name": "Gast"},
+                        "profile": {"sport_type": {"slug": "basketball"}},
+                    }
+                ]
+            }
+        )
+        found = self._found(payload)
+        assert [fixture["teams"] for fixture in found] == [["Heim", "Gast"]]
+
+    def test_the_cli_reads_the_recorded_payload(self):
+        result = _run(
+            [
+                "--input",
+                str(SPORTEUROPE_PAYLOAD),
+                "--source",
+                "sporteurope",
+                "--now",
+                "2027-01-01T08:30:00Z",
+                "--days",
+                "10",
+                "--json",
+            ]
+        )
+        assert result.returncode == 0, result.stderr
+        payload = json.loads(result.stdout)
+        assert {fixture["free_access"] for fixture in payload["fixtures"]} == {
+            FREE_ACCESS_FREE,
+            FREE_ACCESS_PAID,
+        }
+        assert payload["empty_sources"] == []
+
+    def test_paginated_fetch_stops_at_the_end_of_the_window(self, monkeypatch):
+        import scripts.fixtures as mod
+
+        def item(name: str, start: str) -> dict:
+            return {
+                "name": name,
+                "content_start_date": start,
+                "monetizations": [],
+                "profile": {"sport_type": {"slug": "basketball"}},
+            }
+
+        pages = {
+            "1": {
+                "data": [item("A vs B", "2027-01-02T16:45:00Z")],
+                "meta": {"last_page": 5},
+            },
+            "2": {
+                "data": [item("C vs D", "2027-02-05T16:45:00Z")],
+                "meta": {"last_page": 5},
+            },
+        }
+        called: list[str] = []
+
+        def fake_fetch(url: str) -> str:
+            page = parse_qs(urlparse(url).query)["page"][0]
+            called.append(page)
+            return json.dumps(pages[page])
+
+        monkeypatch.setattr(mod, "fetch", fake_fetch)
+        result, attempts = fetch_sporteurope_pages(
+            DEFAULT_SOURCES["sporteurope"]["url"],
+            now=datetime(2027, 1, 1, 8, 30, tzinfo=timezone.utc),
+            days=10,
+        )
+        assert result.status == "ok"
+        assert called == ["1", "2"]
+        assert [
+            parse_qs(urlparse(url).query)["page"][0] for url, _ in attempts
+        ] == ["1", "2"]
+        assert len(json.loads(result)["data"]) == 2
+
+    def test_the_cli_fetches_every_page_and_writes_the_fixtures(
+        self, tmp_path, monkeypatch, capsys
+    ):
+        import scripts.fixtures as mod
+
+        pages = {
+            "1": {
+                "data": [
+                    {
+                        "name": "A vs B",
+                        "content_start_date": "2027-01-02T16:45:00Z",
+                        "monetizations": [],
+                        "profile": {"sport_type": {"slug": "basketball"}},
+                    }
+                ],
+                "meta": {"last_page": 2},
+            },
+            "2": {
+                "data": [
+                    {
+                        "name": "C vs D",
+                        "content_start_date": "2027-01-03T16:45:00Z",
+                        "monetizations": ["PASS"],
+                        "profile": {"sport_type": {"slug": "basketball"}},
+                    }
+                ],
+                "meta": {"last_page": 2},
+            },
+        }
+
+        def fake_fetch(url: str) -> str:
+            page = parse_qs(urlparse(url).query)["page"][0]
+            return json.dumps(pages[page])
+
+        monkeypatch.setattr(mod, "fetch", fake_fetch)
+        out = tmp_path / "fixtures.jsonl"
+        ledger = tmp_path / "fetch-attempts.jsonl"
+        monkeypatch.setattr(
+            sys,
+            "argv",
+            [
+                "fixtures.py",
+                "--source",
+                "sporteurope",
+                "--now",
+                "2027-01-01T08:30:00Z",
+                "--days",
+                "10",
+                "--out",
+                str(out),
+                "--fetch-ledger",
+                str(ledger),
+            ],
+        )
+        mod.main()
+        captured = capsys.readouterr()
+        assert "FAIL" not in captured.err
+        rows = [
+            json.loads(line)
+            for line in out.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        assert {row["free_access"] for row in rows} == {
+            FREE_ACCESS_FREE,
+            FREE_ACCESS_PAID,
+        }
+        assert len(rows) == 2
+        ledger_rows = [
+            json.loads(line)
+            for line in ledger.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        ]
+        assert [
+            parse_qs(urlparse(row["url"]).query)["page"][0]
+            for row in ledger_rows
+        ] == ["1", "2"]
 
 
 class TestWindow:
