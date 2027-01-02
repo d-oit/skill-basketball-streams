@@ -768,7 +768,7 @@ def parse_ics(text: str, *, league: str, source: str, source_url: str = "") -> l
         event[key] = (value.strip(), params)
 
     fixtures: list[dict] = []
-    for winner in _reconcile_events(events):
+    for winner in _reconcile_events(events, calendar_tz):
         fixture = _event_to_fixture(
             winner,
             league=league,
@@ -782,45 +782,52 @@ def parse_ics(text: str, *, league: str, source: str, source_url: str = "") -> l
 
 
 def _sequence_of(event: dict) -> int:
-    """The event's SEQUENCE as an integer; missing or invalid reads as zero.
+    """The event's SEQUENCE as a non-negative integer; invalid reads as zero.
 
     RFC 5545 §3.8.7.4 defines SEQUENCE as a non-negative integer and defaults
-    it to zero when absent. An unparseable value cannot be ordered against a
-    real one, so it takes the same default rather than crashing the run or
-    being silently ranked above a valid revision.
+    it to zero when absent. An unparseable or negative value cannot be ordered
+    against a real one, so it takes the same default rather than crashing the
+    run or being silently ranked below a valid revision (a negative value would
+    lose to the default zero and keep the older version).
     """
     raw = event.get("SEQUENCE", ("", ""))[0].strip()
     if not raw:
         return 0
     try:
-        return int(raw)
+        value = int(raw)
     except ValueError:
         return 0
+    return value if value >= 0 else 0
 
 
-def _dtstamp_of(event: dict) -> datetime | None:
+def _dtstamp_of(event: dict, calendar_tz: str = FLOATING_TIMEZONE) -> datetime | None:
     """The event's DTSTAMP as an aware datetime, or None when absent/unusable."""
     raw, params = event.get("DTSTAMP", ("", ""))
     if not raw.strip():
         return None
-    return parse_ics_dt(raw, params)
+    return parse_ics_dt(raw, params, calendar_tz)
 
 
-def _revision_sort_key(event: dict) -> tuple[int, datetime]:
+def _revision_sort_key(
+    event: dict, calendar_tz: str = FLOATING_TIMEZONE
+) -> tuple[int, datetime]:
     """Order key for revision reconciliation: (SEQUENCE, DTSTAMP), ascending.
 
     A missing DTSTAMP sorts as the earliest possible instant, so a version that
     states when it was stamped always outranks one that does not at equal
-    SEQUENCE.
+    SEQUENCE. A floating DTSTAMP is read in the feed's calendar timezone, the
+    same as a floating DTSTART, so comparing it against a `Z` stamp is correct.
     """
-    stamp = _dtstamp_of(event)
+    stamp = _dtstamp_of(event, calendar_tz)
     return (
         _sequence_of(event),
         stamp if stamp is not None else datetime.min.replace(tzinfo=timezone.utc),
     )
 
 
-def _reconcile_events(events: list[dict]) -> list[dict]:
+def _reconcile_events(
+    events: list[dict], calendar_tz: str = FLOATING_TIMEZONE
+) -> list[dict]:
     """Resolve iCalendar revisions within one feed, before fixture conversion.
 
     RFC 5545 §3.8.7.4: components sharing a UID and RECURRENCE-ID are
@@ -836,8 +843,8 @@ def _reconcile_events(events: list[dict]) -> list[dict]:
     UID are separate games and stay separate. UID-less entries have no revision
     chain to reconcile and each passes through independently.
 
-    Within a group the winner is the highest valid SEQUENCE (missing or
-    invalid reads as zero), ties broken by the later DTSTAMP. Identical
+    Within a group the winner is the highest valid SEQUENCE (missing, invalid
+    or negative reads as zero), ties broken by the later DTSTAMP. Identical
     duplicates collapse to one. Versions that tie on both SEQUENCE and DTSTAMP
     but carry *different* properties are genuinely unresolvable; rather than
     silently selecting one — which could emit a cancelled or rescheduled game
@@ -865,8 +872,12 @@ def _reconcile_events(events: list[dict]) -> list[dict]:
         if len(group) == 1:
             winners.append(group[0])
             continue
-        best_key = max(_revision_sort_key(event) for event in group)
-        tied = [event for event in group if _revision_sort_key(event) == best_key]
+        best_key = max(_revision_sort_key(event, calendar_tz) for event in group)
+        tied = [
+            event
+            for event in group
+            if _revision_sort_key(event, calendar_tz) == best_key
+        ]
         first = tied[0]
         if all(event == first for event in tied[1:]):
             winners.append(first)
