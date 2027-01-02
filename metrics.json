@@ -13,14 +13,14 @@
     "duplicates": 0,
     "eligible": 30,
     "fixture_recall": 0.933,
-    "fixtures": 88,
+    "fixtures": 89,
     "free": 30,
-    "paid": 18,
-    "rows": 88,
+    "paid": 19,
+    "rows": 89,
     "surfaced": 44,
     "surfaced_free": 28,
     "unknown_access": 40,
-    "unseen": 44,
+    "unseen": 45,
     "unseen_keys": [
       "BBL|ALBA BERLIN|MHP RIESEN Ludwigsburg|2027-01-10T14:00Z",
       "BBL|ALBA BERLIN|Science City Jena|2027-01-03T17:00Z",
@@ -56,6 +56,7 @@
       "Sporteurope|Eisbären Bremerhaven|Nürnberg Falcons BC|2027-01-09T17:15Z",
       "Sporteurope|Eisbären Bremerhaven|WGV Tigers Tübingen|2027-01-03T14:45Z",
       "Sporteurope|GIESSEN 46ers|Kreisbau Kirchheim Knights|2027-01-02T16:45Z",
+      "Sporteurope|HAKRO Merlins Crailsheim|Medikamente per Klick Bayreuth|2027-01-03T14:03Z",
       "Sporteurope|HAKRO Merlins Crailsheim|Medikamente per Klick Bayreuth|2027-01-03T14:15Z",
       "Sporteurope|HAKRO Merlins Crailsheim|Medikamente per Klick Bayreuth|2027-01-10T13:40Z",
       "Sporteurope|Hertener Löwen e. V.|Itzehoe Eagles|2027-01-03T14:45Z",
@@ -113,9 +114,9 @@
     "observation_named": 18,
     "outcome_only_named": 35,
     "recall": 0.34,
-    "rows": 20549,
-    "unattributed_urls": 2454,
-    "unique_games": 2572,
+    "rows": 22348,
+    "unattributed_urls": 2976,
+    "unique_games": 3094,
     "unverifiable": 35,
     "unverifiable_keys": [
       "B.League|ALVARK TOKYO|GUNMA CRANE THUNDERS|2027-01-03T06:00Z",
@@ -155,47 +156,13 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "",
+  "run_id": "2027-01-02T15:41Z",
   "source": {
     "audit_rows": 205,
-    "candidates_rows": 20549,
-    "fixtures_rows": 88
+    "candidates_rows": 22348,
+    "fixtures_rows": 89
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 1288,
-      "run_id": "2027-01-02T01:25Z",
-      "unique_games": 1288
-    },
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 4,
-      "missed": 4,
-      "recall": 0.0,
-      "rows": 101,
-      "run_id": "2027-01-02T01:28Z",
-      "unique_games": 74
-    },
     {
       "audit": {
         "inconclusive": 6,
@@ -212,6 +179,40 @@
       "rows": 45,
       "run_id": "2027-01-02T01:51Z",
       "unique_games": 45
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 1555,
+      "run_id": "2027-01-02T15:36Z",
+      "unique_games": 1535
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 6,
+      "missed": 6,
+      "recall": 0.0,
+      "rows": 244,
+      "run_id": "2027-01-02T15:40Z",
+      "unique_games": 157
     },
     {
       "audit": {
@@ -401,5 +402,5 @@
       "unique_games": 9
     }
   ],
-  "ts": "2027-01-02T01:51:43.474218+00:00"
+  "ts": "2027-01-02T15:41:19.855240+00:00"
 }
