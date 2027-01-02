@@ -634,6 +634,32 @@ class TestRevisionReconciliation:
         rows = parse_ics(feed, league="BBL", source="s")
         assert [r["start"] for r in rows] == ["2026-12-29T17:00:00+00:00"]
 
+    def test_a_negative_sequence_reads_as_zero(self):
+        # RFC 5545 §3.8.7.4 allows only non-negative SEQUENCE values. Reading
+        # -1 literally would rank it below the default zero and keep the older
+        # version; clamped to zero, the later DTSTAMP breaks the tie correctly.
+        feed = _calendar(
+            _rev(0, "20261229T140000Z", dtstamp="20260901T100000Z"),
+            _rev(-1, "20261229T170000Z", dtstamp="20260902T100000Z"),
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert [r["start"] for r in rows] == ["2026-12-29T17:00:00+00:00"]
+
+    def test_floating_dtstamp_uses_the_feed_calendar_timezone(self):
+        # 13:00 in America/New_York is 17:00Z, later than the 15:00Z stamp, so
+        # the first revision wins. Read in the default Europe/Berlin zone it
+        # would be 11:00Z and the older second revision would win instead.
+        feed = _calendar(
+            _rev(1, "20261229T140000Z", dtstamp="20260901T130000"),
+            _rev(1, "20261229T170000Z", dtstamp="20260901T150000Z"),
+        ).replace(
+            "VERSION:2.0\r\n",
+            "VERSION:2.0\r\nX-WR-TIMEZONE:America/New_York\r\n",
+            1,
+        )
+        rows = parse_ics(feed, league="BBL", source="s")
+        assert [r["start"] for r in rows] == ["2026-12-29T14:00:00+00:00"]
+
     def test_dtstamp_breaks_a_sequence_tie(self):
         # Same SEQUENCE, different DTSTAMP: the later stamp wins, deterministically.
         feed = _calendar(
