@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 188,
+    "inconclusive": 198,
     "judged": 1,
     "precision": 1.0,
-    "rows": 189,
+    "rows": 199,
     "verified": 1,
     "wrong": 0
   },
@@ -11,16 +11,16 @@
   "fixture_recall": {
     "dropped": 0,
     "duplicates": 0,
-    "eligible": 0,
-    "fixture_recall": null,
-    "fixtures": 37,
-    "free": 0,
-    "paid": 0,
-    "rows": 37,
-    "surfaced": 16,
-    "surfaced_free": 0,
-    "unknown_access": 37,
-    "unseen": 21,
+    "eligible": 30,
+    "fixture_recall": 0.933,
+    "fixtures": 88,
+    "free": 30,
+    "paid": 18,
+    "rows": 88,
+    "surfaced": 44,
+    "surfaced_free": 28,
+    "unknown_access": 40,
+    "unseen": 44,
     "unseen_keys": [
       "BBL|ALBA BERLIN|MHP RIESEN Ludwigsburg|2027-01-10T14:00Z",
       "BBL|ALBA BERLIN|Science City Jena|2027-01-03T17:00Z",
@@ -38,16 +38,39 @@
       "BBL|ROSTOCK SEAWOLVES|Telekom Baskets Bonn|2027-01-02T19:00Z",
       "BBL|VET-CONCEPT Gladiators Trier|Veolia Towers Hamburg|2027-01-09T17:30Z",
       "Basketball Champions League|ALBA BERLIN|FC Porto|2027-01-06T19:00Z",
+      "Basketball Champions League|ALBA BERLIN|FC Porto|2027-01-12T19:30Z",
       "Basketball Champions League|BC Juventus Utena|Hapoel Maoz Daniel Holon|2027-01-06T19:00Z",
       "Basketball Champions League|Cibona|Nanterre 92|2027-01-06T19:00Z",
       "Basketball Champions League|Pallacanestro Reggiana|RASTA Vechta|2027-01-05T19:00Z",
+      "Basketball Champions League|Pallacanestro Reggiana|RASTA Vechta|2027-01-12T18:00Z",
       "Basketball Champions League|UCAM Murcia|Windrose Giants Antwerp|2027-01-06T18:00Z",
-      "Basketball Champions League|UCAM Murcia|Windrose Giants Antwerp|2027-01-06T19:30Z"
+      "Basketball Champions League|UCAM Murcia|Windrose Giants Antwerp|2027-01-06T19:30Z",
+      "Basketball Champions League|UCAM Murcia|Windrose Giants Antwerp|2027-01-12T19:00Z",
+      "Sporteurope|Artland Dragons|ETB Miners|2027-01-03T14:45Z",
+      "Sporteurope|Artland Dragons|VfL SparkassenStars Bochum|2027-01-09T18:15Z",
+      "Sporteurope|BG Göttingen|PS Karlsruhe LIONS|2027-01-02T17:15Z",
+      "Sporteurope|BG Göttingen|PS Karlsruhe LIONS|2027-01-09T18:15Z",
+      "Sporteurope|EPG Baskets Koblenz|MLP Academics Heidelberg|2027-01-03T13:45Z",
+      "Sporteurope|EPG Baskets Koblenz|Paderborn Baskets|2027-01-09T18:15Z",
+      "Sporteurope|ETB Miners|GIESSEN 46ers|2027-01-09T17:45Z",
+      "Sporteurope|Eisbären Bremerhaven|Nürnberg Falcons BC|2027-01-09T17:15Z",
+      "Sporteurope|Eisbären Bremerhaven|WGV Tigers Tübingen|2027-01-03T14:45Z",
+      "Sporteurope|GIESSEN 46ers|Kreisbau Kirchheim Knights|2027-01-02T16:45Z",
+      "Sporteurope|HAKRO Merlins Crailsheim|Medikamente per Klick Bayreuth|2027-01-03T14:15Z",
+      "Sporteurope|HAKRO Merlins Crailsheim|Medikamente per Klick Bayreuth|2027-01-10T13:40Z",
+      "Sporteurope|Hertener Löwen e. V.|Itzehoe Eagles|2027-01-03T14:45Z",
+      "Sporteurope|Hertener Löwen e. V.|Seawolves Academy|2027-01-09T17:15Z",
+      "Sporteurope|Kreisbau Kirchheim Knights|SBB Börde Baskets|2027-01-08T18:15Z",
+      "Sporteurope|MLP Academics Heidelberg|RheinStars Köln|2027-01-10T15:35Z",
+      "Sporteurope|Nürnberg Falcons BC|Paderborn Baskets|2027-01-02T18:15Z",
+      "Sporteurope|OrangeAcademy|SBB Börde Baskets|2027-01-03T15:45Z",
+      "Sporteurope|OrangeAcademy|WGV Tigers Tübingen|2027-01-10T15:30Z",
+      "Sporteurope|RheinStars Köln|VfL SparkassenStars Bochum|2027-01-02T17:30Z"
     ]
   },
   "recall": {
-    "captured": 17,
-    "eligible": 52,
+    "captured": 19,
+    "eligible": 54,
     "missed": 35,
     "missed_keys": [
       "B.League|ALVARK TOKYO|GUNMA CRANE THUNDERS|2027-01-03T06:00Z",
@@ -87,12 +110,12 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ],
     "named_games": 117,
-    "observation_named": 16,
+    "observation_named": 18,
     "outcome_only_named": 36,
-    "recall": 0.327,
-    "rows": 19106,
-    "unattributed_urls": 2314,
-    "unique_games": 2431,
+    "recall": 0.352,
+    "rows": 20504,
+    "unattributed_urls": 2453,
+    "unique_games": 2570,
     "unverifiable": 35,
     "unverifiable_keys": [
       "B.League|ALVARK TOKYO|GUNMA CRANE THUNDERS|2027-01-03T06:00Z",
@@ -132,30 +155,13 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "2027-01-01T20:19Z",
+  "run_id": "2027-01-02T01:29Z",
   "source": {
-    "audit_rows": 189,
-    "candidates_rows": 19106,
-    "fixtures_rows": 37
+    "audit_rows": 199,
+    "candidates_rows": 20504,
+    "fixtures_rows": 88
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 0,
-        "judged": 0,
-        "precision": null,
-        "rows": 0,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 3,
-      "missed": 3,
-      "recall": 0.0,
-      "rows": 20,
-      "run_id": "2027-01-01T16:54Z",
-      "unique_games": 9
-    },
     {
       "audit": {
         "inconclusive": 10,
@@ -169,9 +175,9 @@
       "eligible": 0,
       "missed": 0,
       "recall": null,
-      "rows": 60,
-      "run_id": "2027-01-01T17:19Z",
-      "unique_games": 58
+      "rows": 0,
+      "run_id": "2027-01-01T20:34Z",
+      "unique_games": 0
     },
     {
       "audit": {
@@ -186,9 +192,9 @@
       "eligible": 0,
       "missed": 0,
       "recall": null,
-      "rows": 1226,
-      "run_id": "2027-01-01T20:15Z",
-      "unique_games": 1226
+      "rows": 1288,
+      "run_id": "2027-01-02T01:25Z",
+      "unique_games": 1288
     },
     {
       "audit": {
@@ -200,12 +206,12 @@
         "wrong": 0
       },
       "captured": 0,
-      "eligible": 2,
-      "missed": 2,
+      "eligible": 4,
+      "missed": 4,
       "recall": 0.0,
-      "rows": 7,
-      "run_id": "2027-01-01T20:18Z",
-      "unique_games": 5
+      "rows": 101,
+      "run_id": "2027-01-02T01:28Z",
+      "unique_games": 74
     },
     {
       "audit": {
@@ -376,7 +382,24 @@
       "rows": 13,
       "run_id": "league-watch-2027-01-01T20:13Z",
       "unique_games": 13
+    },
+    {
+      "audit": {
+        "inconclusive": 0,
+        "judged": 0,
+        "precision": null,
+        "rows": 0,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 9,
+      "run_id": "league-watch-2027-01-02T01:24Z",
+      "unique_games": 9
     }
   ],
-  "ts": "2027-01-01T20:19:19.497277+00:00"
+  "ts": "2027-01-02T01:29:22.233029+00:00"
 }
