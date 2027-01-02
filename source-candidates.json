@@ -3,7 +3,7 @@
     {
       "domain": "skysports.com",
       "status": "quarantined",
-      "hits": 1038,
+      "hits": 899,
       "examples": [
         "https://www.skysports.com/watch",
         "https://skysports.com/watch/basketball-on-sky",
@@ -13,7 +13,7 @@
     {
       "domain": "enbleague.eu",
       "status": "quarantined",
-      "hits": 829,
+      "hits": 724,
       "examples": [
         "https://enbleague.eu/enbl-live-tv",
         "https://www.enbleague.eu/schedule",
@@ -23,7 +23,7 @@
     {
       "domain": "bblprofis.de",
       "status": "quarantined",
-      "hits": 593,
+      "hits": 516,
       "examples": [
         "https://bblprofis.de/index.php/2026/12/13/kostenloser-livestream-phoenix-hagen-gegen-alba-berlin",
         "https://bblprofis.de/index.php/2026/12/26/netto-final-four-fc-bayern-basketball-gegen-niners-chemnitz-live-im-free-tv",
@@ -33,7 +33,7 @@
     {
       "domain": "nbbl-basketball.de",
       "status": "quarantined",
-      "hits": 562,
+      "hits": 487,
       "examples": [
         "https://nbbl-basketball.de/livestream",
         "https://www.nbbl-basketball.de/nbbl/live",
@@ -43,27 +43,27 @@
     {
       "domain": "fubo.tv",
       "status": "quarantined",
-      "hits": 479,
+      "hits": 414,
       "examples": [
-        "https://www.fubo.tv/welcome/leagues/3605745",
-        "https://www.fubo.tv/welcome/series/120748903/fiba-basketball",
-        "https://www.fubo.tv/welcome/leagues/13324137"
+        "https://www.fubo.tv/welcome/matches/EP025213721367",
+        "https://www.fubo.tv/welcome/teams/19741",
+        "https://www.fubo.tv/welcome/leagues/3605745"
       ]
     },
     {
       "domain": "euroleague.tv",
       "status": "quarantined",
-      "hits": 441,
+      "hits": 378,
       "examples": [
+        "https://euroleague.tv/live/316024",
         "https://euroleague.tv",
-        "https://euroleague.tv/live/156827",
-        "https://euroleague.tv/home"
+        "https://euroleague.tv/live/156827"
       ]
     },
     {
       "domain": "sky.de",
       "status": "quarantined",
-      "hits": 380,
+      "hits": 328,
       "examples": [
         "https://sky.de/hilfe/abonnement/programm/sport/nba-die-beste-basketball-liga-der-welt-live-erleben",
         "https://sky.de/sport/nba?:~:text=NBA%20live%20auf%20Sky&text=NBCUniversal%20hat%20umfangreiche%20NBA-Rechte_Spiele%20auf%20Sky%20Sport%20ausgestrahlt.",
@@ -73,7 +73,7 @@
     {
       "domain": "dosbnewmedia.de",
       "status": "quarantined",
-      "hits": 374,
+      "hits": 324,
       "examples": [
         "https://dosbnewmedia.de/news/new-media-partnership-nbbl-and-jbbl-games-to-be-broadcast-live-and-free-of-charge-on-sporteurope-tv-in-future",
         "https://dosbnewmedia.de/news/neue-medienpartnerschaft-nbbl-und-jbbl-spiele-kuenftig-live-und-kostenlos-auf-sporteurope-tv"
@@ -82,7 +82,7 @@
     {
       "domain": "nbl.com.au",
       "status": "quarantined",
-      "hits": 360,
+      "hits": 303,
       "examples": [
         "https://nbl.com.au/how-to-watch",
         "https://nbl.com.au/news/how-to-watch-the-hungry-jacks-nbl27-season",
@@ -92,17 +92,17 @@
     {
       "domain": "msn.com",
       "status": "quarantined",
-      "hits": 296,
+      "hits": 255,
       "examples": [
+        "https://msn.com/de-de/nachrichten/other/jena-vs-ewe-baskets-im-livestream-fan-infos-zum-bbl-spiel-science-city-jena-vs-ewe-baskets-oldenburg/ar-AA2kmQ5m",
         "https://msn.com/de-de/nachrichten/other/bbl-live-diese-basketball-spiele-laufen-im-tv-und-stream/ar-AA2j1EmK",
-        "https://msn.com/de-de/sport/basketball/bayern-basketball-vs-telekom-baskets-im-livestream-fan-infos-zum-bbl-spiel-fc-bayern-m%C3%BCnchen-basketball-vs-telekom-baskets-bonn/ar-AA2iUl9F",
-        "https://msn.com/de-de/nachrichten/other/riesen-vs-skyliners-im-livestream-formkurve-und-fan-infos-zum-bbl-duell-in-ludwigsburg/ar-AA2kk1eK"
+        "https://msn.com/de-de/sport/basketball/bayern-basketball-vs-telekom-baskets-im-livestream-fan-infos-zum-bbl-spiel-fc-bayern-m%C3%BCnchen-basketball-vs-telekom-baskets-bonn/ar-AA2iUl9F"
       ]
     },
     {
       "domain": "thesportscommons.com",
       "status": "quarantined",
-      "hits": 238,
+      "hits": 198,
       "examples": [
         "https://thesportscommons.com/sport/basketball/",
         "https://thesportscommons.com/league/bcl-basketball/",
@@ -112,7 +112,7 @@
     {
       "domain": "sport.sky.ch",
       "status": "quarantined",
-      "hits": 219,
+      "hits": 193,
       "examples": [
         "https://sport.sky.ch/en/sp/sport/7",
         "https://sport.sky.ch/en/sp/competition/166",
@@ -122,7 +122,7 @@
     {
       "domain": "web.basketball.scb.world",
       "status": "quarantined",
-      "hits": 210,
+      "hits": 185,
       "examples": [
         "https://web.basketball.scb.world/nbbl/live",
         "https://web.basketball.scb.world/live",
@@ -130,28 +130,28 @@
       ]
     },
     {
-      "domain": "tntsports.co.uk",
-      "status": "quarantined",
-      "hits": 194,
-      "examples": [
-        "https://www.tntsports.co.uk/basketball/basketball-champions-league/2026-2027/varese-salon-vilpas_mtc22096529/live.shtml",
-        "https://www.tntsports.co.uk/basketball/easycredit-bbl/2026-2027/science-city-jena-alba-berlin_mtc21940027/live.shtml",
-        "https://www.tntsports.co.uk/basketball/basketball-champions-league/2026-2027/igokea-mtel-bonn_mtc22096521/live.shtml"
-      ]
-    },
-    {
       "domain": "broadbandtvnews.com",
       "status": "quarantined",
-      "hits": 193,
+      "hits": 168,
       "examples": [
         "https://www.broadbandtvnews.com/2025/08/20/dyn-launches-free-sports-channel-dyn-sport-mix/",
         "https://www.broadbandtvnews.com/2025/09/17/free-sports-channel-dyn-sport-mix-launches-on-astra/"
       ]
     },
     {
+      "domain": "tntsports.co.uk",
+      "status": "quarantined",
+      "hits": 167,
+      "examples": [
+        "https://www.tntsports.co.uk/basketball/easycredit-bbl/2025-2026/live-ewe-baskets-oldenburg-science-city-jena_mtc1633746/live.shtml",
+        "https://www.tntsports.co.uk/basketball/basketball-champions-league/2026-2027/bonn-igokea-mtel_mtc22096539/live.shtml",
+        "https://www.tntsports.co.uk/basketball/basketball-champions-league/2026-2027/sabah-bc-legia-warszawa_mtc22096517/live.shtml"
+      ]
+    },
+    {
       "domain": "nowtv.it",
       "status": "quarantined",
-      "hits": 188,
+      "hits": 163,
       "examples": [
         "https://nowtv.it/sport/basket/serie-a-lba",
         "https://www.nowtv.it/sport/basket/serie-a-lba",
@@ -161,7 +161,7 @@
     {
       "domain": "championstream.de",
       "status": "quarantined",
-      "hits": 187,
+      "hits": 162,
       "examples": [
         "https://championstream.de/bbl",
         "https://championstream.de/bbl/"
@@ -170,7 +170,7 @@
     {
       "domain": "dwdl.de",
       "status": "quarantined",
-      "hits": 186,
+      "hits": 161,
       "examples": [
         "https://dwdl.de/nachrichten/76208/telekom_zeigt_bblpokalfinale_fuer_alle_fans_kostenlos"
       ]
@@ -178,7 +178,7 @@
     {
       "domain": "nbl.basketball.bg",
       "status": "quarantined",
-      "hits": 186,
+      "hits": 161,
       "examples": [
         "https://nbl.basketball.bg/game-live-384337",
         "https://nbl.basketball.bg/game-live-384326"
@@ -187,7 +187,7 @@
     {
       "domain": "snai.it",
       "status": "quarantined",
-      "hits": 186,
+      "hits": 161,
       "examples": [
         "https://snai.it/scommesse/streaming/basket"
       ]
@@ -195,7 +195,7 @@
     {
       "domain": "tlz.de",
       "status": "quarantined",
-      "hits": 186,
+      "hits": 161,
       "examples": [
         "https://tlz.de/livestreams"
       ]
@@ -204,24 +204,15 @@
       "domain": "youtube.com",
       "channel": "youtube.com/@dynsports",
       "status": "quarantined",
-      "hits": 184,
+      "hits": 159,
       "examples": [
         "https://www.youtube.com/@dynsports"
       ]
     },
     {
-      "domain": "sky.at",
-      "status": "quarantined",
-      "hits": 180,
-      "examples": [
-        "https://sky.at/sport/nba",
-        "https://sky.at/hilfe/abonnement/programm/sport/nba-die-beste-basketball-liga-der-welt-live-erleben"
-      ]
-    },
-    {
       "domain": "livetv.lifestyle",
       "status": "quarantined",
-      "hits": 179,
+      "hits": 156,
       "examples": [
         "https://livetv.lifestyle/basketball",
         "https://livetv.lifestyle/basketball/germany-bundesliga",
@@ -231,15 +222,24 @@
     {
       "domain": "sky.co.nz",
       "status": "quarantined",
-      "hits": 178,
+      "hits": 153,
       "examples": [
         "https://sky.co.nz/discover/sky-sport/basketball"
       ]
     },
     {
+      "domain": "sky.at",
+      "status": "quarantined",
+      "hits": 148,
+      "examples": [
+        "https://sky.at/sport/nba",
+        "https://sky.at/hilfe/abonnement/programm/sport/nba-die-beste-basketball-liga-der-welt-live-erleben"
+      ]
+    },
+    {
       "domain": "sportmediaset.mediaset.it",
       "status": "quarantined",
-      "hits": 171,
+      "hits": 146,
       "examples": [
         "https://sportmediaset.mediaset.it/live/basket/lega-basket-serie-a"
       ]
@@ -247,7 +247,7 @@
     {
       "domain": "dyn.media",
       "status": "quarantined",
-      "hits": 165,
+      "hits": 140,
       "examples": [
         "https://dyn.media"
       ]
@@ -255,7 +255,7 @@
     {
       "domain": "dynmedia.com",
       "status": "quarantined",
-      "hits": 165,
+      "hits": 140,
       "examples": [
         "https://dynmedia.com/en"
       ]
@@ -263,7 +263,7 @@
     {
       "domain": "liveleagues.st",
       "status": "quarantined",
-      "hits": 165,
+      "hits": 140,
       "examples": [
         "https://liveleagues.st/germany-bbl/tag-alba-berlin-live"
       ]
@@ -271,7 +271,7 @@
     {
       "domain": "protipster.com",
       "status": "quarantined",
-      "hits": 157,
+      "hits": 137,
       "examples": [
         "https://www.protipster.com/basketball-live-stream",
         "https://www.protipster.com/de/basketball-live-stream"
@@ -280,7 +280,7 @@
     {
       "domain": "wowtv.de",
       "status": "quarantined",
-      "hits": 156,
+      "hits": 134,
       "examples": [
         "https://www.wowtv.de/live-sport/nba"
       ]
@@ -288,7 +288,7 @@
     {
       "domain": "dazngroup.com",
       "status": "quarantined",
-      "hits": 148,
+      "hits": 133,
       "examples": [
         "https://dazngroup.com/press-room/dazn-becomes-the-new-home-of-portuguese-basketball-with-every-game-from-the-countrys-leading-domestic-competitions-available-free-to-view",
         "https://dazngroup.com/press-room/super-league-basketball-and-dazn-extend-partnership-to-bring-every-2026-27-season-game-for-free-to-fans-worldwide",
@@ -299,61 +299,61 @@
       "domain": "youtube.com",
       "channel": "youtube.com/@fcbayernbasketball",
       "status": "quarantined",
-      "hits": 143,
+      "hits": 126,
       "examples": [
         "https://www.youtube.com/@fcbayernbasketball/streams"
       ]
     },
     {
-      "domain": "telekomsport.de",
-      "status": "quarantined",
-      "hits": 132,
-      "examples": [
-        "https://telekomsport.de/basketball"
-      ]
-    },
-    {
       "domain": "watch.dfbtvplus.de",
       "status": "quarantined",
-      "hits": 132,
+      "hits": 117,
       "examples": [
         "https://watch.dfbtvplus.de/home"
       ]
     },
     {
-      "domain": "365scores.com",
+      "domain": "telekomsport.de",
       "status": "quarantined",
-      "hits": 123,
+      "hits": 113,
       "examples": [
-        "https://www.365scores.com/basketball/match/bundesliga-27/alba-berlin-science-city-jena-372-389-27",
-        "https://www.365scores.com/en-us/basketball/team/science-city-jena-389",
-        "https://www.365scores.com/en-us/basketball/match/fiba-champions-league-6391/pallacanestro-varese-salon-vilpas-287-6783-6391"
+        "https://telekomsport.de/basketball"
       ]
     },
     {
       "domain": "streamwert.de",
       "status": "quarantined",
-      "hits": 110,
+      "hits": 106,
       "examples": [
-        "https://streamwert.de/bbl/fitness-first-wuerzburg-baskets/",
         "https://streamwert.de/bbl",
+        "https://streamwert.de/bbl/fitness-first-wuerzburg-baskets/",
         "https://streamwert.de/bbl/rostock-seawolves/"
+      ]
+    },
+    {
+      "domain": "365scores.com",
+      "status": "quarantined",
+      "hits": 104,
+      "examples": [
+        "https://www.365scores.com/basketball/match/fiba-champions-league-6391/legia-warszawa-sabah-baku-22711-76622-6391",
+        "https://www.365scores.com/basketball/match/bundesliga-27/alba-berlin-science-city-jena-372-389-27",
+        "https://www.365scores.com/en-us/basketball/team/science-city-jena-389"
       ]
     },
     {
       "domain": "aol.de",
       "status": "quarantined",
-      "hits": 104,
+      "hits": 89,
       "examples": [
-        "https://aol.de/articles/fc-bayern-basketball-vs-riesen-111602000.html",
         "https://aol.de/articles/towers-vs-alba-berlin-livestream-111602000.html",
-        "https://aol.de/articles/jena-vs-ewe-baskets-livestream-111602000.html"
+        "https://aol.de/articles/jena-vs-ewe-baskets-livestream-111602000.html",
+        "https://aol.de/articles/bamberg-baskets-vs-w%C3%BCrzburg-baskets-111602000.html"
       ]
     },
     {
       "domain": "go3.lt",
       "status": "quarantined",
-      "hits": 100,
+      "hits": 87,
       "examples": [
         "https://go3.lt/en/sports"
       ]
@@ -361,17 +361,17 @@
     {
       "domain": "couchultras.com",
       "status": "quarantined",
-      "hits": 96,
+      "hits": 81,
       "examples": [
-        "https://couchultras.com/basketball/basketball-bundesliga/alba-berlin-rostock-seawolves-523534313688150",
-        "https://couchultras.com/basketball/verein/alba-berlin",
-        "https://couchultras.com/basketball/verein/ewe-baskets-oldenburg"
+        "https://couchultras.com/basketball/basketball-bundesliga/veolia-towers-hamburg-alba-berlin-411622422543060",
+        "https://couchultras.com/basketball/verein/bma365-bamberg-baskets",
+        "https://couchultras.com/basketball/basketball-bundesliga/alba-berlin-rostock-seawolves-523534313688150"
       ]
     },
     {
       "domain": "euroleague.net",
       "status": "quarantined",
-      "hits": 86,
+      "hits": 74,
       "examples": [
         "http://euroleague.net/main/tv?gamecode=3",
         "http://euroleague.net/main/tv?gamecode=8"
@@ -381,15 +381,24 @@
       "domain": "youtube.com",
       "channel": "youtube.com/user/fcbayernbasketball",
       "status": "quarantined",
-      "hits": 83,
+      "hits": 74,
       "examples": [
         "https://www.youtube.com/user/fcbayernbasketball"
       ]
     },
     {
+      "domain": "kalender.videoschiri.com",
+      "status": "quarantined",
+      "hits": 71,
+      "examples": [
+        "https://kalender.videoschiri.com/bbl",
+        "https://kalender.videoschiri.com/dyn"
+      ]
+    },
+    {
       "domain": "m.dongqiudi.com",
       "status": "quarantined",
-      "hits": 81,
+      "hits": 69,
       "examples": [
         "https://m.dongqiudi.com/en/news/524053",
         "https://m.dongqiudi.com/en/news/530997",
@@ -397,18 +406,9 @@
       ]
     },
     {
-      "domain": "kalender.videoschiri.com",
-      "status": "quarantined",
-      "hits": 80,
-      "examples": [
-        "https://kalender.videoschiri.com/bbl",
-        "https://kalender.videoschiri.com/dyn"
-      ]
-    },
-    {
       "domain": "scores24.live",
       "status": "quarantined",
-      "hits": 71,
+      "hits": 63,
       "examples": [
         "https://scores24.live/en/basketball/m-28-12-2026-bayern-munich-mhp-riesen-ludwigsburg",
         "https://scores24.live/en/basketball/m-31-12-2026-alba-berlin-rostock-seawolves",
@@ -418,7 +418,7 @@
     {
       "domain": "en12.sportplus.live",
       "status": "quarantined",
-      "hits": 69,
+      "hits": 62,
       "examples": [
         "https://en12.sportplus.live/basketball/euroleague"
       ]
@@ -426,7 +426,7 @@
     {
       "domain": "euroleaguebasketball.com",
       "status": "quarantined",
-      "hits": 69,
+      "hits": 57,
       "examples": [
         "https://euroleaguebasketball.com/en/eltv",
         "https://www.euroleaguebasketball.com/en/eltv",
@@ -434,53 +434,61 @@
       ]
     },
     {
-      "domain": "fibalivestats.dcd.shared.geniussports.com",
-      "status": "quarantined",
-      "hits": 66,
-      "examples": [
-        "https://fibalivestats.dcd.shared.geniussports.com/u/ENBL/2910517/p.html"
-      ]
-    },
-    {
-      "domain": "teleon.tv",
-      "status": "quarantined",
-      "hits": 63,
-      "examples": [
-        "https://teleon.tv/us/channel/dyn-sport-mix-at/",
-        "https://teleon.tv/channel/dyn-sport-mix-at/"
-      ]
-    },
-    {
-      "domain": "zivosports.tv",
-      "status": "quarantined",
-      "hits": 62,
-      "examples": [
-        "https://www.zivosports.tv/leagues/basketball-champions-league-4548/live",
-        "https://zivosports.tv/leagues/basketball-champions-league-4548/live",
-        "https://www.zivosports.tv/leagues/basketball-champions-league-4548"
-      ]
-    },
-    {
       "domain": "justwatch.com",
       "status": "quarantined",
-      "hits": 60,
+      "hits": 57,
       "examples": [
         "https://justwatch.com/us/basketball/legia-warszawa",
         "https://justwatch.com/us/basketball/euroleague/kk-crvena-zvezda-belgrade-hapoel-tel-aviv-25-26"
       ]
     },
     {
+      "domain": "zivosports.tv",
+      "status": "quarantined",
+      "hits": 57,
+      "examples": [
+        "https://zivosports.tv/leagues/basketball-champions-league-4548/live",
+        "https://www.zivosports.tv/leagues/basketball-champions-league-4548",
+        "https://www.zivosports.tv/leagues/basketball-champions-league-4548/live"
+      ]
+    },
+    {
+      "domain": "teleon.tv",
+      "status": "quarantined",
+      "hits": 56,
+      "examples": [
+        "https://teleon.tv/us/channel/dyn-sport-mix-at/",
+        "https://teleon.tv/channel/dyn-sport-mix-at/"
+      ]
+    },
+    {
+      "domain": "fibalivestats.dcd.shared.geniussports.com",
+      "status": "quarantined",
+      "hits": 54,
+      "examples": [
+        "https://fibalivestats.dcd.shared.geniussports.com/u/ENBL/2910517/p.html"
+      ]
+    },
+    {
       "domain": "wheresports.com",
       "status": "quarantined",
-      "hits": 60,
+      "hits": 50,
       "examples": [
         "https://wheresports.com/league/italian-lega-basket"
       ]
     },
     {
+      "domain": "goal.com",
+      "status": "quarantined",
+      "hits": 42,
+      "examples": [
+        "https://goal.com/de/meldungen/warum-uebertraegt-rtl-deutschland-heute-nicht-und-welcher-sender-zeigt-das-dfb-team-gegen-holland-mit-juergen-klopp-stattdessen-live-im-free-tv-und-live-stream/blt9460a2500fce28de"
+      ]
+    },
+    {
       "domain": "sportbuzzer.de",
       "status": "quarantined",
-      "hits": 47,
+      "hits": 42,
       "examples": [
         "https://www.sportbuzzer.de/sportmix/basketball-heute-live-im-tv-und-stream-wer-uebertraegt-die-bbl-am-27-dezember-2026-VMWW37ECLZGKVDL23NQAWLT4KA.html",
         "https://www.sportbuzzer.de/sportmix/basketball-heute-live-im-tv-und-stream-welche-spiele-werden-am-29-dezember-2026-uebertragen-VMWW37ECLZGKVDL23NQAWLT4KA.html",
@@ -490,7 +498,7 @@
     {
       "domain": "livesport.com",
       "status": "quarantined",
-      "hits": 46,
+      "hits": 38,
       "examples": [
         "https://www.livesport.com/basketball/europe/champions-league/",
         "https://www.livesport.com/basketball/europe/enbl/",
@@ -498,27 +506,9 @@
       ]
     },
     {
-      "domain": "goal.com",
-      "status": "quarantined",
-      "hits": 45,
-      "examples": [
-        "https://goal.com/de/meldungen/warum-uebertraegt-rtl-deutschland-heute-nicht-und-welcher-sender-zeigt-das-dfb-team-gegen-holland-mit-juergen-klopp-stattdessen-live-im-free-tv-und-live-stream/blt9460a2500fce28de"
-      ]
-    },
-    {
-      "domain": "vetconceptgladiators.de",
-      "status": "quarantined",
-      "hits": 44,
-      "examples": [
-        "https://vetconceptgladiators.de/vorbericht_split-2",
-        "https://vetconceptgladiators.de/",
-        "https://vetconceptgladiators.de/blogs/news/jahresabschluss-in-der-easycredit-bbl-vet-concept-gladiators-trier-empfangen-syntainics-mbc"
-      ]
-    },
-    {
       "domain": "liveticker.com",
       "status": "quarantined",
-      "hits": 42,
+      "hits": 38,
       "examples": [
         "https://www.liveticker.com/spiel/basketball/alba-berlin-ncLyc03K/rostock-seawolves-SnRANHqC/",
         "https://www.liveticker.com/basketball/deutschland/pokal/",
@@ -526,19 +516,19 @@
       ]
     },
     {
-      "domain": "pallacanestrovarese.it",
+      "domain": "vetconceptgladiators.de",
       "status": "quarantined",
-      "hits": 39,
+      "hits": 36,
       "examples": [
-        "https://www.pallacanestrovarese.it/varese-treviso-come-dove-e-quando-2/",
-        "https://www.pallacanestrovarese.it/il-viaggio-europeo-continua-ai-play-ins-ce-il-salon-vilpas/",
-        "https://www.pallacanestrovarese.it/en/"
+        "https://vetconceptgladiators.de/vorbericht_split-2",
+        "https://vetconceptgladiators.de/",
+        "https://vetconceptgladiators.de/blogs/news/jahresabschluss-in-der-easycredit-bbl-vet-concept-gladiators-trier-empfangen-syntainics-mbc"
       ]
     },
     {
       "domain": "tvmovie.de",
       "status": "quarantined",
-      "hits": 39,
+      "hits": 35,
       "examples": [
         "https://tvmovie.de/tv/basketball-bbl-epg-240613517",
         "https://tvmovie.de/tv/basketball-bbl-epg-241533547",
@@ -546,9 +536,19 @@
       ]
     },
     {
+      "domain": "pallacanestrovarese.it",
+      "status": "quarantined",
+      "hits": 34,
+      "examples": [
+        "https://www.pallacanestrovarese.it/en/",
+        "https://www.pallacanestrovarese.it/varese-treviso-come-dove-e-quando-2/",
+        "https://www.pallacanestrovarese.it/il-viaggio-europeo-continua-ai-play-ins-ce-il-salon-vilpas/"
+      ]
+    },
+    {
       "domain": "basketnews.com",
       "status": "quarantined",
-      "hits": 36,
+      "hits": 32,
       "examples": [
         "https://basketnews.com/games/view/130727-telekom-baskets-bonn-igokea-mtel.html",
         "https://basketnews.com/games/view/130749-telekom-baskets-bonn-igokea-mtel.html",
@@ -558,7 +558,7 @@
     {
       "domain": "flohoops.com",
       "status": "quarantined",
-      "hits": 35,
+      "hits": 30,
       "examples": [
         "https://www.flohoops.com/events/6425788-2019-science-city-jena-vs-alba-berlin-easycredit-bbl",
         "https://www.flohoops.com/live/10062-rostock-seawolves-at-hamburg-towers",
@@ -566,27 +566,9 @@
       ]
     },
     {
-      "domain": "directv.com",
-      "status": "quarantined",
-      "hits": 33,
-      "examples": [
-        "https://www.directv.com/guide/tv-shows/EuroLeague-Basketball-de810041-c2c8-c9ad-9f0b-3406768ce371"
-      ]
-    },
-    {
-      "domain": "uber-arena.de",
-      "status": "quarantined",
-      "hits": 33,
-      "examples": [
-        "https://uber-arena.de/en/events/detail/alba-berlin-jena",
-        "https://www.uber-arena.de/en/events/detail/alba-berlin-jena/2025-11-17-2000",
-        "https://www.uber-arena.de/en/events/detail/alba-berlin-rostock-3"
-      ]
-    },
-    {
       "domain": "aut.ee",
       "status": "quarantined",
-      "hits": 31,
+      "hits": 29,
       "examples": [
         "https://aut.ee/en/games/alba-berlin-vs-rostock-seawolves-germany-2026-27-g27",
         "https://aut.ee/en/watch/sportbild-alba-berlin-rostock-seawolves-2026-12-31",
@@ -594,9 +576,18 @@
       ]
     },
     {
+      "domain": "youtube.com",
+      "channel": "youtube.com/@lichbasketball",
+      "status": "quarantined",
+      "hits": 28,
+      "examples": [
+        "https://www.youtube.com/@LICHBasketball/streams"
+      ]
+    },
+    {
       "domain": "basketball-loewen.de",
       "status": "quarantined",
-      "hits": 31,
+      "hits": 27,
       "examples": [
         "https://basketball-loewen.de/loewen-vor-schwieriger-auswaertsaufgabe",
         "https://www.basketball-loewen.de/",
@@ -604,37 +595,27 @@
       ]
     },
     {
-      "domain": "youtube.com",
-      "channel": "youtube.com/@lichbasketball",
-      "status": "quarantined",
-      "hits": 29,
-      "examples": [
-        "https://www.youtube.com/@LICHBasketball/streams"
-      ]
-    },
-    {
-      "domain": "chip.de",
-      "status": "quarantined",
-      "hits": 28,
-      "examples": [
-        "https://www.chip.de/downloads/FC-Bayern-Basketball-Live-Stream_67553512.html",
-        "https://chip.de/downloads/webapp-FC-Bayern-vs.-Ulm-Basketball-Play-off-Finale-Live-Stream_186071881.html"
-      ]
-    },
-    {
-      "domain": "aol.com",
+      "domain": "directv.com",
       "status": "quarantined",
       "hits": 27,
       "examples": [
-        "https://aol.com/articles/towers-vs-alba-berlin-livestream-111602000.html",
-        "https://www.aol.com/articles/towers-vs-alba-berlin-livestream-111602000.html",
-        "https://www.aol.com/articles/basketball-l%C3%B6wen-vs-towers-ergebnisse-195802000.html"
+        "https://www.directv.com/guide/tv-shows/EuroLeague-Basketball-de810041-c2c8-c9ad-9f0b-3406768ce371"
+      ]
+    },
+    {
+      "domain": "uber-arena.de",
+      "status": "quarantined",
+      "hits": 27,
+      "examples": [
+        "https://uber-arena.de/en/events/detail/alba-berlin-jena",
+        "https://www.uber-arena.de/en/events/detail/alba-berlin-jena/2025-11-17-2000",
+        "https://www.uber-arena.de/en/events/detail/alba-berlin-rostock-3"
       ]
     },
     {
       "domain": "live.allsportdb.com",
       "status": "quarantined",
-      "hits": 27,
+      "hits": 26,
       "examples": [
         "https://live.allsportdb.com/"
       ]
@@ -659,9 +640,28 @@
       ]
     },
     {
+      "domain": "aol.com",
+      "status": "quarantined",
+      "hits": 24,
+      "examples": [
+        "https://www.aol.com/articles/towers-vs-alba-berlin-livestream-111602000.html",
+        "https://aol.com/articles/towers-vs-alba-berlin-livestream-111602000.html",
+        "https://www.aol.com/articles/basketball-l%C3%B6wen-vs-towers-ergebnisse-195802000.html"
+      ]
+    },
+    {
+      "domain": "chip.de",
+      "status": "quarantined",
+      "hits": 24,
+      "examples": [
+        "https://www.chip.de/downloads/FC-Bayern-Basketball-Live-Stream_67553512.html",
+        "https://chip.de/downloads/webapp-FC-Bayern-vs.-Ulm-Basketball-Play-off-Finale-Live-Stream_186071881.html"
+      ]
+    },
+    {
       "domain": "unitedbasketball.nl",
       "status": "quarantined",
-      "hits": 25,
+      "hits": 24,
       "examples": [
         "https://unitedbasketball.nl/livestreams"
       ]
@@ -679,7 +679,7 @@
     {
       "domain": "oddspedia.com",
       "status": "quarantined",
-      "hits": 22,
+      "hits": 19,
       "examples": [
         "https://oddspedia.com/basketball/alba-berlin-science-city-jena-274914",
         "https://oddspedia.com/basketball/alba-berlin-rostock-seawolves-1004955.md",
@@ -687,55 +687,13 @@
       ]
     },
     {
-      "domain": "bcl.staylive.tv",
-      "status": "quarantined",
-      "hits": 21,
-      "examples": [
-        "https://bcl.staylive.tv/en/"
-      ]
-    },
-    {
-      "domain": "lbatv.com",
-      "status": "quarantined",
-      "hits": 21,
-      "examples": [
-        "https://lbatv.com/home"
-      ]
-    },
-    {
-      "domain": "tips.gg",
-      "status": "quarantined",
-      "hits": 21,
-      "examples": [
-        "https://tips.gg/matches/basketball/31-12-2026/alba-berlin-vs-rostock-seawolves/01-00/streams/",
-        "https://tips.gg/matches/basketball/30-12-2026/rasta-vechta-vs-ewe-baskets-oldenburg/07-00/streams/"
-      ]
-    },
-    {
       "domain": "legiakosz.com",
       "status": "quarantined",
-      "hits": 19,
+      "hits": 18,
       "examples": [
         "https://legiakosz.com/games",
         "https://legiakosz.com/games/146/legia-warszawa-sabah-bc",
         "https://legiakosz.com/games/147/sabah-bc-legia-warszawa"
-      ]
-    },
-    {
-      "domain": "24live.com",
-      "status": "quarantined",
-      "hits": 18,
-      "examples": [
-        "https://24live.com/page/sport/event/basketball-6/22107?signin=",
-        "https://24live.com/page/sport/event/basketball-6/22107;sid=91533?signin=&lang=ee"
-      ]
-    },
-    {
-      "domain": "67.225.254.37:3963",
-      "status": "quarantined",
-      "hits": 18,
-      "examples": [
-        "http://67.225.254.37:3963/live"
       ]
     },
     {
@@ -749,11 +707,45 @@
       ]
     },
     {
-      "domain": "streamed.im",
+      "domain": "tips.gg",
+      "status": "quarantined",
+      "hits": 18,
+      "examples": [
+        "https://tips.gg/matches/basketball/31-12-2026/alba-berlin-vs-rostock-seawolves/01-00/streams/",
+        "https://tips.gg/matches/basketball/30-12-2026/rasta-vechta-vs-ewe-baskets-oldenburg/07-00/streams/"
+      ]
+    },
+    {
+      "domain": "bcl.staylive.tv",
       "status": "quarantined",
       "hits": 17,
       "examples": [
-        "https://streamed.im/"
+        "https://bcl.staylive.tv/en/"
+      ]
+    },
+    {
+      "domain": "lbatv.com",
+      "status": "quarantined",
+      "hits": 17,
+      "examples": [
+        "https://lbatv.com/home"
+      ]
+    },
+    {
+      "domain": "24live.com",
+      "status": "quarantined",
+      "hits": 16,
+      "examples": [
+        "https://24live.com/page/sport/event/basketball-6/22107?signin=",
+        "https://24live.com/page/sport/event/basketball-6/22107;sid=91533?signin=&lang=ee"
+      ]
+    },
+    {
+      "domain": "67.225.254.37:3963",
+      "status": "quarantined",
+      "hits": 16,
+      "examples": [
+        "http://67.225.254.37:3963/live"
       ]
     },
     {
@@ -771,6 +763,14 @@
       "hits": 15,
       "examples": [
         "https://dfb.de/dfb-live"
+      ]
+    },
+    {
+      "domain": "streamed.im",
+      "status": "quarantined",
+      "hits": 15,
+      "examples": [
+        "https://streamed.im/"
       ]
     },
     {
@@ -793,113 +793,11 @@
       ]
     },
     {
-      "domain": "telekom.com",
-      "status": "quarantined",
-      "hits": 13,
-      "examples": [
-        "https://www.telekom.com/de/newsroom/themen-hubs/sponsoring/sport/basketball",
-        "https://www.telekom.com/de/newsroom/aktuelles/news/2021/09/basketball-top-spiele-kostenlos-fuer-alle-bei-magentasport",
-        "https://www.telekom.com/de/newsroom/aktuelles/medieninformationen/2026/08/bis-ende-2029-telekom-verlaengert-medienpartnerschaft-mit-dem-d"
-      ]
-    },
-    {
-      "domain": "teltarif.de",
-      "status": "quarantined",
-      "hits": 13,
-      "examples": [
-        "https://www.teltarif.de/en/dyn-fastchannel-freetv-astra-streaming/news/99428.html"
-      ]
-    },
-    {
-      "domain": "thisisbasketball.eu",
-      "status": "quarantined",
-      "hits": 13,
-      "examples": [
-        "https://thisisbasketball.eu/games/tri-mbc-2026-12-29-2006956",
-        "https://www.thisisbasketball.eu/leagues/enbl",
-        "https://www.thisisbasketball.eu/accounts/enbl"
-      ]
-    },
-    {
       "domain": "bbu01.com",
       "status": "quarantined",
       "hits": 12,
       "examples": [
         "https://bbu01.com/livestream/"
-      ]
-    },
-    {
-      "domain": "wc.sportwetten24.com",
-      "status": "quarantined",
-      "hits": 12,
-      "examples": [
-        "https://wc.sportwetten24.com/magazin/alba-berlin-rasta-vechta-20-12-live-im-tv-welcher-sender-uebertraegt",
-        "https://wc.sportwetten24.com/magazin/alba-berlin-rasta-vechta-20-12-live-im-tv-welcher-sender-uebertraegt/"
-      ]
-    },
-    {
-      "domain": "aiscore.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.aiscore.com/basketball/team-salon-vilpas/1edq0esj9jh4kxg"
-      ]
-    },
-    {
-      "domain": "archysport.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://archysport.com/2026/12/jena-oldenburg-bbl-livestream-watch-science-city-ewe-baskets",
-        "https://archysport.com/2027/01/science-city-jena-hosts-alba-berlin-basketball-bundesliga-sunday"
-      ]
-    },
-    {
-      "domain": "basketball-stars.tv",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://basketball-stars.tv/bst"
-      ]
-    },
-    {
-      "domain": "basketballbetting.co.uk",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.basketballbetting.co.uk/live-streams/"
-      ]
-    },
-    {
-      "domain": "bbcs.youtrack.cloud",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://bbcs.youtrack.cloud/"
-      ]
-    },
-    {
-      "domain": "bender.bsplayer.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://bender.bsplayer.com/"
-      ]
-    },
-    {
-      "domain": "blackheroesfoundation.org",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.blackheroesfoundation.org/"
-      ]
-    },
-    {
-      "domain": "dfbplay.tv",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.dfbplay.tv/"
       ]
     },
     {
@@ -912,181 +810,31 @@
       ]
     },
     {
-      "domain": "eurosport.no",
+      "domain": "telekom.com",
       "status": "quarantined",
       "hits": 11,
       "examples": [
-        "https://www.eurosport.no/basketball/basketball-champions-league/2026-2027/legia-warszawa-sabah-bc_mtc22096540/live.shtml"
+        "https://www.telekom.com/de/newsroom/themen-hubs/sponsoring/sport/basketball",
+        "https://www.telekom.com/de/newsroom/aktuelles/news/2021/09/basketball-top-spiele-kostenlos-fuer-alle-bei-magentasport",
+        "https://www.telekom.com/de/newsroom/aktuelles/medieninformationen/2026/08/bis-ende-2029-telekom-verlaengert-medienpartnerschaft-mit-dem-d"
       ]
     },
     {
-      "domain": "flashscore.de",
+      "domain": "teltarif.de",
       "status": "quarantined",
       "hits": 11,
       "examples": [
-        "https://www.flashscore.de/r/?t=1&id=40draxWP"
+        "https://www.teltarif.de/en/dyn-fastchannel-freetv-astra-streaming/news/99428.html"
       ]
     },
     {
-      "domain": "gr2.sportplus.tv",
+      "domain": "thisisbasketball.eu",
       "status": "quarantined",
       "hits": 11,
       "examples": [
-        "https://gr2.sportplus.tv/basketball/120271/8242284/"
-      ]
-    },
-    {
-      "domain": "hbbtv.nets-sr.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://hbbtv.nets-sr.com/"
-      ]
-    },
-    {
-      "domain": "ie1-rgxsbg.sbgcdn.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://ie1-rgxsbg.sbgcdn.com/"
-      ]
-    },
-    {
-      "domain": "kicker.de",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://kicker.de/trier-gegen-mbc-2026-bbl-5254096/spielinfo"
-      ]
-    },
-    {
-      "domain": "live.br24sport.de",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://live.br24sport.de/basketball/deutschland-bbl/spiele-und-ergebnisse/"
-      ]
-    },
-    {
-      "domain": "m.vlive.tv",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://m.vlive.tv/video/104282"
-      ]
-    },
-    {
-      "domain": "morgenpost.de",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.morgenpost.de/sport/article217062739/Science-City-Jena-gegen-Alba-Berlin-live-im-TV-Stream.html"
-      ]
-    },
-    {
-      "domain": "oazis.app",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://oazis.app/en/event/fitness-first-wurzburg-baskets-science-city-jena-wurzburg-2026-12-29-2-vuj"
-      ]
-    },
-    {
-      "domain": "official-vip.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.official-vip.com/en/3rd%20Party%20Club%20Pages%20-%20Events/BBL/veolia-towers-hamburg/bbl/veolia-towers-hamburg-bamberg-baskets?srsltid=AY6E961x7sZ-csX8A98C612wwz2371erWK3t6M3WaUFLTdCTFmU7U4UV"
-      ]
-    },
-    {
-      "domain": "pecka.tv",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.pecka.tv/basketbal/easycredit-bundesliga/zapasy/fc-bayern-munchen-basketball-mhp-riesen-ludwigsburg-2026-12-28"
-      ]
-    },
-    {
-      "domain": "polymarket.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://polymarket.com/event/bkbbl-sci-alb-2027-01-03"
-      ]
-    },
-    {
-      "domain": "saarbruecker-zeitung.de",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://saarbruecker-zeitung.de/pr/presseportal/die-nba-playoffs-2026-ab-diesem-wochenende-umfassend-live-auf-sky-sport_aid-146965853"
-      ]
-    },
-    {
-      "domain": "solidsport.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://solidsport.com/basketball-in-deutschland/games"
-      ]
-    },
-    {
-      "domain": "sportdeutschland.tv",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://sportdeutschland.tv/play/b2b7d8304a5101376a347054d2ab776f"
-      ]
-    },
-    {
-      "domain": "tod.tv",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.tod.tv/en/sports/basketball"
-      ]
-    },
-    {
-      "domain": "world-today-news.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://world-today-news.com/alba-berlin-face-veolia-towers-hamburg-barclays-arena-sunday"
-      ]
-    },
-    {
-      "domain": "xscores.com",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.xscores.com/basketball/match/science-city-jena-vs-ewe-baskets-oldenburg/18-03-2026/2562797"
-      ]
-    },
-    {
-      "domain": "youtube.com",
-      "channel": "youtube.com/@mhpriesenludwigsburg",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.youtube.com/@mhpriesenludwigsburg/streams"
-      ]
-    },
-    {
-      "domain": "youtube.com",
-      "channel": "youtube.com/@skysports",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.youtube.com/@SkySports"
-      ]
-    },
-    {
-      "domain": "youtv.de",
-      "status": "quarantined",
-      "hits": 11,
-      "examples": [
-        "https://www.youtv.de/tv-sendungen/7792912-basketball-bundesliga-live-science-city-jena-alba-berlin/streamen"
+        "https://thisisbasketball.eu/games/tri-mbc-2026-12-29-2006956",
+        "https://www.thisisbasketball.eu/leagues/enbl",
+        "https://www.thisisbasketball.eu/accounts/enbl"
       ]
     },
     {
@@ -1099,27 +847,12 @@
       ]
     },
     {
-      "domain": "easl.basketball",
+      "domain": "archysport.com",
       "status": "quarantined",
       "hits": 10,
       "examples": [
-        "https://www.easl.basketball/where-to-watch"
-      ]
-    },
-    {
-      "domain": "eurosport.ro",
-      "status": "quarantined",
-      "hits": 10,
-      "examples": [
-        "https://www.eurosport.ro/baschet/basketball-champions-league/2026-2027/legia-warszawa-sabah-bc_mtc22096535/live.shtml"
-      ]
-    },
-    {
-      "domain": "ga.de",
-      "status": "quarantined",
-      "hits": 10,
-      "examples": [
-        "https://ga.de/sport/telekom-baskets-bonn/basketball-bundesliga-alle-infos-zur-saison-2026-27-der-easycredit-bbl_vid-154137471"
+        "https://archysport.com/2026/12/jena-oldenburg-bbl-livestream-watch-science-city-ewe-baskets",
+        "https://archysport.com/2027/01/science-city-jena-hosts-alba-berlin-basketball-bundesliga-sunday"
       ]
     },
     {
@@ -1131,30 +864,6 @@
       ]
     },
     {
-      "domain": "m.aiscore.com",
-      "status": "quarantined",
-      "hits": 10,
-      "examples": [
-        "https://m.aiscore.com/basketball/team-salon-vilpas/1edq0esj9jh4kxg"
-      ]
-    },
-    {
-      "domain": "matchora.st",
-      "status": "quarantined",
-      "hits": 10,
-      "examples": [
-        "https://matchora.st/match/salon-vilpas-vs-aek-bc-2608228"
-      ]
-    },
-    {
-      "domain": "mecze24.pl",
-      "status": "quarantined",
-      "hits": 10,
-      "examples": [
-        "https://mecze24.pl/koszykowka/polski-cukier-torun-legia-warszawa"
-      ]
-    },
-    {
       "domain": "nbabox.tv",
       "status": "quarantined",
       "hits": 10,
@@ -1163,45 +872,244 @@
       ]
     },
     {
-      "domain": "oravaresenews.com",
+      "domain": "wc.sportwetten24.com",
       "status": "quarantined",
       "hits": 10,
+      "examples": [
+        "https://wc.sportwetten24.com/magazin/alba-berlin-rasta-vechta-20-12-live-im-tv-welcher-sender-uebertraegt",
+        "https://wc.sportwetten24.com/magazin/alba-berlin-rasta-vechta-20-12-live-im-tv-welcher-sender-uebertraegt/"
+      ]
+    },
+    {
+      "domain": "aiscore.com",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.aiscore.com/basketball/team-salon-vilpas/1edq0esj9jh4kxg"
+      ]
+    },
+    {
+      "domain": "basketball-stars.tv",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://basketball-stars.tv/bst"
+      ]
+    },
+    {
+      "domain": "basketballbetting.co.uk",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.basketballbetting.co.uk/live-streams/"
+      ]
+    },
+    {
+      "domain": "bbcs.youtrack.cloud",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://bbcs.youtrack.cloud/"
+      ]
+    },
+    {
+      "domain": "bender.bsplayer.com",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://bender.bsplayer.com/"
+      ]
+    },
+    {
+      "domain": "blackheroesfoundation.org",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.blackheroesfoundation.org/"
+      ]
+    },
+    {
+      "domain": "dfbplay.tv",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.dfbplay.tv/"
+      ]
+    },
+    {
+      "domain": "easl.basketball",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.easl.basketball/where-to-watch"
+      ]
+    },
+    {
+      "domain": "eurosport.no",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.eurosport.no/basketball/basketball-champions-league/2026-2027/legia-warszawa-sabah-bc_mtc22096540/live.shtml"
+      ]
+    },
+    {
+      "domain": "eurosport.ro",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.eurosport.ro/baschet/basketball-champions-league/2026-2027/legia-warszawa-sabah-bc_mtc22096535/live.shtml"
+      ]
+    },
+    {
+      "domain": "flashscore.de",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.flashscore.de/r/?t=1&id=40draxWP"
+      ]
+    },
+    {
+      "domain": "ga.de",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://ga.de/sport/telekom-baskets-bonn/basketball-bundesliga-alle-infos-zur-saison-2026-27-der-easycredit-bbl_vid-154137471"
+      ]
+    },
+    {
+      "domain": "gr2.sportplus.tv",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://gr2.sportplus.tv/basketball/120271/8242284/"
+      ]
+    },
+    {
+      "domain": "hbbtv.nets-sr.com",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://hbbtv.nets-sr.com/"
+      ]
+    },
+    {
+      "domain": "ie1-rgxsbg.sbgcdn.com",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://ie1-rgxsbg.sbgcdn.com/"
+      ]
+    },
+    {
+      "domain": "kicker.de",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://kicker.de/trier-gegen-mbc-2026-bbl-5254096/spielinfo"
+      ]
+    },
+    {
+      "domain": "live.br24sport.de",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://live.br24sport.de/basketball/deutschland-bbl/spiele-und-ergebnisse/"
+      ]
+    },
+    {
+      "domain": "m.aiscore.com",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://m.aiscore.com/basketball/team-salon-vilpas/1edq0esj9jh4kxg"
+      ]
+    },
+    {
+      "domain": "m.vlive.tv",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://m.vlive.tv/video/104282"
+      ]
+    },
+    {
+      "domain": "matchora.st",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://matchora.st/match/salon-vilpas-vs-aek-bc-2608228"
+      ]
+    },
+    {
+      "domain": "mecze24.pl",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://mecze24.pl/koszykowka/polski-cukier-torun-legia-warszawa"
+      ]
+    },
+    {
+      "domain": "morgenpost.de",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.morgenpost.de/sport/article217062739/Science-City-Jena-gegen-Alba-Berlin-live-im-TV-Stream.html"
+      ]
+    },
+    {
+      "domain": "oazis.app",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://oazis.app/en/event/fitness-first-wurzburg-baskets-science-city-jena-wurzburg-2026-12-29-2-vuj"
+      ]
+    },
+    {
+      "domain": "official-vip.com",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.official-vip.com/en/3rd%20Party%20Club%20Pages%20-%20Events/BBL/veolia-towers-hamburg/bbl/veolia-towers-hamburg-bamberg-baskets?srsltid=AY6E961x7sZ-csX8A98C612wwz2371erWK3t6M3WaUFLTdCTFmU7U4UV"
+      ]
+    },
+    {
+      "domain": "oravaresenews.com",
+      "status": "quarantined",
+      "hits": 9,
       "examples": [
         "https://oravaresenews.com/"
       ]
     },
     {
-      "domain": "sportaz.st",
+      "domain": "pecka.tv",
       "status": "quarantined",
-      "hits": 10,
+      "hits": 9,
       "examples": [
-        "https://sportaz.st/watch/salon-vilpas-vs-aek-bc-2026-12-15"
+        "https://www.pecka.tv/basketbal/easycredit-bundesliga/zapasy/fc-bayern-munchen-basketball-mhp-riesen-ludwigsburg-2026-12-28"
       ]
     },
     {
-      "domain": "varesenews.it",
+      "domain": "polymarket.com",
       "status": "quarantined",
-      "hits": 10,
+      "hits": 9,
       "examples": [
-        "https://varesenews.it/2026/12/la-itelyum-cerca-uno-squillo-internazionale-a-masnago-arriva-murcia-per-chiudere-il-girone/2776786"
+        "https://polymarket.com/event/bkbbl-sci-alb-2027-01-03"
       ]
     },
     {
-      "domain": "youtube.com",
-      "channel": "youtube.com/@bambergbaskets",
+      "domain": "saarbruecker-zeitung.de",
       "status": "quarantined",
-      "hits": 10,
+      "hits": 9,
       "examples": [
-        "https://www.youtube.com/@BambergBaskets/videos"
+        "https://saarbruecker-zeitung.de/pr/presseportal/die-nba-playoffs-2026-ab-diesem-wochenende-umfassend-live-auf-sky-sport_aid-146965853"
       ]
     },
     {
-      "domain": "youtube.com",
-      "channel": "youtube.com/@telekombasketstv",
+      "domain": "solidsport.com",
       "status": "quarantined",
-      "hits": 10,
+      "hits": 9,
       "examples": [
-        "https://www.youtube.com/@TelekomBasketsTV/streams"
+        "https://solidsport.com/basketball-in-deutschland/games"
       ]
     },
     {
@@ -1212,6 +1120,98 @@
         "https://sportairtime.com/de/bbl",
         "https://sportairtime.com/de/basketball-champions-league",
         "https://sportairtime.com/de/euroleague"
+      ]
+    },
+    {
+      "domain": "sportaz.st",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://sportaz.st/watch/salon-vilpas-vs-aek-bc-2026-12-15"
+      ]
+    },
+    {
+      "domain": "sportdeutschland.tv",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://sportdeutschland.tv/play/b2b7d8304a5101376a347054d2ab776f"
+      ]
+    },
+    {
+      "domain": "tod.tv",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.tod.tv/en/sports/basketball"
+      ]
+    },
+    {
+      "domain": "varesenews.it",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://varesenews.it/2026/12/la-itelyum-cerca-uno-squillo-internazionale-a-masnago-arriva-murcia-per-chiudere-il-girone/2776786"
+      ]
+    },
+    {
+      "domain": "world-today-news.com",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://world-today-news.com/alba-berlin-face-veolia-towers-hamburg-barclays-arena-sunday"
+      ]
+    },
+    {
+      "domain": "xscores.com",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.xscores.com/basketball/match/science-city-jena-vs-ewe-baskets-oldenburg/18-03-2026/2562797"
+      ]
+    },
+    {
+      "domain": "youtube.com",
+      "channel": "youtube.com/@bambergbaskets",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.youtube.com/@BambergBaskets/videos"
+      ]
+    },
+    {
+      "domain": "youtube.com",
+      "channel": "youtube.com/@mhpriesenludwigsburg",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.youtube.com/@mhpriesenludwigsburg/streams"
+      ]
+    },
+    {
+      "domain": "youtube.com",
+      "channel": "youtube.com/@skysports",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.youtube.com/@SkySports"
+      ]
+    },
+    {
+      "domain": "youtube.com",
+      "channel": "youtube.com/@telekombasketstv",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.youtube.com/@TelekomBasketsTV/streams"
+      ]
+    },
+    {
+      "domain": "youtv.de",
+      "status": "quarantined",
+      "hits": 9,
+      "examples": [
+        "https://www.youtv.de/tv-sendungen/7792912-basketball-bundesliga-live-science-city-jena-alba-berlin/streamen"
       ]
     },
     {

@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 204,
+    "inconclusive": 212,
     "judged": 1,
     "precision": 1.0,
-    "rows": 205,
+    "rows": 213,
     "verified": 1,
     "wrong": 0
   },
@@ -70,9 +70,9 @@
     ]
   },
   "recall": {
-    "captured": 18,
-    "eligible": 53,
-    "missed": 35,
+    "captured": 21,
+    "eligible": 57,
+    "missed": 36,
     "missed_keys": [
       "B.League|ALVARK TOKYO|GUNMA CRANE THUNDERS|2027-01-03T06:00Z",
       "B.League|CHIBA JETS|RYUKYU GOLDEN KINGS|2027-01-02T05:00Z",
@@ -108,16 +108,17 @@
       "ENBL|CSO VOLUNTARI|HKK Zrinjski 1992|2027-01-27T19:15Z",
       "ENBL|Donar Groningen|HKK Zrinjski 1992|2027-02-03T18:30Z",
       "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
+      "Lega Basket Serie A|Armani Olimpia Milano|Openjobmetis Varese|2027-01-02T16:00Z",
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ],
-    "named_games": 118,
+    "named_games": 122,
     "observation_named": 18,
-    "outcome_only_named": 35,
-    "recall": 0.34,
-    "rows": 22348,
-    "unattributed_urls": 2976,
+    "outcome_only_named": 39,
+    "recall": 0.368,
+    "rows": 22403,
+    "unattributed_urls": 2972,
     "unique_games": 3094,
-    "unverifiable": 35,
+    "unverifiable": 36,
     "unverifiable_keys": [
       "B.League|ALVARK TOKYO|GUNMA CRANE THUNDERS|2027-01-03T06:00Z",
       "B.League|CHIBA JETS|RYUKYU GOLDEN KINGS|2027-01-02T05:00Z",
@@ -153,33 +154,17 @@
       "ENBL|CSO VOLUNTARI|HKK Zrinjski 1992|2027-01-27T19:15Z",
       "ENBL|Donar Groningen|HKK Zrinjski 1992|2027-02-03T18:30Z",
       "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
+      "Lega Basket Serie A|Armani Olimpia Milano|Openjobmetis Varese|2027-01-02T16:00Z",
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "2027-01-02T15:41Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 205,
-    "candidates_rows": 22348,
+    "audit_rows": 213,
+    "candidates_rows": 22403,
     "fixtures_rows": 89
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 6,
-        "judged": 0,
-        "precision": null,
-        "rows": 6,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 45,
-      "run_id": "2027-01-02T01:51Z",
-      "unique_games": 45
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -213,6 +198,23 @@
       "rows": 244,
       "run_id": "2027-01-02T15:40Z",
       "unique_games": 157
+    },
+    {
+      "audit": {
+        "inconclusive": 8,
+        "judged": 0,
+        "precision": null,
+        "rows": 8,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 55,
+      "run_id": "2027-01-02T16:10Z",
+      "unique_games": 55
     },
     {
       "audit": {
@@ -402,5 +404,5 @@
       "unique_games": 9
     }
   ],
-  "ts": "2027-01-02T15:41:19.855240+00:00"
+  "ts": "2027-01-02T16:10:44.852599+00:00"
 }
