@@ -1,9 +1,9 @@
 {
   "audit": {
-    "inconclusive": 198,
+    "inconclusive": 204,
     "judged": 1,
     "precision": 1.0,
-    "rows": 199,
+    "rows": 205,
     "verified": 1,
     "wrong": 0
   },
@@ -69,8 +69,8 @@
     ]
   },
   "recall": {
-    "captured": 19,
-    "eligible": 54,
+    "captured": 18,
+    "eligible": 53,
     "missed": 35,
     "missed_keys": [
       "B.League|ALVARK TOKYO|GUNMA CRANE THUNDERS|2027-01-03T06:00Z",
@@ -109,13 +109,13 @@
       "ENBL|SYNTAINICS MBC|Tindastoll|2027-01-26T19:15Z",
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ],
-    "named_games": 117,
+    "named_games": 118,
     "observation_named": 18,
-    "outcome_only_named": 36,
-    "recall": 0.352,
-    "rows": 20504,
-    "unattributed_urls": 2453,
-    "unique_games": 2570,
+    "outcome_only_named": 35,
+    "recall": 0.34,
+    "rows": 20549,
+    "unattributed_urls": 2454,
+    "unique_games": 2572,
     "unverifiable": 35,
     "unverifiable_keys": [
       "B.League|ALVARK TOKYO|GUNMA CRANE THUNDERS|2027-01-03T06:00Z",
@@ -155,30 +155,13 @@
       "Lega Basket Serie A|LIVE|Maxima Roma|2026-12-27T15:00Z"
     ]
   },
-  "run_id": "2027-01-02T01:29Z",
+  "run_id": "",
   "source": {
-    "audit_rows": 199,
-    "candidates_rows": 20504,
+    "audit_rows": 205,
+    "candidates_rows": 20549,
     "fixtures_rows": 88
   },
   "trend": [
-    {
-      "audit": {
-        "inconclusive": 10,
-        "judged": 0,
-        "precision": null,
-        "rows": 10,
-        "verified": 0,
-        "wrong": 0
-      },
-      "captured": 0,
-      "eligible": 0,
-      "missed": 0,
-      "recall": null,
-      "rows": 0,
-      "run_id": "2027-01-01T20:34Z",
-      "unique_games": 0
-    },
     {
       "audit": {
         "inconclusive": 0,
@@ -212,6 +195,23 @@
       "rows": 101,
       "run_id": "2027-01-02T01:28Z",
       "unique_games": 74
+    },
+    {
+      "audit": {
+        "inconclusive": 6,
+        "judged": 0,
+        "precision": null,
+        "rows": 6,
+        "verified": 0,
+        "wrong": 0
+      },
+      "captured": 0,
+      "eligible": 0,
+      "missed": 0,
+      "recall": null,
+      "rows": 45,
+      "run_id": "2027-01-02T01:51Z",
+      "unique_games": 45
     },
     {
       "audit": {
@@ -401,5 +401,5 @@
       "unique_games": 9
     }
   ],
-  "ts": "2027-01-02T01:29:22.233029+00:00"
+  "ts": "2027-01-02T01:51:43.474218+00:00"
 }
